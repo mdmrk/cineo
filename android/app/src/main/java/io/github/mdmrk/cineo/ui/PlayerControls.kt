@@ -98,8 +98,8 @@ internal fun Controls(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
-            SubtitlesMenu(status, onTrack = onSubtitle, onAddon = onAddonSubtitle, onOpen = onMenu)
             AudioMenu(status, onTrack = onAudio, onOpen = onMenu)
+            SubtitlesMenu(status, onTrack = onSubtitle, onAddon = onAddonSubtitle, onOpen = onMenu)
             val statsLabel = stringResource(R.string.player_stats)
             IconButton(onClick = onToggleStats, modifier = Modifier.semantics { contentDescription = statsLabel }) {
                 CineoIcon(Icon.ACTIVITY, tint = Color.White)
