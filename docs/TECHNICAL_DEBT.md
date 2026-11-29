@@ -74,9 +74,14 @@ Format:
   applied it.
 - Why: commands run on the UI thread; the listener answers at once from
   the last published status instead of waiting for a frame.
-- Instead: the phone asks again 0.4 s after each command, and keeps a
-  dragged position or volume until then.
-- Exit: let the listener wait briefly for the next published status.
+- Instead: the phone shows the command's result at once and keeps it
+  until an answer shows it or 2 s pass, and asks again 0.4 s after each
+  command.
+- Exit: let the listener wait for the status published after the command.
+  That alone fixes pause, speed and subtitle delay; volume, mute, seeks
+  and tracks reach the status only when mpv reports them (VERIFIED:
+  `cineo-player/src/embedded/mod.rs`, `send`), so they need the player's
+  property events too.
 
 ### Remote control: commands need a frame on the desktop
 - Where: [remote.rs](../crates/cineo-desktop/src/app/remote.rs)

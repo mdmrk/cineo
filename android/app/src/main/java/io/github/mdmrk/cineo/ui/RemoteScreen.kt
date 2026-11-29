@@ -3,12 +3,14 @@ package io.github.mdmrk.cineo.ui
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.SystemClock
 import android.provider.Settings
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,6 +39,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -44,6 +47,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -70,6 +80,8 @@ import kotlin.math.roundToInt
 
 private const val POLL_MS = 1000L
 private const val SETTLE_MS = 400L
+private const val TICK_MS = 250L
+private const val VOLUME_STEP = 5.0
 private const val SEEK_STEP_S = 10.0
 private const val DELAY_STEP_S = 0.1
 private val SPEEDS = listOf(0.5, 0.75, 1.0, 1.25, 1.5, 2.0)
@@ -84,21 +96,37 @@ fun RemoteScreen(peer: RemotePeerView, cineo: Cineo, onBack: () -> Unit) {
     }
     var status by remember { mutableStateOf<RemoteStatusView?>(null) }
     var failure by remember { mutableStateOf<RemoteFailure?>(null) }
+    var fetchedAtMs by remember { mutableLongStateOf(0L) }
+    var nowMs by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+    var pending by remember { mutableStateOf(emptyList<Expected>()) }
     val scope = rememberCoroutineScope()
     val refresh: suspend (RemoteCommandView?) -> Unit = { command ->
         try {
-            status = cineo.remoteSend(command)
+            val fresh = cineo.remoteSend(command)
+            val now = SystemClock.elapsedRealtime()
+            status = fresh
+            fetchedAtMs = now
+            pending = stillExpected(pending, fresh.playing, now)
             failure = null
         } catch (e: RemoteFailure) {
             failure = e
         }
     }
-    val send = { command: RemoteCommandView, after: () -> Unit ->
+    val fresh = status?.playing
+    val shown = fresh?.withExpected(pending)
+    val position = when {
+        shown == null -> 0.0
+        pending.any { it.command is RemoteCommandView.SeekTo } -> shown.positionS
+        else -> guessedPosition(shown, nowMs - fetchedAtMs)
+    }
+    val send = { command: RemoteCommandView ->
+        if (shown != null) {
+            pending = pending + Expected(absolute(command, shown.copy(positionS = position)), SystemClock.elapsedRealtime() + EXPECT_MS)
+        }
         scope.launch {
             refresh(command)
             delay(SETTLE_MS)
             refresh(null)
-            after()
         }
         Unit
     }
@@ -112,7 +140,37 @@ fun RemoteScreen(peer: RemotePeerView, cineo: Cineo, onBack: () -> Unit) {
             }
         }
     }
-    Column(Modifier.fillMaxSize().background(Brand.Background).safeDrawingPadding()) {
+    val moving = shown != null && !shown.paused && !shown.loading
+    LaunchedEffect(moving) {
+        while (moving) {
+            nowMs = SystemClock.elapsedRealtime()
+            delay(TICK_MS)
+        }
+    }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    val volumeKeys = Modifier.onPreviewKeyEvent { event ->
+        val step = when (event.key) {
+            Key.VolumeUp -> VOLUME_STEP
+            Key.VolumeDown -> -VOLUME_STEP
+            else -> return@onPreviewKeyEvent false
+        }
+        val playing = shown ?: return@onPreviewKeyEvent false
+        if (event.type == KeyEventType.KeyDown) {
+            val from = if (playing.muted) 0.0 else playing.volume
+            send(RemoteCommandView.Volume((from + step).coerceIn(0.0, 100.0)))
+        }
+        true
+    }
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(Brand.Background)
+            .safeDrawingPadding()
+            .focusRequester(focus)
+            .then(volumeKeys)
+            .focusable(),
+    ) {
         Row(
             Modifier.fillMaxWidth().padding(8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -131,18 +189,17 @@ fun RemoteScreen(peer: RemotePeerView, cineo: Cineo, onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            val playing = status?.playing
             when {
                 !allowed -> LocalNetworkNeeded { allowed = it }
                 failure != null && status == null -> Message(Icon.ALERT_CIRCLE, failureText(failure!!))
                 status == null -> Message(Icon.DEVICE_DESKTOP, stringResource(R.string.remote_connecting))
-                playing == null -> {
+                shown == null -> {
                     failure?.let { Warning(failureText(it)) }
                     Message(Icon.DEVICE_DESKTOP, stringResource(R.string.remote_nothing))
                 }
                 else -> {
                     failure?.let { Warning(failureText(it)) }
-                    Playing(playing, send)
+                    Playing(shown, position, send)
                 }
             }
         }
@@ -204,7 +261,7 @@ internal fun remoteFailureText(context: Context, failure: RemoteFailure): String
 }
 
 @Composable
-private fun Playing(playing: NowPlayingView, send: (RemoteCommandView, () -> Unit) -> Unit) {
+private fun Playing(playing: NowPlayingView, playedS: Double, send: (RemoteCommandView) -> Unit) {
     var seeking by remember { mutableStateOf<Float?>(null) }
     var volume by remember { mutableStateOf<Float?>(null) }
     val step = SEEK_STEP_S.toInt()
@@ -220,14 +277,15 @@ private fun Playing(playing: NowPlayingView, send: (RemoteCommandView, () -> Uni
         Text(stringResource(R.string.remote_loading), color = Brand.TextDim, style = MaterialTheme.typography.bodyMedium)
     }
     Column(Modifier.fillMaxWidth().widthIn(max = 560.dp)) {
-        val position = seeking ?: playing.positionS.toFloat()
+        val position = seeking ?: playedS.toFloat()
         SeekBar(
             position = position,
             duration = playing.durationS.toFloat().coerceAtLeast(0f),
             cached = emptyList(),
             onDrag = { seeking = it },
             onDone = {
-                seeking?.let { target -> send(RemoteCommandView.SeekTo(target.toDouble())) { seeking = null } }
+                seeking?.let { target -> send(RemoteCommandView.SeekTo(target.toDouble())) }
+                seeking = null
             },
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -236,11 +294,11 @@ private fun Playing(playing: NowPlayingView, send: (RemoteCommandView, () -> Uni
         }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(32.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = { send(RemoteCommandView.SeekBy(-SEEK_STEP_S)) {} }, modifier = Modifier.size(56.dp)) {
+        IconButton(onClick = { send(RemoteCommandView.SeekBy(-SEEK_STEP_S)) }, modifier = Modifier.size(56.dp)) {
             CineoIcon(Icon.REWIND_BACKWARD_10, tint = Brand.TextBright, size = 36.sp, label = pluralStringResource(R.plurals.seek_back, step, step))
         }
         IconButton(
-            onClick = { send(RemoteCommandView.Pause(!playing.paused)) {} },
+            onClick = { send(RemoteCommandView.Pause(!playing.paused)) },
             modifier = Modifier.size(80.dp).clip(CircleShape).background(Brand.Accent),
         ) {
             CineoIcon(
@@ -251,7 +309,7 @@ private fun Playing(playing: NowPlayingView, send: (RemoteCommandView, () -> Uni
                 label = stringResource(if (playing.paused) R.string.play else R.string.pause),
             )
         }
-        IconButton(onClick = { send(RemoteCommandView.SeekBy(SEEK_STEP_S)) {} }, modifier = Modifier.size(56.dp)) {
+        IconButton(onClick = { send(RemoteCommandView.SeekBy(SEEK_STEP_S)) }, modifier = Modifier.size(56.dp)) {
             CineoIcon(Icon.REWIND_FORWARD_10, tint = Brand.TextBright, size = 36.sp, label = pluralStringResource(R.plurals.seek_forward, step, step))
         }
     }
@@ -261,7 +319,7 @@ private fun Playing(playing: NowPlayingView, send: (RemoteCommandView, () -> Uni
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         val muted = playing.muted
-        IconButton(onClick = { send(RemoteCommandView.Mute(!muted)) {} }) {
+        IconButton(onClick = { send(RemoteCommandView.Mute(!muted)) }) {
             CineoIcon(
                 if (muted || playing.volume <= 0.0) Icon.VOLUME_OFF else Icon.VOLUME,
                 tint = Brand.TextBright,
@@ -274,7 +332,8 @@ private fun Playing(playing: NowPlayingView, send: (RemoteCommandView, () -> Uni
             state = slider,
             onValueChange = { volume = it },
             onValueChangeFinished = {
-                volume?.let { target -> send(RemoteCommandView.Volume(target.roundToInt().toDouble())) { volume = null } }
+                volume?.let { target -> send(RemoteCommandView.Volume(target.roundToInt().toDouble())) }
+                volume = null
             },
             modifier = Modifier.weight(1f),
             colors = SliderDefaults.colors(thumbColor = Brand.Accent, activeTrackColor = Brand.Accent),
@@ -286,21 +345,21 @@ private fun Playing(playing: NowPlayingView, send: (RemoteCommandView, () -> Uni
             icon = Icon.LANGUAGE,
             tracks = playing.audio,
             offLabel = null,
-            onPick = { send(RemoteCommandView.Audio(it)) {} },
+            onPick = { send(RemoteCommandView.Audio(it)) },
         )
         TrackPicker(
             label = stringResource(R.string.player_subtitles),
             icon = Icon.BADGE_CC,
             tracks = playing.subtitles,
             offLabel = stringResource(R.string.subtitles_off),
-            onPick = { send(RemoteCommandView.Subtitle(it)) {} },
+            onPick = { send(RemoteCommandView.Subtitle(it)) },
         )
-        SpeedPicker(playing.speed) { send(RemoteCommandView.Speed(it)) {} }
+        SpeedPicker(playing.speed) { send(RemoteCommandView.Speed(it)) }
     }
-    SubtitleDelay(playing.subtitleDelayS) { send(RemoteCommandView.SubtitleDelay(it)) {} }
+    SubtitleDelay(playing.subtitleDelayS) { send(RemoteCommandView.SubtitleDelay(it)) }
     Spacer(Modifier.height(8.dp))
     OutlinedButton(
-        onClick = { send(RemoteCommandView.Stop) {} },
+        onClick = { send(RemoteCommandView.Stop) },
         border = BorderStroke(1.dp, Brand.Danger.copy(alpha = 0.6f)),
     ) {
         CineoIcon(Icon.PLAYER_STOP, filled = true, tint = Brand.Danger, size = 18.sp)
@@ -383,13 +442,13 @@ private fun SubtitleDelay(delayS: Double, onSet: (Double) -> Unit) {
         Text(stringResource(R.string.remote_subtitle_delay), color = Brand.TextDim, style = MaterialTheme.typography.labelMedium)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(onClick = { onSet(rounded - DELAY_STEP_S) }) {
-                Text("−0.1 s", color = Brand.TextBright)
+                Text("%+.1f s".format(-DELAY_STEP_S), color = Brand.TextBright)
             }
             TextButton(onClick = { onSet(0.0) }, enabled = rounded != 0.0) {
                 Text("%+.1f s".format(rounded), color = Brand.TextBright)
             }
             TextButton(onClick = { onSet(rounded + DELAY_STEP_S) }) {
-                Text("+0.1 s", color = Brand.TextBright)
+                Text("%+.1f s".format(DELAY_STEP_S), color = Brand.TextBright)
             }
         }
     }

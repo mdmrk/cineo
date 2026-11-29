@@ -103,7 +103,7 @@ class MainActivity : ComponentActivity() {
     }
     private var pipOnLeave: PictureInPictureParams? = null
 
-    private fun sendToComputer(send: suspend () -> Unit) {
+    private fun sendToComputer(send: suspend () -> Unit, onSent: () -> Unit) {
         if (!localNetworkAllowed(this)) {
             Toast.makeText(this, R.string.remote_local_network, Toast.LENGTH_LONG).show()
             return
@@ -111,6 +111,7 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             val message = try {
                 send()
+                onSent()
                 getString(R.string.remote_sent)
             } catch (e: RemoteFailure) {
                 remoteFailureText(this@MainActivity, e)
@@ -214,7 +215,7 @@ class MainActivity : ComponentActivity() {
                                     onSelectVideo = cineo::selectVideo,
                                     onPlay = cineo::play,
                                     onPlayOnComputer = remote?.let {
-                                        { group, stream -> sendToComputer { cineo.playOnComputer(group, stream) } }
+                                        { group, stream -> sendToComputer({ cineo.playOnComputer(group, stream) }) { remoteOpen = true } }
                                     },
                                     onFavorite = { cineo.setFavorite(detail.id, it) },
                                     filters = remember(cineo) {
@@ -235,7 +236,7 @@ class MainActivity : ComponentActivity() {
                                         setFavorite = { item, favorite -> cineo.setFavorite(item.id, favorite) },
                                         remove = { cineo.removeFromLibrary(it.id) },
                                         playOnComputer = if (remote != null) {
-                                            { item -> sendToComputer { cineo.resumeOnComputer(item.id) } }
+                                            { item -> sendToComputer({ cineo.resumeOnComputer(item.id) }) { remoteOpen = true } }
                                         } else {
                                             null
                                         },

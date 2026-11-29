@@ -1,5 +1,6 @@
 package io.github.mdmrk.cineo.ui
 
+import android.os.SystemClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -40,7 +42,7 @@ import io.github.mdmrk.cineo.rust.RemotePeerView
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private const val BAR_POLL_MS = 2000L
+private const val BAR_TICK_MS = 1000L
 private val BarShape = RoundedCornerShape(12.dp)
 
 @Composable
@@ -48,25 +50,38 @@ fun RemoteBar(peer: RemotePeerView?, cineo: Cineo, onOpen: () -> Unit) {
     if (peer == null) return
     val context = LocalContext.current
     var playing by remember(peer) { mutableStateOf<NowPlayingView?>(null) }
+    var fetchedAtMs by remember(peer) { mutableLongStateOf(0L) }
+    var nowMs by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+    val scope = rememberCoroutineScope()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(peer) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            var polls = BarPolls()
             while (true) {
-                playing = if (localNetworkAllowed(context)) {
+                if (localNetworkAllowed(context)) {
                     try {
-                        cineo.remoteSend(null).playing
+                        playing = cineo.remoteSend(null).playing
+                        fetchedAtMs = SystemClock.elapsedRealtime()
+                        polls = polls.answered()
                     } catch (e: RemoteFailure) {
-                        null
+                        polls = polls.failed()
+                        if (!polls.keepsShowing) playing = null
                     }
                 } else {
-                    null
+                    playing = null
                 }
-                delay(BAR_POLL_MS)
+                delay(polls.delayMs)
             }
         }
     }
-    val now = playing ?: return
-    val scope = rememberCoroutineScope()
+    val now = playing
+    LaunchedEffect(now != null && !now.paused) {
+        while (now != null && !now.paused) {
+            nowMs = SystemClock.elapsedRealtime()
+            delay(BAR_TICK_MS)
+        }
+    }
+    if (now == null) return
     Column(
         Modifier
             .fillMaxWidth()
@@ -98,6 +113,7 @@ fun RemoteBar(peer: RemotePeerView?, cineo: Cineo, onOpen: () -> Unit) {
             }
             IconButton(onClick = {
                 playing = now.copy(paused = !now.paused)
+                fetchedAtMs = SystemClock.elapsedRealtime()
                 scope.launch {
                     try {
                         playing = cineo.remoteSend(RemoteCommandView.Pause(!now.paused)).playing?.copy(paused = !now.paused)
@@ -114,7 +130,8 @@ fun RemoteBar(peer: RemotePeerView?, cineo: Cineo, onOpen: () -> Unit) {
                 )
             }
         }
-        val fraction = if (now.durationS > 0) (now.positionS / now.durationS).toFloat().coerceIn(0f, 1f) else 0f
+        val position = guessedPosition(now, nowMs - fetchedAtMs)
+        val fraction = if (now.durationS > 0) (position / now.durationS).toFloat().coerceIn(0f, 1f) else 0f
         Box(Modifier.fillMaxWidth().height(2.dp).background(Brand.Rule)) {
             Box(Modifier.fillMaxWidth(fraction).height(2.dp).background(Brand.Accent))
         }

@@ -600,12 +600,21 @@ local network (ADR-0044). On by default on the desktop.
   `speed_and_subtitle_delay_from_the_phone_show_on_the_desktop_too`). It
   sees the title, position, length, volume and tracks, asking once a
   second while the remote screen is open
-  (`the_phone_sees_what_plays_with_its_tracks`). While a torrent connects,
+  (`the_phone_sees_what_plays_with_its_tracks`). A tapped control shows its new state at once and keeps it until the
+  computer reports it or 2 s pass (`aSentCommandShowsAtOnce`,
+  `raisingTheVolumeUnmutesLikeTheComputerDoes`,
+  `anOldAnswerDoesNotUndoWhatWasJustSent`,
+  `relativeSeeksAreHeldAsTheirTargetUntilTheComputerGetsThere`); between
+  answers the position moves on at the computer's speed, for at most 3 s
+  (`thePositionMovesOnBetweenAnswersAtTheComputersSpeed`). The phone's
+  volume buttons change the computer's volume by 5 while the remote
+  screen shows something playing (no test). While a torrent connects,
   only Stop works.
 - **Playing on the computer.** With a computer known, each playable
   stream on the phone's detail page has a computer button; the computer
   starts that stream as if it had been picked on its own detail page, with
-  its own settings, and joins it to its library
+  its own settings, and joins it to its library; once the computer has
+  it, the phone opens the remote (no test)
   (`a_stream_picked_on_the_phone_is_sent_to_the_computer`,
   `a_stream_sent_from_the_phone_plays_on_the_computer`). A torrent waits
   for the computer's own P2P notice
@@ -625,7 +634,10 @@ local network (ADR-0044). On by default on the desktop.
 - **Bar on the phone.** While the computer plays something, a bar above
   the phone's navigation shows its title, progress and a play/pause
   button, asking every 2 s while the app is in the foreground; tapping it
-  opens the remote. The bar has no test.
+  opens the remote. It stays through two missed answers, and while the
+  computer does not answer it asks after 2, 5, 15 and then 30 s
+  (`theBarOutlastsOneMissedAnswerAndAsksLessOftenWhileTheComputerIsAway`).
+  The bar's Compose layout has no test.
 - **Found through sync.** With sync on, the desktop writes its address
   and remote key into the sealed sync space, and a phone in the same
   space shows "Found through sync" and controls it without pairing; a new
