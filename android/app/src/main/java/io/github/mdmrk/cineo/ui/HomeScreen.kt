@@ -41,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -232,7 +233,8 @@ private fun PosterCard(item: PosterView, images: Images, onOpen: (PosterView) ->
         PosterShape.LANDSCAPE -> 16f / 9f
     }
     val width = if (ratio > 1f) CardWidth * 1.8f else CardWidth
-    Column(Modifier.width(width).pressable { onOpen(item) }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    val interaction = remember { MutableInteractionSource() }
+    Column(Modifier.width(width).pressable(interaction) { onOpen(item) }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Artwork(item.name, item.poster, images, width, Modifier.aspectRatio(ratio))
         Text(
             item.name,
