@@ -374,6 +374,26 @@ fn a_search_naming_a_section_shows_the_whole_section() {
 }
 
 #[test]
+fn a_search_finds_a_setting_by_one_of_its_options() {
+    let view = ViewState {
+        settings_query: "croatian".into(),
+        ..settings_page()
+    };
+    let languages = harness(State::default(), view);
+    languages.get_by_label("Audio language");
+    languages.get_by_label("Subtitle language");
+    assert!(languages.query_by_label("Seek step").is_none());
+
+    let view = ViewState {
+        settings_query: "stereo".into(),
+        ..settings_page()
+    };
+    let output = harness(State::default(), view);
+    output.get_by_label("Audio output");
+    assert!(output.query_by_label("Passthrough").is_none());
+}
+
+#[test]
 fn a_search_without_matches_says_so() {
     let view = ViewState {
         settings_query: "zzz".into(),

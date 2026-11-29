@@ -27,7 +27,7 @@ use keyboard::keyboard;
 pub(crate) use subtitles::subtitle_controls;
 use subtitles::subtitle_style;
 pub(crate) use widgets::row;
-use widgets::{pick, port_field, select, switch};
+use widgets::{choice_row, pick, port_field, select, switch};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Section {
@@ -738,16 +738,22 @@ fn language(
     current: Option<Language>,
     setting: fn(Option<Language>) -> Setting,
 ) {
-    row(ui, title, help, |ui| {
-        let options = || {
-            let mut languages: Vec<Language> = Language::all().collect();
-            languages.sort_by_cached_key(|l| sort_key(&language_name(Some(*l))));
-            std::iter::once(None).chain(languages.into_iter().map(Some))
-        };
-        if let Some(value) = select(ui, title, current, options, language_name) {
-            out.push(Action::ChangeSetting(setting(value)));
-        }
-    });
+    let options = || {
+        let mut languages: Vec<Language> = Language::all().collect();
+        languages.sort_by_cached_key(|l| sort_key(&language_name(Some(*l))));
+        std::iter::once(None).chain(languages.into_iter().map(Some))
+    };
+    choice_row(
+        ui,
+        title,
+        help,
+        || options().map(language_name).collect(),
+        |ui| {
+            if let Some(value) = select(ui, title, current, options, language_name) {
+                out.push(Action::ChangeSetting(setting(value)));
+            }
+        },
+    );
 }
 
 fn nav_item(ui: &mut Ui, part: Section, selected: bool) -> Response {

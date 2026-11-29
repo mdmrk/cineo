@@ -39,11 +39,18 @@ pub(super) fn pick<T: Copy + PartialEq>(
     name: impl Fn(T) -> Text,
     setting: fn(T) -> Setting,
 ) {
-    row(ui, title, help, |ui| {
-        if let Some(value) = select(ui, title, current, || options.iter().copied(), name) {
-            out.push(Action::ChangeSetting(setting(value)));
-        }
-    });
+    let name = &name;
+    choice_row(
+        ui,
+        title,
+        help,
+        || options.iter().map(|&option| name(option)).collect(),
+        |ui| {
+            if let Some(value) = select(ui, title, current, || options.iter().copied(), name) {
+                out.push(Action::ChangeSetting(setting(value)));
+            }
+        },
+    );
 }
 
 pub(super) fn number(
@@ -157,7 +164,17 @@ pub(super) fn port_field(ui: &mut Ui, label: &str, port: TorrentPort) -> Option<
 }
 
 pub(crate) fn row(ui: &mut Ui, title: &str, help: &str, control: impl FnOnce(&mut Ui)) {
-    if !super::search::shows(ui, title, help) {
+    choice_row(ui, title, help, Vec::new, control);
+}
+
+pub(super) fn choice_row(
+    ui: &mut Ui,
+    title: &str,
+    help: &str,
+    options: impl FnOnce() -> Vec<Text>,
+    control: impl FnOnce(&mut Ui),
+) {
+    if !super::search::shows(ui, title, help, options) {
         return;
     }
     let width = ui.available_width();

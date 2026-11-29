@@ -421,14 +421,18 @@ private fun GroupScope.toggle(title: String, help: String, on: Boolean, onChange
 private fun GroupScope.switch(title: String, help: String, view: ToggleView, set: (String, String) -> Unit) =
     add(title, help) { Switch(title, help, view, set) }
 
+@Suppress("ComposableNaming")
+@Composable
 private fun GroupScope.choice(
     title: String,
     help: String,
     view: ChoiceView,
     label: @Composable (String) -> String,
     set: (String, String) -> Unit,
-) = add(title, help) { Choice(title, help, view, label, set) }
+) = add(title, help, *view.options.map { label(it) }.toTypedArray()) { Choice(title, help, view, label, set) }
 
+@Suppress("ComposableNaming")
+@Composable
 private fun <T> GroupScope.picker(
     title: String,
     help: String,
@@ -436,7 +440,7 @@ private fun <T> GroupScope.picker(
     current: T,
     label: @Composable (T) -> String,
     onPick: (T) -> Unit,
-) = add(title, help) { Picker(title, help, options, current, label, onPick) }
+) = add(title, help, *options.map { label(it) }.toTypedArray()) { Picker(title, help, options, current, label, onPick) }
 
 private fun GroupScope.range(title: String, help: String, view: RangeView, step: Int, set: (String, String) -> Unit) =
     add(title, help) { Range(title, help, view, step, set) }

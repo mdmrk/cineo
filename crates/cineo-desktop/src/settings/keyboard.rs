@@ -112,7 +112,7 @@ pub(super) fn keyboard(ui: &mut Ui) {
         .map(|((parts, _), laid)| keys_width(parts, laid))
         .fold(0.0, f32::max);
     for ((parts, what), laid) in rows.iter().zip(laid) {
-        if !super::search::shows(ui, what, "") {
+        if !super::search::shows(ui, what, "", Vec::new) {
             continue;
         }
         let (rect, response) =

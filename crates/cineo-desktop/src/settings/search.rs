@@ -1,6 +1,7 @@
 use eframe::egui::{Id, Ui};
 
 use super::sort_key;
+use crate::i18n::Text;
 use crate::theme;
 use crate::view::section;
 
@@ -45,11 +46,21 @@ pub(super) fn filtering(ui: &Ui) -> bool {
     ui.data(|d| d.get_temp::<Filter>(id())).is_some()
 }
 
-pub(super) fn shows(ui: &mut Ui, title: &str, help: &str) -> bool {
+pub(super) fn shows(
+    ui: &mut Ui,
+    title: &str,
+    help: &str,
+    options: impl FnOnce() -> Vec<Text>,
+) -> bool {
     let Some(mut filter) = ui.data(|d| d.get_temp::<Filter>(id())) else {
         return true;
     };
-    if !matches(&filter.words, &[title, help]) {
+    let options = options();
+    let texts: Vec<&str> = [title, help]
+        .into_iter()
+        .chain(options.iter().map(AsRef::as_ref))
+        .collect();
+    if !matches(&filter.words, &texts) {
         return false;
     }
     if let Some(heading) = filter.heading.take() {
