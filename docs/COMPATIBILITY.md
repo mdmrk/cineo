@@ -1033,8 +1033,11 @@ local network (ADR-0044). On by default on the desktop.
   controls and the lock screen show the title, artwork, position, rewind,
   forward and next episode, and headset buttons reach the player; while it
   is not paused the service also holds a wake lock and a Wi-Fi lock. The
-  service stops when playback ends
-  (`aPositionThatAdvancesWithTheClockIsNotReportedAgain`,
+  wake lock is a 10 minute lease taken again halfway through it, not on
+  every position update. The service stops when playback ends
+  (`statusTicksWhileHeldDoNotRenewIt`, `itIsRenewedHalfwayThroughTheLease`,
+  `aLockThatIsNoLongerHeldIsTakenAgain`,
+  `aPositionThatAdvancesWithTheClockIsNotReportedAgain`,
   `aSeekOrAStallIsReportedAgain`, `aPausedPositionHoldsUntilItMoves`,
   `aChangeOfStateOrButtonsIsReportedAgain`; the controls in the shade and on
   the lock screen, and the service, notification and locks gone after Back,

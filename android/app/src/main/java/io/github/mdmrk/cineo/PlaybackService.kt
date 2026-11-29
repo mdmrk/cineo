@@ -18,6 +18,7 @@ import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
+import android.os.SystemClock
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.scale
@@ -49,6 +50,7 @@ class PlaybackService : Service() {
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "cineo:playback")
             .apply { setReferenceCounted(false) }
     }
+    private val lease = AwakeLease(AWAKE_LEASE_MS, SystemClock::elapsedRealtime)
     private val wifi by lazy {
         applicationContext.getSystemService(WifiManager::class.java)
             .createWifiLock(wifiMode(), "cineo:playback")
@@ -146,9 +148,10 @@ class PlaybackService : Service() {
 
     private fun keepAwake(awake: Boolean) {
         if (awake) {
-            wake.acquire(AWAKE_LEASE_MS)
+            if (lease.due(wake.isHeld)) wake.acquire(AWAKE_LEASE_MS)
             wifi.acquire()
         } else {
+            lease.ended()
             if (wake.isHeld) wake.release()
             if (wifi.isHeld) wifi.release()
         }
