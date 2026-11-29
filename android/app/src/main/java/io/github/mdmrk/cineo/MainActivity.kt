@@ -30,6 +30,7 @@ import io.github.mdmrk.cineo.rust.remoteLink
 import io.github.mdmrk.cineo.rust.syncLink
 import io.github.mdmrk.cineo.ui.RemoteBar
 import io.github.mdmrk.cineo.ui.RemoteScreen
+import io.github.mdmrk.cineo.ui.LOCAL_NETWORK
 import io.github.mdmrk.cineo.ui.localNetworkAllowed
 import io.github.mdmrk.cineo.ui.remoteFailureText
 import io.github.mdmrk.cineo.rust.RemoteFailure
@@ -45,6 +46,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import io.github.mdmrk.cineo.ui.DetailScreen
+import io.github.mdmrk.cineo.ui.PlayTarget
 import io.github.mdmrk.cineo.ui.HomeScreen
 import io.github.mdmrk.cineo.ui.Images
 import io.github.mdmrk.cineo.ui.LibraryActions
@@ -103,20 +105,30 @@ class MainActivity : ComponentActivity() {
     }
     private var pipOnLeave: PictureInPictureParams? = null
 
+    private var afterLocalNetwork: (() -> Unit)? = null
+    private val askLocalNetwork = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val next = afterLocalNetwork
+        afterLocalNetwork = null
+        if (granted) {
+            next?.invoke()
+        } else {
+            Toast.makeText(this, R.string.remote_local_network, Toast.LENGTH_LONG).show()
+        }
+    }
+
     private fun sendToComputer(send: suspend () -> Unit, onSent: () -> Unit) {
         if (!localNetworkAllowed(this)) {
-            Toast.makeText(this, R.string.remote_local_network, Toast.LENGTH_LONG).show()
+            afterLocalNetwork = { sendToComputer(send, onSent) }
+            askLocalNetwork.launch(LOCAL_NETWORK)
             return
         }
         lifecycleScope.launch {
-            val message = try {
+            try {
                 send()
                 onSent()
-                getString(R.string.remote_sent)
             } catch (e: RemoteFailure) {
-                remoteFailureText(this@MainActivity, e)
+                Toast.makeText(this@MainActivity, remoteFailureText(this@MainActivity, e), Toast.LENGTH_LONG).show()
             }
-            Toast.makeText(this@MainActivity, message, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -182,6 +194,8 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                         val remote = current?.remote
+                        var onComputer by rememberSaveable { mutableStateOf(false) }
+                        val playTarget = remote.takeIf { onComputer }
                         val connecting = current?.connecting
                         PlaybackForeground(playback != null || connecting != null || current?.torrent != null)
                         LaunchedEffect(inPip, playback == null && connecting == null) {
@@ -202,7 +216,7 @@ class MainActivity : ComponentActivity() {
                             connecting != null -> ConnectingScreen(connecting, current.torrent, images, cineo::stopPlayback)
                             remoteOpen && remote != null -> {
                                 BackHandler { remoteOpen = false }
-                                RemoteScreen(remote, cineo) { remoteOpen = false }
+                                RemoteScreen(remote, current.computers, cineo) { remoteOpen = false }
                             }
                             detail != null -> {
                                 BackHandler { cineo.closeDetail() }
@@ -211,11 +225,24 @@ class MainActivity : ComponentActivity() {
                                     resume = current.continueWatching.firstOrNull { it.id == detail.id },
                                     images = images,
                                     onBack = cineo::closeDetail,
-                                    onResume = { cineo.resume(detail.id) },
+                                    onResume = {
+                                        if (playTarget != null) {
+                                            sendToComputer({ cineo.resumeOnComputer(detail.id) }) { remoteOpen = true }
+                                        } else {
+                                            cineo.resume(detail.id)
+                                        }
+                                    },
                                     onSelectVideo = cineo::selectVideo,
-                                    onPlay = cineo::play,
-                                    onPlayOnComputer = remote?.let {
-                                        { group, stream -> sendToComputer({ cineo.playOnComputer(group, stream) }) { remoteOpen = true } }
+                                    onPlay = { group, stream ->
+                                        if (playTarget != null) {
+                                            sendToComputer({ cineo.playOnComputer(group, stream) }) { remoteOpen = true }
+                                        } else {
+                                            cineo.play(group, stream)
+                                        }
+                                    },
+                                    target = PlayTarget(current.computers, playTarget?.name) { picked ->
+                                        if (picked != null && !picked.active) cineo.remoteChoose(picked.choice)
+                                        onComputer = picked != null
                                     },
                                     onFavorite = { cineo.setFavorite(detail.id, it) },
                                     filters = remember(cineo) {
@@ -229,8 +256,9 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                             else -> {
-                                val library = remember(cineo, remote != null) {
+                                val library = remember(cineo, remote?.name) {
                                     LibraryActions(
+                                        computerName = remote?.name,
                                         open = { cineo.openDetail(it.contentType, it.id) },
                                         resume = { cineo.resume(it.id) },
                                         setFavorite = { item, favorite -> cineo.setFavorite(item.id, favorite) },

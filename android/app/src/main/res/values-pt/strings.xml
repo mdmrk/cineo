@@ -327,7 +327,7 @@
     <string name="section_remote">Controle remoto</string>
     <string name="remote_pair_title">Parear com um computador</string>
     <string name="remote_pair_other">Parear com outro computador</string>
-    <string name="remote_pair_help">Computadores da mesma sincronização aparecem aqui sozinhos. Para outro computador, abra nele Configurações → Controle remoto e leia o código QR, ou digite o endereço e o código que ele mostra.</string>
+    <string name="remote_pair_help">No computador, abra Configurações → Controle remoto e escaneie o código QR.</string>
     <string name="remote_forget_button">Esquecer</string>
     <string name="remote_scan_hint">Aponte a câmera para o código QR nas configurações de controle remoto do Cineo no seu computador.</string>
     <string name="remote_error_address">Digite o endereço do computador na sua rede local, por exemplo 192.168.1.20:18765.</string>
@@ -335,7 +335,6 @@
     <string name="remote_error_code">Isto não é um código de controle remoto.</string>
     <string name="remote_connecting">Conectando ao computador…</string>
     <string name="remote_nothing">Nada está tocando no computador.</string>
-    <string name="remote_loading">Carregando…</string>
     <string name="remote_local_network">O Cineo precisa de acesso aos dispositivos da sua rede local para alcançar o computador.</string>
     <string name="remote_failed_unreachable">Não foi possível alcançar o computador. Verifique se ele está ligado, se o controle remoto está ativado e se os dois estão na mesma rede.</string>
     <string name="remote_failed_key">O computador tem um código novo. Pareie este celular de novo.</string>
@@ -347,11 +346,11 @@
     <string name="remote_stop">Parar</string>
     <string name="remote_speed_normal">Normal</string>
     <string name="remote_subtitle_delay">Atraso das legendas</string>
-    <string name="remote_play_on_computer">Reproduzir no computador</string>
+    <string name="remote_play_on">Reproduzir em %1$s</string>
+    <string name="remote_this_phone">Este celular</string>
+    <string name="remote_resume_on">Continuar em %1$s</string>
+    <string name="remote_play_where">Onde reproduzir</string>
+    <string name="remote_by_hand">Digitar o endereço e o código</string>
     <string name="remote_bar_playing">Tocando em %1$s</string>
     <string name="remote_bar_loading">Carregando em %1$s…</string>
-    <string name="remote_sent">Enviado ao computador.</string>
-    <string name="remote_computers_help">O Cineo controla um computador por vez. Toque em um para usá-lo.</string>
-    <string name="remote_found">encontrado pela sincronização</string>
-    <string name="remote_paired_code">pareado com código</string>
 </resources>

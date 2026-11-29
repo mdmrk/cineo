@@ -327,7 +327,7 @@
     <string name="section_remote">Telecomando</string>
     <string name="remote_pair_title">Associa un computer</string>
     <string name="remote_pair_other">Associa un altro computer</string>
-    <string name="remote_pair_help">I computer della stessa sincronizzazione compaiono qui da soli. Per un altro computer, apri su di esso Impostazioni → Telecomando e scansiona il codice QR, oppure inserisci indirizzo e codice mostrati.</string>
+    <string name="remote_pair_help">Sul computer, apri Impostazioni → Telecomando e scansiona il codice QR.</string>
     <string name="remote_forget_button">Dimentica</string>
     <string name="remote_scan_hint">Inquadra il codice QR nelle impostazioni del telecomando di Cineo sul computer.</string>
     <string name="remote_error_address">Inserisci l\'indirizzo del computer nella rete locale, ad esempio 192.168.1.20:18765.</string>
@@ -335,7 +335,6 @@
     <string name="remote_error_code">Questo non è un codice del telecomando.</string>
     <string name="remote_connecting">Connessione al computer…</string>
     <string name="remote_nothing">Sul computer non è in riproduzione nulla.</string>
-    <string name="remote_loading">Caricamento…</string>
     <string name="remote_local_network">Cineo ha bisogno di accedere ai dispositivi della rete locale per raggiungere il computer.</string>
     <string name="remote_failed_unreachable">Impossibile raggiungere il computer. Controlla che sia acceso, che il telecomando sia attivo e che entrambi siano sulla stessa rete.</string>
     <string name="remote_failed_key">Il computer ha un nuovo codice. Associa di nuovo questo telefono.</string>
@@ -347,11 +346,11 @@
     <string name="remote_stop">Interrompi</string>
     <string name="remote_speed_normal">Normale</string>
     <string name="remote_subtitle_delay">Ritardo sottotitoli</string>
-    <string name="remote_play_on_computer">Riproduci sul computer</string>
+    <string name="remote_play_on">Riproduci su %1$s</string>
+    <string name="remote_this_phone">Questo telefono</string>
+    <string name="remote_resume_on">Riprendi su %1$s</string>
+    <string name="remote_play_where">Dove riprodurre</string>
+    <string name="remote_by_hand">Inserisci invece indirizzo e codice</string>
     <string name="remote_bar_playing">In riproduzione su %1$s</string>
     <string name="remote_bar_loading">Caricamento su %1$s…</string>
-    <string name="remote_sent">Inviato al computer.</string>
-    <string name="remote_computers_help">Cineo controlla un computer alla volta. Toccane uno per usarlo.</string>
-    <string name="remote_found">trovato tramite sincronizzazione</string>
-    <string name="remote_paired_code">associato con codice</string>
 </resources>

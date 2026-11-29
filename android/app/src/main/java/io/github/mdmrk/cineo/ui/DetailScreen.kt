@@ -27,6 +27,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -55,6 +57,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.sp
 import io.github.mdmrk.cineo.R
+import io.github.mdmrk.cineo.rust.ComputerView
 import kotlinx.coroutines.delay
 import io.github.mdmrk.cineo.rust.DetailView
 import io.github.mdmrk.cineo.rust.LibraryItemView
@@ -80,7 +83,7 @@ fun DetailScreen(
     onResume: () -> Unit,
     onSelectVideo: (String) -> Unit,
     onPlay: (UInt, UInt) -> Unit,
-    onPlayOnComputer: ((UInt, UInt) -> Unit)?,
+    target: PlayTarget,
     onFavorite: (Boolean) -> Unit,
     filters: StreamFilterActions,
 ) {
@@ -101,7 +104,7 @@ fun DetailScreen(
             contentPadding = PaddingValues(bottom = 32.dp),
         ) {
             item(key = "header") { Header(detail, images) }
-            section("actions") { Actions(resume, onResume) }
+            section("actions") { Actions(resume, target.computer, onResume) }
             if (detail.meta is MetaStatus.Failed) {
                 section("meta-failed") {
                     Text(
@@ -160,7 +163,7 @@ fun DetailScreen(
                                 StreamCard(
                                     items.streams[index.toInt()],
                                     group.addonName,
-                                    onPlayOnComputer?.let { send -> { send(groupIndex.toUInt(), index) } },
+                                    target.computer != null,
                                 ) {
                                     onPlay(groupIndex.toUInt(), index)
                                 }
@@ -185,13 +188,16 @@ fun DetailScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             RoundButton(Icon.ARROW_LEFT, false, Brand.TextBright, stringResource(R.string.back), onBack)
-            RoundButton(
-                Icon.HEART,
-                detail.favorite,
-                if (detail.favorite) Brand.Accent else Brand.TextBright,
-                stringResource(if (detail.favorite) R.string.favourite_remove else R.string.favourite_add),
-            ) {
-                onFavorite(!detail.favorite)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (target.computers.isNotEmpty()) TargetButton(target)
+                RoundButton(
+                    Icon.HEART,
+                    detail.favorite,
+                    if (detail.favorite) Brand.Accent else Brand.TextBright,
+                    stringResource(if (detail.favorite) R.string.favourite_remove else R.string.favourite_add),
+                ) {
+                    onFavorite(!detail.favorite)
+                }
             }
         }
     }
@@ -216,6 +222,56 @@ private fun RoundButton(icon: Icon, filled: Boolean, tint: Color, label: String,
     ) {
         CineoIcon(icon, filled = filled, tint = tint, label = label)
     }
+}
+
+class PlayTarget(
+    val computers: List<ComputerView>,
+    val computer: String?,
+    val onPick: (ComputerView?) -> Unit,
+)
+
+@Composable
+private fun TargetButton(target: PlayTarget) {
+    var open by remember { mutableStateOf(false) }
+    val casting = target.computer != null
+    Box {
+        IconButton(
+            onClick = { open = true },
+            modifier = Modifier.clip(CircleShape).background(if (casting) Brand.Accent else Color.Black.copy(alpha = 0.45f)),
+        ) {
+            CineoIcon(
+                Icon.CAST,
+                tint = if (casting) Brand.OnAccent else Brand.TextBright,
+                label = stringResource(R.string.remote_play_where),
+            )
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            TargetChoice(Icon.DEVICE_MOBILE, stringResource(R.string.remote_this_phone), !casting) {
+                open = false
+                target.onPick(null)
+            }
+            target.computers.forEach { computer ->
+                TargetChoice(Icon.DEVICE_DESKTOP, computer.name, casting && computer.active) {
+                    open = false
+                    target.onPick(computer)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TargetChoice(icon: Icon, name: String, selected: Boolean, onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(name, maxLines = 1, color = if (selected) Brand.Accent else Brand.Text) },
+        leadingIcon = { CineoIcon(icon, tint = if (selected) Brand.Accent else Brand.TextDim, size = 20.sp) },
+        trailingIcon = {
+            Box(Modifier.size(20.dp)) {
+                if (selected) CineoIcon(Icon.CHECK, tint = Brand.Accent, size = 20.sp)
+            }
+        },
+        onClick = onClick,
+    )
 }
 
 private val BackdropHeight = 300.dp
@@ -313,13 +369,21 @@ private fun Tags(items: List<String>) {
 }
 
 @Composable
-private fun Actions(resume: LibraryItemView?, onResume: () -> Unit) {
+private fun Actions(resume: LibraryItemView?, computer: String?, onResume: () -> Unit) {
     if (resume == null || !resume.resumable) return
     Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(onClick = onResume, modifier = Modifier.fillMaxWidth()) {
-            CineoIcon(Icon.PLAYER_PLAY, filled = true, size = MaterialTheme.typography.titleMedium.fontSize)
+            CineoIcon(
+                if (computer != null) Icon.DEVICE_DESKTOP else Icon.PLAYER_PLAY,
+                filled = true,
+                size = MaterialTheme.typography.titleMedium.fontSize,
+            )
             Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.resume))
+            Text(
+                if (computer != null) stringResource(R.string.remote_resume_on, computer) else stringResource(R.string.resume),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
         Box(Modifier.fillMaxWidth().height(3.dp).clip(CircleShape).background(Brand.Surface)) {
             Box(Modifier.fillMaxWidth(resume.progress).fillMaxHeight().background(Brand.Accent))
@@ -385,7 +449,7 @@ private fun Episode(video: VideoView, selected: Boolean, images: Images, onClick
 }
 
 @Composable
-private fun StreamCard(stream: StreamView, addonName: String, onPlayOnComputer: (() -> Unit)?, onPlay: () -> Unit) {
+private fun StreamCard(stream: StreamView, addonName: String, onComputer: Boolean, onPlay: () -> Unit) {
     val playable = stream.kind == SourceKind.HTTP || stream.kind == SourceKind.TORRENT
     val icon = if (stream.kind == SourceKind.TORRENT) Icon.MAGNET else Icon.WORLD
     Row(
@@ -429,16 +493,11 @@ private fun StreamCard(stream: StreamView, addonName: String, onPlayOnComputer: 
                 )
             }
         }
-        if (playable && onPlayOnComputer != null) {
-            IconButton(onClick = onPlayOnComputer, modifier = Modifier.align(Alignment.CenterVertically)) {
-                CineoIcon(Icon.DEVICE_DESKTOP, tint = Brand.Accent, label = stringResource(R.string.remote_play_on_computer))
-            }
-        }
         if (playable) {
             CineoIcon(
-                Icon.PLAYER_PLAY,
+                if (onComputer) Icon.DEVICE_DESKTOP else Icon.PLAYER_PLAY,
                 filled = true,
-                tint = Brand.TextBright,
+                tint = if (onComputer) Brand.Accent else Brand.TextBright,
                 modifier = Modifier.align(Alignment.CenterVertically),
             )
         }

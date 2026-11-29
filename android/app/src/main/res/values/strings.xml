@@ -326,7 +326,7 @@
     <string name="section_remote">Remote control</string>
     <string name="remote_pair_title">Pair with a computer</string>
     <string name="remote_pair_other">Pair with another computer</string>
-    <string name="remote_pair_help">Computers in the same sync appear here by themselves. For another computer, open Settings → Remote control on it and scan its QR code, or enter the address and code it shows.</string>
+    <string name="remote_pair_help">On the computer, open Settings → Remote control and scan the QR code.</string>
     <string name="remote_forget_button">Forget</string>
     <string name="remote_scan_hint">Point the camera at the QR code in Cineo\'s remote control settings on your computer.</string>
     <string name="remote_error_address">Enter the computer\'s address on your local network, such as 192.168.1.20:18765.</string>
@@ -334,7 +334,6 @@
     <string name="remote_error_code">This is not a remote control code.</string>
     <string name="remote_connecting">Connecting to the computer…</string>
     <string name="remote_nothing">Nothing is playing on the computer.</string>
-    <string name="remote_loading">Loading…</string>
     <string name="remote_local_network">Cineo needs access to devices on your local network to reach the computer.</string>
     <string name="remote_failed_unreachable">Cannot reach the computer. Check that it is on, that its remote control is on, and that both are on the same network.</string>
     <string name="remote_failed_key">The computer has a new code. Pair this phone again.</string>
@@ -346,11 +345,11 @@
     <string name="remote_stop">Stop</string>
     <string name="remote_speed_normal">Normal</string>
     <string name="remote_subtitle_delay">Subtitle delay</string>
-    <string name="remote_play_on_computer">Play on the computer</string>
+    <string name="remote_play_on">Play on %1$s</string>
+    <string name="remote_this_phone">This phone</string>
+    <string name="remote_resume_on">Resume on %1$s</string>
+    <string name="remote_play_where">Where to play</string>
+    <string name="remote_by_hand">Enter the address and code instead</string>
     <string name="remote_bar_playing">Playing on %1$s</string>
     <string name="remote_bar_loading">Loading on %1$s…</string>
-    <string name="remote_sent">Sent to the computer.</string>
-    <string name="remote_computers_help">Cineo controls one computer at a time. Tap one to use it.</string>
-    <string name="remote_found">found through sync</string>
-    <string name="remote_paired_code">paired with a code</string>
 </resources>

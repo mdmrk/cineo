@@ -51,6 +51,7 @@ import io.github.mdmrk.cineo.rust.LibraryItemView
 private enum class Shelf { CONTINUE_WATCHING, FAVORITES, LIBRARY }
 
 class LibraryActions(
+    val computerName: String? = null,
     val open: (LibraryItemView) -> Unit,
     val resume: (LibraryItemView) -> Unit,
     val setFavorite: (LibraryItemView, Boolean) -> Unit,
@@ -209,8 +210,9 @@ private fun ItemSheet(
             }
             HorizontalDivider(color = Brand.Rule)
             val onComputer = actions.playOnComputer
-            if (item.resumable && onComputer != null) {
-                SheetAction(Icon.DEVICE_DESKTOP, stringResource(R.string.remote_play_on_computer), tint = Brand.Accent) {
+            val computer = actions.computerName
+            if (item.resumable && onComputer != null && computer != null) {
+                SheetAction(Icon.DEVICE_DESKTOP, stringResource(R.string.remote_play_on, computer), tint = Brand.Accent) {
                     onClose()
                     onComputer(item)
                 }

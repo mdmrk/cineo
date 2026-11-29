@@ -323,7 +323,7 @@
     <string name="section_remote">リモコン</string>
     <string name="remote_pair_title">コンピューターとペアリング</string>
     <string name="remote_pair_other">別のコンピューターとペアリング</string>
-    <string name="remote_pair_help">同じ同期に参加しているコンピューターは自動的にここに表示されます。それ以外のコンピューターでは、そのコンピューターで 設定 → リモコン を開き、QR コードをスキャンするか、表示されたアドレスとコードを入力してください。</string>
+    <string name="remote_pair_help">コンピューターで 設定 → リモコン を開き、QR コードをスキャンしてください。</string>
     <string name="remote_forget_button">削除</string>
     <string name="remote_scan_hint">コンピューターの Cineo のリモコン設定にある QR コードにカメラを向けてください。</string>
     <string name="remote_error_address">ローカルネットワーク上のコンピューターのアドレスを入力してください（例: 192.168.1.20:18765）。</string>
@@ -331,7 +331,6 @@
     <string name="remote_error_code">これはリモコンのコードではありません。</string>
     <string name="remote_connecting">コンピューターに接続中…</string>
     <string name="remote_nothing">コンピューターでは何も再生されていません。</string>
-    <string name="remote_loading">読み込み中…</string>
     <string name="remote_local_network">コンピューターに接続するには、Cineo にローカルネットワーク上のデバイスへのアクセスが必要です。</string>
     <string name="remote_failed_unreachable">コンピューターに接続できません。電源が入っていること、リモコンがオンになっていること、両方が同じネットワークにあることを確認してください。</string>
     <string name="remote_failed_key">コンピューターのコードが新しくなりました。このスマートフォンをもう一度ペアリングしてください。</string>
@@ -343,11 +342,11 @@
     <string name="remote_stop">停止</string>
     <string name="remote_speed_normal">標準</string>
     <string name="remote_subtitle_delay">字幕の遅延</string>
-    <string name="remote_play_on_computer">コンピューターで再生</string>
+    <string name="remote_play_on">%1$s で再生</string>
+    <string name="remote_this_phone">このスマートフォン</string>
+    <string name="remote_resume_on">%1$s で再開</string>
+    <string name="remote_play_where">再生する場所</string>
+    <string name="remote_by_hand">アドレスとコードを入力する</string>
     <string name="remote_bar_playing">%1$s で再生中</string>
     <string name="remote_bar_loading">%1$s で読み込み中…</string>
-    <string name="remote_sent">コンピューターに送信しました。</string>
-    <string name="remote_computers_help">Cineo が操作できるコンピューターは一度に 1 台です。使うコンピューターをタップしてください。</string>
-    <string name="remote_found">同期で検出</string>
-    <string name="remote_paired_code">コードでペアリング済み</string>
 </resources>

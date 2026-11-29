@@ -42,7 +42,8 @@ Format:
   (`play_sent`)
 - Gap: a torrent sent to a computer whose user has not accepted the P2P
   notice, or a stream it refuses, gives the phone no message; the phone
-  says "Sent to the computer." and its bar shows nothing.
+  opens the remote, which says nothing is playing, and its bar shows
+  nothing.
 - Why: the answer is the computer's status, which has no field for a
   waiting prompt or a notice.
 - Instead: the computer shows its P2P notice or the reason.

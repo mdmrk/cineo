@@ -325,7 +325,7 @@
     <string name="section_remote">Fernbedienung</string>
     <string name="remote_pair_title">Mit einem Computer koppeln</string>
     <string name="remote_pair_other">Mit einem anderen Computer koppeln</string>
-    <string name="remote_pair_help">Computer in derselben Synchronisierung erscheinen hier von selbst. Öffne bei einem anderen Computer Einstellungen → Fernbedienung und scanne den QR-Code oder gib die angezeigte Adresse und den Code ein.</string>
+    <string name="remote_pair_help">Öffne am Computer Einstellungen → Fernbedienung und scanne den QR-Code.</string>
     <string name="remote_forget_button">Vergessen</string>
     <string name="remote_scan_hint">Richte die Kamera auf den QR-Code in den Fernbedienungs-Einstellungen von Cineo auf deinem Computer.</string>
     <string name="remote_error_address">Gib die Adresse des Computers in deinem lokalen Netzwerk ein, zum Beispiel 192.168.1.20:18765.</string>
@@ -333,7 +333,6 @@
     <string name="remote_error_code">Das ist kein Fernbedienungscode.</string>
     <string name="remote_connecting">Verbindung zum Computer…</string>
     <string name="remote_nothing">Auf dem Computer läuft gerade nichts.</string>
-    <string name="remote_loading">Wird geladen…</string>
     <string name="remote_local_network">Cineo braucht Zugriff auf Geräte in deinem lokalen Netzwerk, um den Computer zu erreichen.</string>
     <string name="remote_failed_unreachable">Der Computer ist nicht erreichbar. Prüfe, ob er an ist, ob seine Fernbedienung eingeschaltet ist und ob beide im selben Netzwerk sind.</string>
     <string name="remote_failed_key">Der Computer hat einen neuen Code. Kopple dieses Handy erneut.</string>
@@ -345,11 +344,11 @@
     <string name="remote_stop">Stopp</string>
     <string name="remote_speed_normal">Normal</string>
     <string name="remote_subtitle_delay">Untertitelverzögerung</string>
-    <string name="remote_play_on_computer">Auf dem Computer abspielen</string>
+    <string name="remote_play_on">Auf %1$s abspielen</string>
+    <string name="remote_this_phone">Dieses Telefon</string>
+    <string name="remote_resume_on">Auf %1$s fortsetzen</string>
+    <string name="remote_play_where">Wo abspielen</string>
+    <string name="remote_by_hand">Stattdessen Adresse und Code eingeben</string>
     <string name="remote_bar_playing">Läuft auf %1$s</string>
     <string name="remote_bar_loading">Wird auf %1$s geladen…</string>
-    <string name="remote_sent">An den Computer gesendet.</string>
-    <string name="remote_computers_help">Cineo steuert einen Computer zur Zeit. Tippe auf einen, um ihn zu verwenden.</string>
-    <string name="remote_found">über die Synchronisierung gefunden</string>
-    <string name="remote_paired_code">mit Code gekoppelt</string>
 </resources>

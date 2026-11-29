@@ -41,5 +41,7 @@ enum class Icon(val regular: Char?, val filled: Char?, val shiftEm: Float = 0f) 
     PLAYER_STOP('\ueedc', '\ue2ee'),
     VOLUME('\uf2d1', null),
     VOLUME_OFF('\uf2d0', null),
-    DEVICE_DESKTOP('\ue721', '\ue18e');
+    DEVICE_DESKTOP('\ue721', '\ue18e'),
+    DEVICE_MOBILE('\ue781', '\ue194'),
+    CAST('\ue4a6', null);
 }

@@ -7,10 +7,11 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -32,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import io.github.mdmrk.cineo.R
 import io.github.mdmrk.cineo.rust.Cineo
@@ -59,6 +61,7 @@ internal fun RemoteSettings(
     var scanning by remember { mutableStateOf(false) }
     var another by rememberSaveable { mutableStateOf(false) }
     var cameraDenied by remember { mutableStateOf(false) }
+    var byHand by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     val hasCamera = remember { context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY) }
     val askCamera = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -72,6 +75,7 @@ internal fun RemoteSettings(
             address = ""
             code = ""
             another = false
+            byHand = false
             null
         } catch (e: RemoteInputException) {
             address = newAddress
@@ -87,18 +91,14 @@ internal fun RemoteSettings(
             name = link.name
             error = null
             another = true
+            byHand = true
             onLinkUsed()
         }
     }
     if (computers.isNotEmpty()) {
-        Text(
-            stringResource(R.string.remote_computers_help),
-            color = Brand.TextDim,
-            style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-        )
+        val several = computers.size > 1
         computers.forEach { computer ->
-            ComputerRow(computer, onChoose = { cineo.remoteChoose(computer.choice) }, onForget = cineo::remoteForget)
+            ComputerRow(computer, several, onChoose = { cineo.remoteChoose(computer.choice) }, onForget = cineo::remoteForget)
         }
         Divider()
     }
@@ -111,6 +111,26 @@ internal fun RemoteSettings(
         supportingContent = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.remote_pair_help), style = MaterialTheme.typography.bodySmall)
+                if (cameraDenied) {
+                    Text(stringResource(R.string.sync_scan_denied), color = Brand.Warning, style = MaterialTheme.typography.bodySmall)
+                }
+                if (hasCamera) {
+                    Button(
+                        onClick = {
+                            val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+                                PackageManager.PERMISSION_GRANTED
+                            if (granted) scanning = true else askCamera.launch(Manifest.permission.CAMERA)
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.OnAccent),
+                    ) { Text(stringResource(R.string.sync_scan)) }
+                }
+                if (hasCamera && !byHand) {
+                    TextButton(onClick = { byHand = true }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                        Text(stringResource(R.string.remote_by_hand), color = Brand.Accent)
+                    }
+                    return@Column
+                }
                 CineoField(
                     value = address,
                     onValueChange = { address = it },
@@ -129,21 +149,11 @@ internal fun RemoteSettings(
                     ),
                 )
                 error?.let { Text(inputError(it), color = Brand.Warning, style = MaterialTheme.typography.bodySmall) }
-                if (cameraDenied) {
-                    Text(stringResource(R.string.sync_scan_denied), color = Brand.Warning, style = MaterialTheme.typography.bodySmall)
-                }
-                Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (hasCamera) {
-                        OutlinedButton(onClick = {
-                            val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
-                                PackageManager.PERMISSION_GRANTED
-                            if (granted) scanning = true else askCamera.launch(Manifest.permission.CAMERA)
-                        }) { Text(stringResource(R.string.sync_scan), color = Brand.Accent) }
-                    }
-                    OutlinedButton(onClick = { if (pair(address, code)) onOpen() }) {
-                        Text(stringResource(R.string.sync_pair), color = Brand.Accent)
-                    }
-                }
+                OutlinedButton(
+                    onClick = { if (pair(address, code)) onOpen() },
+                    enabled = address.isNotBlank() && code.isNotBlank(),
+                    modifier = Modifier.align(Alignment.End),
+                ) { Text(stringResource(R.string.sync_pair), color = Brand.Accent) }
             }
         },
     ) { Text(stringResource(if (peer == null) R.string.remote_pair_title else R.string.remote_pair_other)) }
@@ -162,23 +172,20 @@ internal fun RemoteSettings(
 }
 
 @Composable
-private fun ComputerRow(computer: ComputerView, onChoose: () -> Unit, onForget: () -> Unit) {
+private fun ComputerRow(computer: ComputerView, several: Boolean, onChoose: () -> Unit, onForget: () -> Unit) {
     ListItem(
         colors = rowColors,
-        modifier = Modifier.clickable(onClick = onChoose),
+        modifier = if (several) Modifier.clickable(onClick = onChoose) else Modifier,
         leadingContent = {
-            RadioButton(
-                selected = computer.active,
-                onClick = onChoose,
-                colors = RadioButtonDefaults.colors(selectedColor = Brand.Accent),
-            )
-        },
-        supportingContent = {
-            Text(
-                computer.address + " · " +
-                    stringResource(if (computer.throughSync) R.string.remote_found else R.string.remote_paired_code),
-                style = MaterialTheme.typography.bodySmall,
-            )
+            if (several) {
+                RadioButton(
+                    selected = computer.active,
+                    onClick = onChoose,
+                    colors = RadioButtonDefaults.colors(selectedColor = Brand.Accent),
+                )
+            } else {
+                CineoIcon(Icon.DEVICE_DESKTOP, tint = Brand.Accent, size = 22.sp)
+            }
         },
         trailingContent = if (computer.throughSync) {
             null

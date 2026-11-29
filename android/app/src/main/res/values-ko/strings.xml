@@ -323,7 +323,7 @@
     <string name="section_remote">리모컨</string>
     <string name="remote_pair_title">컴퓨터와 페어링</string>
     <string name="remote_pair_other">다른 컴퓨터와 페어링</string>
-    <string name="remote_pair_help">같은 동기화를 사용하는 컴퓨터는 자동으로 여기에 표시됩니다. 다른 컴퓨터는 해당 컴퓨터에서 설정 → 리모컨을 열고 QR 코드를 스캔하거나 표시된 주소와 코드를 입력하세요.</string>
+    <string name="remote_pair_help">컴퓨터에서 설정 → 리모컨을 열고 QR 코드를 스캔하세요.</string>
     <string name="remote_forget_button">삭제</string>
     <string name="remote_scan_hint">컴퓨터의 Cineo 리모컨 설정에 있는 QR 코드에 카메라를 향하세요.</string>
     <string name="remote_error_address">로컬 네트워크에서 컴퓨터의 주소를 입력하세요(예: 192.168.1.20:18765).</string>
@@ -331,7 +331,6 @@
     <string name="remote_error_code">리모컨 코드가 아닙니다.</string>
     <string name="remote_connecting">컴퓨터에 연결하는 중…</string>
     <string name="remote_nothing">컴퓨터에서 재생 중인 항목이 없습니다.</string>
-    <string name="remote_loading">불러오는 중…</string>
     <string name="remote_local_network">컴퓨터에 연결하려면 Cineo가 로컬 네트워크의 기기에 접근할 수 있어야 합니다.</string>
     <string name="remote_failed_unreachable">컴퓨터에 연결할 수 없습니다. 컴퓨터가 켜져 있는지, 리모컨이 켜져 있는지, 둘 다 같은 네트워크에 있는지 확인하세요.</string>
     <string name="remote_failed_key">컴퓨터의 코드가 바뀌었습니다. 이 휴대폰을 다시 페어링하세요.</string>
@@ -343,11 +342,11 @@
     <string name="remote_stop">정지</string>
     <string name="remote_speed_normal">보통</string>
     <string name="remote_subtitle_delay">자막 지연</string>
-    <string name="remote_play_on_computer">컴퓨터에서 재생</string>
+    <string name="remote_play_on">%1$s에서 재생</string>
+    <string name="remote_this_phone">이 휴대폰</string>
+    <string name="remote_resume_on">%1$s에서 이어서 재생</string>
+    <string name="remote_play_where">재생 위치</string>
+    <string name="remote_by_hand">주소와 코드를 직접 입력</string>
     <string name="remote_bar_playing">%1$s에서 재생 중</string>
     <string name="remote_bar_loading">%1$s에서 불러오는 중…</string>
-    <string name="remote_sent">컴퓨터로 보냈습니다.</string>
-    <string name="remote_computers_help">Cineo는 한 번에 한 대의 컴퓨터를 제어합니다. 사용할 컴퓨터를 탭하세요.</string>
-    <string name="remote_found">동기화로 찾음</string>
-    <string name="remote_paired_code">코드로 페어링됨</string>
 </resources>

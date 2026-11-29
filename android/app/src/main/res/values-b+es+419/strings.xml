@@ -327,7 +327,7 @@
     <string name="section_remote">Control remoto</string>
     <string name="remote_pair_title">Vincular con una computadora</string>
     <string name="remote_pair_other">Vincular con otra computadora</string>
-    <string name="remote_pair_help">Las computadoras de la misma sincronización aparecen aquí solas. Para otra computadora, abre en ella Configuración → Control remoto y escanea su código QR, o escribe la dirección y el código que muestra.</string>
+    <string name="remote_pair_help">En la computadora, abre Configuración → Control remoto y escanea el código QR.</string>
     <string name="remote_forget_button">Olvidar</string>
     <string name="remote_scan_hint">Apunta la cámara al código QR de la configuración de control remoto de Cineo en tu computadora.</string>
     <string name="remote_error_address">Escribe la dirección de la computadora en tu red local, por ejemplo 192.168.1.20:18765.</string>
@@ -335,7 +335,6 @@
     <string name="remote_error_code">Esto no es un código de control remoto.</string>
     <string name="remote_connecting">Conectando con la computadora…</string>
     <string name="remote_nothing">No se está reproduciendo nada en la computadora.</string>
-    <string name="remote_loading">Cargando…</string>
     <string name="remote_local_network">Cineo necesita acceso a los dispositivos de tu red local para llegar a la computadora.</string>
     <string name="remote_failed_unreachable">No se puede conectar con la computadora. Comprueba que esté encendida, que su control remoto esté activado y que ambas estén en la misma red.</string>
     <string name="remote_failed_key">La computadora tiene un código nuevo. Vuelve a vincular este celular.</string>
@@ -347,11 +346,11 @@
     <string name="remote_stop">Detener</string>
     <string name="remote_speed_normal">Normal</string>
     <string name="remote_subtitle_delay">Retraso de subtítulos</string>
-    <string name="remote_play_on_computer">Reproducir en la computadora</string>
+    <string name="remote_play_on">Reproducir en %1$s</string>
+    <string name="remote_this_phone">Este teléfono</string>
+    <string name="remote_resume_on">Reanudar en %1$s</string>
+    <string name="remote_play_where">Dónde reproducir</string>
+    <string name="remote_by_hand">Ingresar la dirección y el código</string>
     <string name="remote_bar_playing">Reproduciendo en %1$s</string>
     <string name="remote_bar_loading">Cargando en %1$s…</string>
-    <string name="remote_sent">Enviado a la computadora.</string>
-    <string name="remote_computers_help">Cineo controla una computadora a la vez. Toca una para usarla.</string>
-    <string name="remote_found">encontrada por sincronización</string>
-    <string name="remote_paired_code">vinculada con código</string>
 </resources>

@@ -612,12 +612,20 @@ local network (ADR-0044). On by default on the desktop.
   (`thePositionMovesOnBetweenAnswersAtTheComputersSpeed`). The phone's
   volume buttons change the computer's volume by 5 while the remote
   screen shows something playing (no test). While a torrent connects,
-  only Stop works.
-- **Playing on the computer.** With a computer known, each playable
-  stream on the phone's detail page has a computer button; the computer
+  the remote shows only the title and Stop (no test). Its header names
+  the computer and, with several, switches between them; the audio and
+  subtitle buttons name the chosen track, and the subtitle delay shows
+  only while subtitles are on (no test).
+- **Playing on the computer.** With a computer known, a cast button on
+  the phone's detail page chooses where to play: this phone or a
+  computer by name. While a computer is chosen the button turns green,
+  each playable stream shows a computer instead of the play icon, and
+  Resume reads "Resume on <computer>"; tapping either sends it there.
+  The choice lasts until the app restarts (no test). The computer
   starts that stream as if it had been picked on its own detail page, with
   its own settings, and joins it to its library; once the computer has
-  it, the phone opens the remote (no test)
+  it, the phone opens the remote, asking first for local network access
+  when it lacks it (no test)
   (`a_stream_picked_on_the_phone_is_sent_to_the_computer`,
   `a_stream_sent_from_the_phone_plays_on_the_computer`). A torrent waits
   for the computer's own P2P notice
@@ -628,7 +636,7 @@ local network (ADR-0044). On by default on the desktop.
   sources with ids cross the wire
   (`a_play_command_needs_a_playable_stream_and_ids`).
 - **Continue Watching on the computer.** An item's menu in Continue
-  Watching or the Library offers "Play on the computer" when it has a
+  Watching or the Library offers "Play on <computer>" when it has a
   saved stream; the computer resumes from its own position for that
   title, or from the phone's when it has none
   (`continue_watching_sent_to_the_computer_resumes_where_the_phone_stopped`,
@@ -645,7 +653,7 @@ local network (ADR-0044). On by default on the desktop.
   The bar's Compose layout has no test.
 - **Found through sync.** With sync on, the desktop writes its address
   and remote key into the sealed sync space, and a phone in the same
-  space shows "Found through sync" and controls it without pairing; a new
+  space lists it by name and controls it without pairing; a new
   address reaches the phone at its next pull, and turning the remote off
   on the desktop removes it (`a_phone_finds_the_computer_through_sync_without_pairing`,
   `a_phone_in_the_same_sync_space_finds_and_controls_the_computer`, against
@@ -665,7 +673,9 @@ local network (ADR-0044). On by default on the desktop.
   bar and the remote screen name the computer.
 - **Android, Settings → Remote control.** Pair by scanning the QR code, by
   a `cineo:///remote/<code>?at=<address>` link, or by typing the address
-  and code; the bar above the navigation opens the controls; "Forget" unpairs. A paired
+  and code behind "Enter the address and code instead"; the bar above the
+  navigation opens the controls; "Forget" unpairs. The choice between
+  computers shows only when there are several. A paired
   phone controls the computer and stays paired after a restart
   (`a_paired_phone_controls_the_desktop_and_stays_paired_after_a_restart`);
   public addresses and mistyped codes are refused

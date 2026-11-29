@@ -8,12 +8,20 @@ import android.provider.Settings
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,6 +33,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -46,6 +55,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -57,6 +67,8 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -68,15 +80,16 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.mdmrk.cineo.R
 import io.github.mdmrk.cineo.rust.Cineo
+import io.github.mdmrk.cineo.rust.ComputerView
 import io.github.mdmrk.cineo.rust.NowPlayingView
 import io.github.mdmrk.cineo.rust.RemoteCommandView
 import io.github.mdmrk.cineo.rust.RemoteFailure
 import io.github.mdmrk.cineo.rust.RemotePeerView
 import io.github.mdmrk.cineo.rust.RemoteStatusView
 import io.github.mdmrk.cineo.rust.RemoteTrackView
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 
 private const val POLL_MS = 1000L
 private const val SETTLE_MS = 400L
@@ -87,7 +100,7 @@ private const val DELAY_STEP_S = 0.1
 private val SPEEDS = listOf(0.5, 0.75, 1.0, 1.25, 1.5, 2.0)
 
 @Composable
-fun RemoteScreen(peer: RemotePeerView, cineo: Cineo, onBack: () -> Unit) {
+fun RemoteScreen(peer: RemotePeerView, computers: List<ComputerView>, cineo: Cineo, onBack: () -> Unit) {
     val context = LocalContext.current
     var allowed by remember { mutableStateOf(localNetworkAllowed(context)) }
     LifecycleResumeEffect(Unit) {
@@ -176,10 +189,7 @@ fun RemoteScreen(peer: RemotePeerView, cineo: Cineo, onBack: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onBack) { CineoIcon(Icon.ARROW_LEFT, tint = Brand.TextBright, label = stringResource(R.string.back)) }
-            Column(Modifier.weight(1f)) {
-                Text(peer.name, color = Brand.TextBright, style = MaterialTheme.typography.titleMedium)
-                Text(peer.address, color = Brand.TextDim, style = MaterialTheme.typography.bodySmall)
-            }
+            ComputerPicker(peer, computers) { cineo.remoteChoose(it.choice) }
         }
         Column(
             Modifier
@@ -197,12 +207,103 @@ fun RemoteScreen(peer: RemotePeerView, cineo: Cineo, onBack: () -> Unit) {
                     failure?.let { Warning(failureText(it)) }
                     Message(Icon.DEVICE_DESKTOP, stringResource(R.string.remote_nothing))
                 }
+                shown.loading -> {
+                    failure?.let { Warning(failureText(it)) }
+                    Loading(shown.title, peer.name) { send(RemoteCommandView.Stop) }
+                }
                 else -> {
                     failure?.let { Warning(failureText(it)) }
                     Playing(shown, position, send)
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ComputerPicker(peer: RemotePeerView, computers: List<ComputerView>, onChoose: (ComputerView) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    val several = computers.size > 1
+    Box {
+        Row(
+            Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .clickable(enabled = several) { open = true }
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            CineoIcon(Icon.DEVICE_DESKTOP, tint = Brand.Accent, size = 20.sp)
+            Text(
+                peer.name,
+                color = Brand.TextBright,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (several) CineoIcon(Icon.CHEVRON_DOWN, tint = Brand.TextDim, size = 18.sp)
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            computers.forEach { computer ->
+                DropdownMenuItem(
+                    text = { Text(computer.name, maxLines = 1) },
+                    leadingIcon = {
+                        Box(Modifier.size(20.dp)) {
+                            if (computer.active) CineoIcon(Icon.CHECK, tint = Brand.Accent, size = 20.sp)
+                        }
+                    },
+                    onClick = {
+                        open = false
+                        if (!computer.active) onChoose(computer)
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Loading(title: String, computer: String, onStop: () -> Unit) {
+    val pulse = rememberInfiniteTransition(label = "remote-loading")
+    val alpha by pulse.animateFloat(
+        initialValue = 0.35f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(900, easing = LinearEasing), RepeatMode.Reverse),
+        label = "alpha",
+    )
+    Column(
+        Modifier.fillMaxWidth().padding(top = 64.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        CineoIcon(Icon.DEVICE_DESKTOP, tint = Brand.Accent, size = 56.sp, modifier = Modifier.alpha(alpha))
+        Text(
+            title,
+            color = Brand.TextBright,
+            style = MaterialTheme.typography.titleLarge,
+            textAlign = TextAlign.Center,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            stringResource(R.string.remote_bar_loading, computer),
+            color = Brand.TextDim,
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(16.dp))
+        StopButton(onStop)
+    }
+}
+
+@Composable
+private fun StopButton(onStop: () -> Unit) {
+    OutlinedButton(
+        onClick = onStop,
+        border = BorderStroke(1.dp, Brand.Danger.copy(alpha = 0.6f)),
+    ) {
+        CineoIcon(Icon.PLAYER_STOP, filled = true, tint = Brand.Danger, size = 18.sp)
+        Text(stringResource(R.string.remote_stop), color = Brand.Danger, modifier = Modifier.padding(start = 8.dp))
     }
 }
 
@@ -273,9 +374,6 @@ private fun Playing(playing: NowPlayingView, playedS: Double, send: (RemoteComma
         maxLines = 3,
         overflow = TextOverflow.Ellipsis,
     )
-    if (playing.loading) {
-        Text(stringResource(R.string.remote_loading), color = Brand.TextDim, style = MaterialTheme.typography.bodyMedium)
-    }
     Column(Modifier.fillMaxWidth().widthIn(max = 560.dp)) {
         val position = seeking ?: playedS.toFloat()
         SeekBar(
@@ -356,15 +454,11 @@ private fun Playing(playing: NowPlayingView, playedS: Double, send: (RemoteComma
         )
         SpeedPicker(playing.speed) { send(RemoteCommandView.Speed(it)) }
     }
-    SubtitleDelay(playing.subtitleDelayS) { send(RemoteCommandView.SubtitleDelay(it)) }
-    Spacer(Modifier.height(8.dp))
-    OutlinedButton(
-        onClick = { send(RemoteCommandView.Stop) },
-        border = BorderStroke(1.dp, Brand.Danger.copy(alpha = 0.6f)),
-    ) {
-        CineoIcon(Icon.PLAYER_STOP, filled = true, tint = Brand.Danger, size = 18.sp)
-        Text(stringResource(R.string.remote_stop), color = Brand.Danger, modifier = Modifier.padding(start = 8.dp))
+    if (playing.subtitles.any { it.selected }) {
+        SubtitleDelay(playing.subtitleDelayS) { send(RemoteCommandView.SubtitleDelay(it)) }
     }
+    Spacer(Modifier.height(8.dp))
+    StopButton { send(RemoteCommandView.Stop) }
 }
 
 @Composable
@@ -382,10 +476,21 @@ private fun TrackPicker(
             add(Triple(track.label ?: stringResource(R.string.track, track.number.toInt()), track.selected, track.id))
         }
     }
+    val current = choices.firstOrNull { it.second }?.first ?: label
     Box {
-        OutlinedButton(onClick = { open = true }, enabled = tracks.isNotEmpty()) {
+        OutlinedButton(
+            onClick = { open = true },
+            enabled = tracks.isNotEmpty(),
+            modifier = Modifier.semantics { contentDescription = "$label: $current" },
+        ) {
             CineoIcon(icon, tint = Brand.TextBright, size = 18.sp)
-            Text(label, color = Brand.TextBright, modifier = Modifier.padding(start = 6.dp))
+            Text(
+                current,
+                color = Brand.TextBright,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = 6.dp).widthIn(max = 96.dp),
+            )
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             choices.forEach { (text, selected, id) ->
@@ -414,7 +519,7 @@ private fun SpeedPicker(speed: Double, onPick: (Double) -> Unit) {
     }
     Box {
         OutlinedButton(onClick = { open = true }) {
-            Text(label(speed), color = Brand.TextBright)
+            Text(speedText(speed), color = Brand.TextBright)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             SPEEDS.forEach { value ->
@@ -435,21 +540,37 @@ private fun SpeedPicker(speed: Double, onPick: (Double) -> Unit) {
     }
 }
 
+internal fun speedText(speed: Double): String =
+    (if (speed == speed.toLong().toDouble()) speed.toLong().toString() else speed.toString()) + "×"
+
 @Composable
 private fun SubtitleDelay(delayS: Double, onSet: (Double) -> Unit) {
     val rounded = (delayS * 10).roundToInt() / 10.0
+    val title = stringResource(R.string.remote_subtitle_delay)
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(stringResource(R.string.remote_subtitle_delay), color = Brand.TextDim, style = MaterialTheme.typography.labelMedium)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = { onSet(rounded - DELAY_STEP_S) }) {
-                Text("%+.1f s".format(-DELAY_STEP_S), color = Brand.TextBright)
+        Text(title, color = Brand.TextDim, style = MaterialTheme.typography.labelMedium)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            OutlinedButton(
+                onClick = { onSet(rounded - DELAY_STEP_S) },
+                modifier = Modifier.size(48.dp).semantics { contentDescription = "$title −0.1 s" },
+                contentPadding = PaddingValues(0.dp),
+            ) { Text("−", color = Brand.TextBright, style = MaterialTheme.typography.titleLarge) }
+            TextButton(
+                onClick = { onSet(0.0) },
+                enabled = rounded != 0.0,
+                modifier = Modifier.widthIn(min = 96.dp),
+            ) {
+                Text(
+                    "%+.1f s".format(rounded),
+                    color = if (rounded == 0.0) Brand.TextDim else Brand.Accent,
+                    style = MaterialTheme.typography.titleMedium,
+                )
             }
-            TextButton(onClick = { onSet(0.0) }, enabled = rounded != 0.0) {
-                Text("%+.1f s".format(rounded), color = Brand.TextBright)
-            }
-            TextButton(onClick = { onSet(rounded + DELAY_STEP_S) }) {
-                Text("%+.1f s".format(DELAY_STEP_S), color = Brand.TextBright)
-            }
+            OutlinedButton(
+                onClick = { onSet(rounded + DELAY_STEP_S) },
+                modifier = Modifier.size(48.dp).semantics { contentDescription = "$title +0.1 s" },
+                contentPadding = PaddingValues(0.dp),
+            ) { Text("+", color = Brand.TextBright, style = MaterialTheme.typography.titleLarge) }
         }
     }
 }
