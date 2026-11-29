@@ -24,12 +24,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,6 +55,7 @@ import io.github.mdmrk.cineo.Native
 import io.github.mdmrk.cineo.Player
 import io.github.mdmrk.cineo.rust.Cineo
 import io.github.mdmrk.cineo.rust.PlaybackView
+import io.github.mdmrk.cineo.rust.PlayerStatusView
 import io.github.mdmrk.cineo.rust.TorrentView
 import kotlinx.coroutines.delay
 
@@ -68,8 +73,7 @@ fun PlayerScreen(
     pipOnLeave: Boolean,
     onPip: (Pip) -> Unit,
 ) {
-    val status by player.status.collectAsStateWithLifecycle()
-    val current = status
+    val status = player.status.collectAsStateWithLifecycle()
     var controls by remember { mutableStateOf(true) }
     var touches by remember { mutableIntStateOf(0) }
     var buffering by remember { mutableStateOf(false) }
@@ -77,12 +81,15 @@ fun PlayerScreen(
     var stats by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     var fast by remember { mutableStateOf(false) }
-    val started = current?.started == true
-    val paused = current?.paused == true
-    val waiting = current?.waiting == true
+    val started by remember { derivedStateOf(structuralEqualityPolicy()) { status.value?.started == true } }
+    val paused by remember { derivedStateOf(structuralEqualityPolicy()) { status.value?.paused == true } }
+    val waiting by remember { derivedStateOf(structuralEqualityPolicy()) { status.value?.waiting == true } }
+    val size by remember { derivedStateOf(structuralEqualityPolicy()) { status.value?.stats?.resolution } }
 
-    LaunchedEffect(current) {
-        if (current != null) hold = hold.settle(current.positionS, waiting, SystemClock.elapsedRealtime())
+    LaunchedEffect(Unit) {
+        snapshotFlow { status.value }.collect { current ->
+            if (current != null) hold = hold.settle(current.positionS, current.waiting, SystemClock.elapsedRealtime())
+        }
     }
     LaunchedEffect(started && waiting) {
         buffering = false
@@ -105,7 +112,6 @@ fun PlayerScreen(
         }
     }
 
-    val size = current?.stats?.resolution
     val pip = Pip(
         auto = pipOnLeave && started && !paused,
         width = size?.width?.toInt() ?: 0,
@@ -171,72 +177,83 @@ fun PlayerScreen(
         }
         if (inPip || !started) return@Box
         AnimatedVisibility(controls, enter = fadeIn(), exit = fadeOut()) {
-            Controls(
-                title = playback.art.title,
-                status = current,
-                position = (hold.value ?: current.positionS).toFloat(),
-                onSeekDrag = { hold = hold.dragTo(it.toDouble()) },
-                onSeekDone = {
-                    hold.drag?.let {
-                        hold = hold.commit(it, SystemClock.elapsedRealtime())
-                        player.seekTo(it)
-                    }
-                },
-                onBack = player::stop,
-                onTitle = cineo::openPlayingDetail,
-                onTogglePause = {
-                    touches++
-                    player.togglePause()
-                },
-                seekStep = playback.seekStepS.toInt(),
-                onSeekBy = {
-                    touches++
-                    hold = hold.commitBy(it.toDouble(), current.positionS, current.durationS, SystemClock.elapsedRealtime())
-                    player.seekBy(it.toDouble())
-                },
-                onNext = playback.next?.let { { player.next() } },
-                onToggleStats = {
-                    touches++
-                    stats = !stats
-                },
-                onRotate = onRotate?.let { rotate ->
-                    {
+            Ticking(status) { current ->
+                Controls(
+                    title = playback.art.title,
+                    status = current,
+                    position = (hold.value ?: current.positionS).toFloat(),
+                    onSeekDrag = { hold = hold.dragTo(it.toDouble()) },
+                    onSeekDone = {
+                        hold.drag?.let {
+                            hold = hold.commit(it, SystemClock.elapsedRealtime())
+                            player.seekTo(it)
+                        }
+                    },
+                    onBack = player::stop,
+                    onTitle = cineo::openPlayingDetail,
+                    onTogglePause = {
                         touches++
-                        rotate()
-                    }
-                },
-                onAudio = { cineo.selectAudio(it) },
-                onSubtitle = { cineo.selectSubtitle(it) },
-                onAddonSubtitle = { cineo.selectAddonSubtitle(it) },
-                onMenu = { menu = it },
-            )
+                        player.togglePause()
+                    },
+                    seekStep = playback.seekStepS.toInt(),
+                    onSeekBy = {
+                        touches++
+                        hold = hold.commitBy(it.toDouble(), current.positionS, current.durationS, SystemClock.elapsedRealtime())
+                        player.seekBy(it.toDouble())
+                    },
+                    onNext = playback.next?.let { { player.next() } },
+                    onToggleStats = {
+                        touches++
+                        stats = !stats
+                    },
+                    onRotate = onRotate?.let { rotate ->
+                        {
+                            touches++
+                            rotate()
+                        }
+                    },
+                    onAudio = { cineo.selectAudio(it) },
+                    onSubtitle = { cineo.selectSubtitle(it) },
+                    onAddonSubtitle = { cineo.selectAddonSubtitle(it) },
+                    onMenu = { menu = it },
+                )
+            }
         }
         if (fast) {
             FastBadge(Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(top = 16.dp))
         }
         val next = playback.next
         if (next != null) {
-            NextEpisode(
-                next = next,
-                status = current,
-                noticeS = playback.nextNoticeS.toInt(),
-                auto = playback.bingeWatching,
-                images = images,
-                onPlay = player::next,
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .safeDrawingPadding()
-                    .padding(end = 16.dp, bottom = 120.dp),
-            )
+            Ticking(status) { current ->
+                NextEpisode(
+                    next = next,
+                    status = current,
+                    noticeS = playback.nextNoticeS.toInt(),
+                    auto = playback.bingeWatching,
+                    images = images,
+                    onPlay = player::next,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .safeDrawingPadding()
+                        .padding(end = 16.dp, bottom = 120.dp),
+                )
+            }
         }
         if (stats) {
-            StatsPanel(
-                torrent,
-                current.stats,
-                Modifier.align(Alignment.TopStart).safeDrawingPadding().padding(start = 16.dp, top = 72.dp),
-            )
+            Ticking(status) { current ->
+                StatsPanel(
+                    torrent,
+                    current.stats,
+                    Modifier.align(Alignment.TopStart).safeDrawingPadding().padding(start = 16.dp, top = 72.dp),
+                )
+            }
         }
     }
+}
+
+@Composable
+private fun Ticking(status: State<PlayerStatusView?>, content: @Composable (PlayerStatusView) -> Unit) {
+    status.value?.let { content(it) }
 }
 
 @Composable
