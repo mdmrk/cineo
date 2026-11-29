@@ -1,14 +1,19 @@
 package io.github.mdmrk.cineo.ui
 
 import android.os.SystemClock
+import androidx.compose.animation.core.animate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.IconButton
@@ -17,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,8 +32,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -39,11 +47,14 @@ import io.github.mdmrk.cineo.rust.NowPlayingView
 import io.github.mdmrk.cineo.rust.RemoteCommandView
 import io.github.mdmrk.cineo.rust.RemoteFailure
 import io.github.mdmrk.cineo.rust.RemotePeerView
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private const val BAR_TICK_MS = 1000L
 private val BarShape = RoundedCornerShape(12.dp)
+private val BAR_OPEN_DRAG = 40.dp
+private const val BAR_OPEN_VELOCITY = 1000f
 
 @Composable
 fun RemoteBar(peer: RemotePeerView?, cineo: Cineo, onOpen: () -> Unit) {
@@ -82,10 +93,21 @@ fun RemoteBar(peer: RemotePeerView?, cineo: Cineo, onOpen: () -> Unit) {
         }
     }
     if (now == null) return
+    val open = with(LocalDensity.current) { BAR_OPEN_DRAG.toPx() }
+    var dragged by remember { mutableFloatStateOf(0f) }
     Column(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp, vertical = 6.dp)
+            .offset { IntOffset(0, dragged.roundToInt()) }
+            .draggable(
+                state = rememberDraggableState { delta -> dragged = (dragged + delta).coerceIn(-open * 2, 0f) },
+                orientation = Orientation.Vertical,
+                onDragStopped = { velocity ->
+                    if (dragged < -open || velocity < -BAR_OPEN_VELOCITY) onOpen()
+                    animate(dragged, 0f) { value, _ -> dragged = value }
+                },
+            )
             .clip(BarShape)
             .background(Brand.Surface)
             .clickable(onClick = onOpen),

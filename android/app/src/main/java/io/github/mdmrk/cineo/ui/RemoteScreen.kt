@@ -10,6 +10,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -27,6 +28,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -48,10 +50,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,18 +63,25 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
@@ -97,6 +108,8 @@ private const val TICK_MS = 250L
 private const val VOLUME_STEP = 5.0
 private const val SEEK_STEP_S = 10.0
 private const val DELAY_STEP_S = 0.1
+private val PULL_TO_CLOSE = 120.dp
+private const val PULL_CLOSE_VELOCITY = 1500f
 private val SPEEDS = listOf(0.5, 0.75, 1.0, 1.25, 1.5, 2.0)
 
 @Composable
@@ -175,11 +188,42 @@ fun RemoteScreen(peer: RemotePeerView, computers: List<ComputerView>, cineo: Cin
         }
         true
     }
+    val closeAt = with(LocalDensity.current) { PULL_TO_CLOSE.toPx() }
+    val close by rememberUpdatedState(onBack)
+    var pulled by remember { mutableFloatStateOf(0f) }
+    val pull = remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (pulled <= 0f || available.y >= 0f) return Offset.Zero
+                val used = available.y.coerceAtLeast(-pulled)
+                pulled += used
+                return Offset(0f, used)
+            }
+
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (available.y <= 0f || source != NestedScrollSource.UserInput) return Offset.Zero
+                pulled += available.y
+                return Offset(0f, available.y)
+            }
+
+            override suspend fun onPreFling(available: Velocity): Velocity {
+                if (pulled <= 0f) return Velocity.Zero
+                if (pulled > closeAt || available.y > PULL_CLOSE_VELOCITY) {
+                    close()
+                } else {
+                    animate(pulled, 0f) { value, _ -> pulled = value }
+                }
+                return available
+            }
+        }
+    }
     Column(
         Modifier
             .fillMaxSize()
+            .offset { IntOffset(0, pulled.roundToInt()) }
             .background(Brand.Background)
             .safeDrawingPadding()
+            .nestedScroll(pull)
             .focusRequester(focus)
             .then(volumeKeys)
             .focusable(),
@@ -188,7 +232,7 @@ fun RemoteScreen(peer: RemotePeerView, computers: List<ComputerView>, cineo: Cin
             Modifier.fillMaxWidth().padding(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = onBack) { CineoIcon(Icon.ARROW_LEFT, tint = Brand.TextBright, label = stringResource(R.string.back)) }
+            IconButton(onClick = onBack) { CineoIcon(Icon.CHEVRON_DOWN, tint = Brand.TextBright, label = stringResource(R.string.back)) }
             ComputerPicker(peer, computers) { cineo.remoteChoose(it.choice) }
         }
         Column(

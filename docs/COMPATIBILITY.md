@@ -646,8 +646,9 @@ local network (ADR-0044). On by default on the desktop.
   the phone's navigation shows its title, progress and a play/pause
   button, asking every 2 s while the app is in the foreground and every
   8 s while nothing plays there
-  (`theBarAsksLessOftenWhileNothingPlaysOnTheComputer`); tapping it
-  opens the remote. It stays through two missed answers, and while the
+  (`theBarAsksLessOftenWhileNothingPlaysOnTheComputer`); tapping it or
+  swiping it up opens the remote, which slides up from the bottom and
+  closes with its chevron, Back or a pull down (no test). It stays through two missed answers, and while the
   computer does not answer it asks after 2, 5, 15 and then 30 s
   (`theBarOutlastsOneMissedAnswerAndAsksLessOftenWhileTheComputerIsAway`).
   The bar's Compose layout has no test.

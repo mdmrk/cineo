@@ -9,6 +9,11 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
@@ -214,10 +219,6 @@ class MainActivity : ComponentActivity() {
                                 onPip = ::pictureInPicture,
                             )
                             connecting != null -> ConnectingScreen(connecting, current.torrent, images, cineo::stopPlayback)
-                            remoteOpen && remote != null -> {
-                                BackHandler { remoteOpen = false }
-                                RemoteScreen(remote, current.computers, cineo) { remoteOpen = false }
-                            }
                             detail != null -> {
                                 BackHandler { cineo.closeDetail() }
                                 DetailScreen(
@@ -271,7 +272,7 @@ class MainActivity : ComponentActivity() {
                                     )
                                 }
                                 BackHandler(enabled = page != Page.HOME) { page = Page.HOME }
-                                Pages(page, { page = it }, bar = { RemoteBar(remote, cineo) { remoteOpen = true } }) { padding ->
+                                Pages(page, { page = it }, bar = { RemoteBar(remote.takeIf { !remoteOpen }, cineo) { remoteOpen = true } }) { padding ->
                                     val open = { poster: PosterView ->
                                         cineo.openDetail(poster.contentType, poster.id)
                                     }
@@ -306,6 +307,16 @@ class MainActivity : ComponentActivity() {
                                         }
                                     }
                                 }
+                            }
+                        }
+                        AnimatedVisibility(
+                            visible = remoteOpen && remote != null && playback == null && connecting == null,
+                            enter = slideInVertically { it } + fadeIn(),
+                            exit = slideOutVertically { it } + fadeOut(),
+                        ) {
+                            remote?.let { peer ->
+                                BackHandler { remoteOpen = false }
+                                RemoteScreen(peer, current.computers, cineo) { remoteOpen = false }
                             }
                         }
                         if (current?.p2pPrompt == true) {
