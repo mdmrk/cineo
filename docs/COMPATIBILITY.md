@@ -600,7 +600,10 @@ local network (ADR-0044). On by default on the desktop.
   `speed_and_subtitle_delay_from_the_phone_show_on_the_desktop_too`). It
   sees the title, position, length, volume and tracks, asking once a
   second while the remote screen is open
-  (`the_phone_sees_what_plays_with_its_tracks`). A tapped control shows its new state at once and keeps it until the
+  (`the_phone_sees_what_plays_with_its_tracks`); the desktop rebuilds
+  that status at most every 250 ms, and at once after a command
+  (`the_status_is_built_at_most_four_times_a_second_unless_the_phone_sent_a_command`).
+  A tapped control shows its new state at once and keeps it until the
   computer reports it or 2 s pass (`aSentCommandShowsAtOnce`,
   `raisingTheVolumeUnmutesLikeTheComputerDoes`,
   `anOldAnswerDoesNotUndoWhatWasJustSent`,

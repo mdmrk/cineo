@@ -1,4 +1,5 @@
 use std::sync::{Arc, Mutex, PoisonError};
+use std::time::{Duration, Instant};
 
 use cineo_core::app::Action;
 use cineo_core::remote::{
@@ -14,24 +15,38 @@ use crate::media_keys::Remote;
 use crate::player::{self, Controls};
 use crate::view::{RemoteListener, RemoteRequest};
 
+const PUBLISH_EVERY: Duration = Duration::from_millis(250);
+
 #[derive(Debug, Default)]
 pub(super) struct Host {
     server: Option<RemoteServer>,
     shown: Arc<Mutex<Status>>,
+    published_at: Option<Instant>,
+    commanded: bool,
 }
 
 impl Host {
-    fn publish(&self, status: Status) {
-        let mut shown = self.shown.lock().unwrap_or_else(PoisonError::into_inner);
-        if *shown != status {
-            *shown = status;
+    fn due(&mut self, now: Instant) -> bool {
+        let due = self.commanded
+            || self
+                .published_at
+                .is_none_or(|at| now.saturating_duration_since(at) >= PUBLISH_EVERY);
+        if due {
+            self.commanded = false;
+            self.published_at = Some(now);
         }
+        due
+    }
+
+    fn publish(&self, status: Status) {
+        *self.shown.lock().unwrap_or_else(PoisonError::into_inner) = status;
     }
 }
 
 impl CineoApp {
     pub(super) fn serve_remote(&mut self, key: Option<RemoteKey>) {
         self.remote.server = None;
+        self.remote.published_at = None;
         let Some(key) = key else {
             self.view.remote_listener = RemoteListener::Off;
             self.announce_address();
@@ -93,8 +108,8 @@ impl CineoApp {
         self.announce_address();
     }
 
-    pub(super) fn publish_remote(&self) {
-        if self.remote.server.is_none() {
+    pub(super) fn publish_remote(&mut self) {
+        if self.remote.server.is_none() || !self.remote.due(Instant::now()) {
             return;
         }
         let playing = if let Some(embedded) = &self.playback {
@@ -118,6 +133,7 @@ impl CineoApp {
     }
 
     pub(super) fn remote_command(&mut self, command: Command) {
+        self.remote.commanded = true;
         if let Command::Play(sent) = command {
             self.end_playback();
             self.connecting_controls = Controls::default();
@@ -392,6 +408,19 @@ mod tests {
             listening_address(&RemoteListener::Failed("busy".into())),
             None
         );
+    }
+
+    #[test]
+    fn the_status_is_built_at_most_four_times_a_second_unless_the_phone_sent_a_command() {
+        let mut host = Host::default();
+        let start = Instant::now();
+        assert!(host.due(start), "the first frame publishes");
+        assert!(!host.due(start + Duration::from_millis(100)));
+        host.commanded = true;
+        assert!(host.due(start + Duration::from_millis(120)));
+        assert!(!host.due(start + Duration::from_millis(200)));
+        assert!(host.due(start + Duration::from_millis(370)));
+        assert!(!host.due(start), "a clock that went back waits");
     }
 
     #[test]
