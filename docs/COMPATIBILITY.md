@@ -1034,7 +1034,10 @@ local network (ADR-0044). On by default on the desktop.
   0.5 s of returning, and one playing in the background within about 1 s
   with the sound going on, at 6 to 9 % of one core in the background).
 - Any playback, a connecting torrent included, holds the foreground service
-  with a media notification and a media session, so the system's media
+  with a media notification and a media session (on Android 13 and later
+  the notification permission is asked for once, at the first playback, and
+  not again after a refusal: `theFirstPlaybackOnAndroid13AsksOnce`,
+  `laterPlaybacksDoNotAskAgainAfterARefusal`), so the system's media
   controls and the lock screen show the title, artwork, position, rewind,
   forward and next episode, and headset buttons reach the player; while it
   is not paused the service also holds a wake lock and a Wi-Fi lock. The

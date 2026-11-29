@@ -73,10 +73,11 @@ private fun PlaybackForeground(active: Boolean) {
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     LaunchedEffect(active) {
         if (active) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            val granted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
                 PackageManager.PERMISSION_GRANTED
-            ) {
+            if (askForNotifications(Build.VERSION.SDK_INT, granted, PlaybackNotificationAsk.asked(context))) {
+                PlaybackNotificationAsk.markAsked(context)
                 ask.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
             PlaybackService.start(context)
