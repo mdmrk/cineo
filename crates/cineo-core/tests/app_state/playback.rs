@@ -292,3 +292,35 @@ fn an_addon_subtitle_is_named_by_its_label_or_else_its_addon() {
     );
     assert_eq!(find("https://subs.example/c.srt"), None);
 }
+
+#[test]
+fn the_player_opens_the_detail_of_what_plays_at_its_episode() {
+    let mut state = series_playing(false);
+    update(&mut state, Action::SelectVideo("tt0000010:1:2".into()));
+    update(&mut state, Action::OpenPlayingDetail);
+    let detail = state.detail.as_ref().unwrap();
+    assert_eq!(detail.id, "tt0000010");
+    assert!(detail.meta.ready().is_some(), "the open detail is kept");
+    assert_eq!(detail.selected_video.as_deref(), Some("tt0000010:1:1"));
+
+    update(&mut state, Action::CloseDetail);
+    let effects = update(&mut state, Action::OpenPlayingDetail);
+    let detail = state.detail.as_ref().unwrap();
+    assert_eq!(
+        (detail.content_type.as_str(), detail.id.as_str()),
+        ("series", "tt0000010")
+    );
+    assert_eq!(detail.selected_video.as_deref(), Some("tt0000010:1:1"));
+    assert!(
+        effects
+            .iter()
+            .any(|e| matches!(e, Effect::FetchMeta { .. })),
+        "{effects:?}"
+    );
+    assert!(state.playing.is_some(), "the shell stops the player");
+
+    update(&mut state, Action::PlaybackStopped);
+    update(&mut state, Action::CloseDetail);
+    assert!(update(&mut state, Action::OpenPlayingDetail).is_empty());
+    assert!(state.detail.is_none());
+}

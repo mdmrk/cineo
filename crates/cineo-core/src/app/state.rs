@@ -6,7 +6,8 @@ use super::link::Route;
 use super::message::{Notice, PlaybackFailure, Problem};
 use super::plan::{self, CatalogTarget};
 use super::playback::{
-    SentPlay, check_next, dedup_by_url, play, play_next, play_sent, playback_ended, resume,
+    SentPlay, check_next, dedup_by_url, open_playing_detail, play, play_next, play_sent,
+    playback_ended, resume,
 };
 use super::refresh::{
     addons_changed, catalog_loaded, default_genre, discover_page, load_board, loading_rows,
@@ -218,6 +219,7 @@ pub enum Action {
         preview: Option<Box<MetaPreview>>,
     },
     CloseDetail,
+    OpenPlayingDetail,
     SelectVideo(String),
     Resume(String),
     Play {
@@ -517,6 +519,7 @@ fn reduce(state: &mut State, action: Action) -> Vec<Effect> {
             id,
             preview,
         } => open_detail(state, content_type, id, preview.map(|p| *p)),
+        Action::OpenPlayingDetail => open_playing_detail(state),
         Action::CloseDetail => {
             state.detail = None;
             Vec::new()

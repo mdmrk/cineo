@@ -56,6 +56,7 @@ internal fun Controls(
     onSeekDrag: (Float) -> Unit,
     onSeekDone: () -> Unit,
     onBack: () -> Unit,
+    onTitle: () -> Unit,
     onTogglePause: () -> Unit,
     seekStep: Int,
     onSeekBy: (Int) -> Unit,
@@ -96,7 +97,7 @@ internal fun Controls(
                 style = MaterialTheme.typography.titleSmall,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).clickable(onClick = onTitle),
             )
             AudioMenu(status, onTrack = onAudio, onOpen = onMenu)
             SubtitlesMenu(status, onTrack = onSubtitle, onAddon = onAddonSubtitle, onOpen = onMenu)

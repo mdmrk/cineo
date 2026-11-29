@@ -183,6 +183,7 @@ fun PlayerScreen(
                     }
                 },
                 onBack = player::stop,
+                onTitle = cineo::openPlayingDetail,
                 onTogglePause = {
                     touches++
                     player.togglePause()

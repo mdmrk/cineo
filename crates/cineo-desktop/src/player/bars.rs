@@ -24,7 +24,13 @@ const NEXT_CARD: egui::Vec2 = vec2(384.0, 216.0);
 const SEEK_REACH_UP: f32 = 16.0;
 const SEEK_REACH_DOWN: f32 = 2.0;
 
-pub(super) fn top_bar(ui: &mut Ui, rect: Rect, title: &str, out: &mut Vec<PlayerCommand>) {
+pub(super) fn top_bar(
+    ui: &mut Ui,
+    rect: Rect,
+    title: &str,
+    controls: &mut Controls,
+    out: &mut Vec<PlayerCommand>,
+) {
     let bar = Rect::from_min_size(rect.min, vec2(rect.width(), TOP_BAR_HEIGHT));
     gradient(
         ui,
@@ -44,7 +50,7 @@ pub(super) fn top_bar(ui: &mut Ui, rect: Rect, title: &str, out: &mut Vec<Player
         pos2(back.right() + 10.0, back.top()),
         pos2(bar.right() - 24.0, back.bottom()),
     );
-    left_label(
+    let response = left_label(
         ui,
         text,
         Label::new(
@@ -52,8 +58,20 @@ pub(super) fn top_bar(ui: &mut Ui, rect: Rect, title: &str, out: &mut Vec<Player
                 .font(theme::strong())
                 .color(theme::TEXT_BRIGHT),
         )
-        .truncate(),
+        .truncate()
+        .sense(Sense::click()),
     );
+    if response.hovered() {
+        ui.painter().hline(
+            response.rect.x_range(),
+            response.rect.bottom(),
+            egui::Stroke::new(1.0, theme::TEXT_BRIGHT),
+        );
+    }
+    if response.on_hover_cursor(CursorIcon::PointingHand).clicked() {
+        controls.details_requested = true;
+        out.push(PlayerCommand::Stop);
+    }
 }
 
 pub(super) fn bottom_bar(
@@ -523,13 +541,14 @@ impl BarFit {
     }
 }
 
-fn left_label(ui: &mut Ui, rect: Rect, label: Label) {
+fn left_label(ui: &mut Ui, rect: Rect, label: Label) -> egui::Response {
     ui.scope_builder(
         UiBuilder::new()
             .max_rect(rect)
             .layout(Layout::left_to_right(Align::Center)),
         |ui| ui.add(label.selectable(false)),
-    );
+    )
+    .inner
 }
 
 fn toggle(open: Option<Menu>, menu: Menu) -> Option<Menu> {

@@ -504,6 +504,29 @@ fn advance_to_next(state: &mut State, playing: &Playing) -> Option<Effect> {
     Some(Effect::SaveLibraryItem(item.clone()))
 }
 
+pub(super) fn open_playing_detail(state: &mut State) -> Vec<Effect> {
+    let Some(playing) = &state.playing else {
+        return Vec::new();
+    };
+    let (content_type, id, video_id) = (
+        playing.content_type.clone(),
+        playing.meta_id.clone(),
+        playing.video_id.clone(),
+    );
+    let open = state
+        .detail
+        .as_ref()
+        .is_some_and(|d| d.content_type == content_type && d.id == id);
+    let mut effects = Vec::new();
+    if !open {
+        effects = open_detail(state, content_type, id.clone(), None);
+    }
+    if video_id != id {
+        effects.extend(select_video(state, video_id));
+    }
+    effects
+}
+
 pub(super) fn playback_ended(state: &mut State, failure: Option<PlaybackFailure>) -> Vec<Effect> {
     let mut effects = stop_torrent(state);
     let playing = state.playing.take();

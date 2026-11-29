@@ -85,6 +85,7 @@ pub struct Controls {
     settings: Vec<Action>,
     next_dismissed: bool,
     next_requested: bool,
+    details_requested: bool,
     next_shown_at: Option<f64>,
     started: bool,
     click_toggled_pause: bool,
@@ -146,6 +147,10 @@ impl Controls {
 
     pub fn take_next(&mut self) -> bool {
         std::mem::take(&mut self.next_requested)
+    }
+
+    pub fn take_details(&mut self) -> bool {
+        std::mem::take(&mut self.details_requested)
     }
 }
 
@@ -262,7 +267,7 @@ pub fn show(
             ));
     }
 
-    top_bar(ui, rect, title, &mut out);
+    top_bar(ui, rect, title, controls, &mut out);
     if !first_load {
         bottom_bar(ui, rect, playback, controls, &mut out);
     }

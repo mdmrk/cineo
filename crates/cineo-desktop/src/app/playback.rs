@@ -159,6 +159,9 @@ impl CineoApp {
                 };
                 commands = player::show(ui, rect, &playback, &mut self.connecting_controls);
             });
+        if self.connecting_controls.take_details() {
+            self.dispatch(Action::OpenPlayingDetail);
+        }
         if commands.contains(&PlayerCommand::Stop) {
             self.connecting_controls = Controls::default();
             player::leave_fullscreen(&self.ctx);
@@ -224,6 +227,7 @@ impl CineoApp {
                 commands = player::show(ui, rect, &playback, &mut embedded.controls);
             });
         let play_next = embedded.controls.take_next();
+        let details = embedded.controls.take_details();
         let changes = embedded.controls.take_settings();
         let mut picked = embedded.controls.take_addon_subtitle();
         if picked.is_some()
@@ -256,6 +260,9 @@ impl CineoApp {
             if let Some(embedded) = &self.playback {
                 embedded.player.set_subtitle_style(&self.state.settings);
             }
+        }
+        if details {
+            self.dispatch(Action::OpenPlayingDetail);
         }
         if play_next {
             self.end_playback();

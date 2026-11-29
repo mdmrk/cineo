@@ -542,3 +542,14 @@ fn click_on_video_while_moving_toggles_pause() {
     harness.run();
     assert_eq!(harness.state().2, vec![PlayerCommand::TogglePause]);
 }
+
+#[test]
+fn the_title_stops_and_asks_for_the_details() {
+    let mut harness = harness(status());
+    assert!(!harness.state_mut().1.take_details());
+    harness.get_by_label("A Film").click();
+    harness.run();
+    assert_eq!(harness.state().2, vec![PlayerCommand::Stop]);
+    assert!(harness.state_mut().1.take_details());
+    assert!(!harness.state_mut().1.take_details());
+}

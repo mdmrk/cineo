@@ -633,6 +633,11 @@ impl Cineo {
         self.send(Action::PlayNext);
     }
 
+    pub fn open_playing_detail(&self) {
+        self.send(Action::OpenPlayingDetail);
+        self.stop_playback();
+    }
+
     pub fn pause(&self) {
         self.command(PlayerCommand::SetPause(true));
     }
