@@ -655,7 +655,9 @@ checks, and `publish` waits for both:
   system `libmpv2`.
 - `check (windows)` runs clippy and nextest on `windows-latest`, in a copy
   of the checkout on a Dev Drive (`samypr100/setup-dev-drive`), and
-  `check (macos)` runs them on `macos-latest`.
+  `check (macos)` runs them on `macos-latest`. Both leave out
+  `cineo-android`: its host tests have nothing specific to either system
+  and run in `check (linux)`.
 - `check (android)` runs `cargo ndk … clippy -p cineo-android` at
   `ANDROID_API`, then `./gradlew assembleDebug testDebugUnitTest lintDebug`.
 - CI builds the dev profile without debug info (`CARGO_PROFILE_DEV_DEBUG=0`),
