@@ -3,6 +3,7 @@
 - Status: Accepted
 - Date: 2026-11-24
 - Amends: 0033 (the egui version; the fastframe crates stay)
+- Amended by: 0045 (fastframe v0.18.0 by tag)
 
 ## Context
 ADR-0033 lowered egui to 0.36.2 because fastframe's egui crates needed it,
