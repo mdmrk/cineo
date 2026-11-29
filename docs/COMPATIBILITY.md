@@ -846,6 +846,11 @@ local network (ADR-0044). On by default on the desktop.
   shell thread crashed libmpv's AudioTrack output on the second exit
   (`the_player_is_released_on_its_own_thread_before_drop_returns`; on the
   Redmi 9 three plays and exits in a row with no crash, 2026-11-04).
+  When another stream starts while one plays (the next episode), the
+  previous player first lets go of the video surface and pauses, and is
+  released in the background while the new one starts
+  (`the_next_stream_starts_while_the_previous_player_is_released`; not
+  yet seen on a device).
 - Update notice: once per start, as on the desktop, GitHub's latest
   release is compared with the running version; a newer one is posted once
   as an Android notification that opens its release page (asking for the

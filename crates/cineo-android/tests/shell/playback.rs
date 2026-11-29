@@ -213,6 +213,47 @@ async fn the_screen_answers_while_a_finished_player_is_released() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn the_next_stream_starts_while_the_previous_player_is_released() {
+    let server = MockServer::start().await;
+    let manifest = movie_addon(&server).await;
+    let dir = local_data_dir();
+    let players = Arc::new(FakePlayers::default());
+    let (releasing_tx, releasing) = channel();
+    let (release, release_rx) = channel();
+    *players.slow_release.lock().unwrap() = Some(SlowRelease {
+        releasing: releasing_tx,
+        release: release_rx,
+    });
+
+    tokio::task::block_in_place(|| {
+        let (cineo, views) = start_with(dir.path(), &players);
+        open_movie(&cineo, &views, manifest);
+        cineo.attach_surface(7);
+        cineo.play(0, 0);
+        wait_for(&views, |v| v.playback.is_some());
+        players.calls.lock().unwrap().clear();
+
+        cineo.play(0, 0);
+        releasing.recv_timeout(Duration::from_secs(10)).unwrap();
+        let deadline = std::time::Instant::now() + Duration::from_secs(2);
+        while players.requests.lock().unwrap().len() < 2 && std::time::Instant::now() < deadline {
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        let started = players.requests.lock().unwrap().len();
+        let calls = players.calls.lock().unwrap().clone();
+        release.send(()).unwrap();
+        assert_eq!(started, 2, "the next stream waited for the previous player");
+        let detached = calls.iter().position(|c| c == "detach");
+        let attached = calls.iter().position(|c| c == "attach 7");
+        assert!(
+            detached.is_some_and(|d| attached.is_some_and(|a| d < a)),
+            "{calls:?}"
+        );
+        drop(cineo);
+    });
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn addon_subtitles_load_by_the_preferred_language_and_when_picked() {
     let server = MockServer::start().await;
     let manifest = movie_addon(&server).await;

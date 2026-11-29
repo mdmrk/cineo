@@ -162,14 +162,16 @@ impl Shell {
     }
 
     fn play(&mut self, request: &PlayRequest) {
-        let old = {
+        let (old, _) = {
             let mut screen = lock(&self.screen);
             if let Some(forward) = screen.forward.take() {
                 forward.abort();
             }
             screen.take_player()
         };
-        drop(old);
+        if let Some(old) = old {
+            release_in_background(old);
+        }
         match self.players.start(request) {
             Ok((playback, events)) => {
                 let subtitles = Subtitles {
@@ -307,6 +309,19 @@ impl Shell {
             self.listener.changed(next.clone());
             self.shown = Some(next);
         }
+    }
+}
+
+fn release_in_background(old: Box<dyn crate::player::Playback>) {
+    if let Err(err) = old.detach_surface() {
+        warn!(%err, "the previous player kept the video surface");
+    }
+    old.send(PlayerCommand::SetPause(true));
+    if let Err(err) = std::thread::Builder::new()
+        .name("player-release".into())
+        .spawn(move || drop(old))
+    {
+        error!(%err, "cannot release the previous player in the background");
     }
 }
 
