@@ -147,7 +147,7 @@ android {
     ndkVersion = rootProject.extra["ndkVersion"] as String
 
     lint {
-        disable += "ChromeOsAbiSupport"
+        disable += listOf("ChromeOsAbiSupport", "AndroidGradlePluginVersion")
         warningsAsErrors = werror
     }
 

@@ -86,7 +86,9 @@ on the JVM, and `./gradlew lintDebug` runs Android Lint, which fails on
 errors and reports warnings in `app/build/reports/`. `-Pcineo.werror`
 turns Kotlin compiler and Lint warnings into errors, like clippy's
 `-D warnings`; only CI passes it, so a warning in F-Droid's build never
-stops a release. CI runs `cargo ndk … clippy -p cineo-android`, the
+stops a release. Lint's `AndroidGradlePluginVersion` check is off: it
+reports newer Gradle releases, and the wrapper only moves to a version
+F-Droid lists ([F-Droid](#f-droid)). CI runs `cargo ndk … clippy -p cineo-android`, the
 Gradle build, those tests and Lint (job `check (android)`).
 
 **libmpv.** `ANDROID_NDK_HOME=… scripts/build-libmpv-android.sh` needs
