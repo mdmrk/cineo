@@ -342,6 +342,8 @@
     <string name="remote_failed_unreadable">The computer\'s answer was unreadable.</string>
     <string name="remote_mute">Mute</string>
     <string name="remote_unmute">Unmute</string>
+    <string name="remote_fullscreen">Fullscreen</string>
+    <string name="remote_exit_fullscreen">Exit fullscreen</string>
     <string name="remote_stop">Stop</string>
     <string name="remote_speed_normal">Normal</string>
     <string name="remote_subtitle_delay">Subtitle delay</string>

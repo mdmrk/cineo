@@ -480,6 +480,13 @@ private fun Playing(playing: NowPlayingView, playedS: Double, send: (RemoteComma
             modifier = Modifier.weight(1f),
             colors = SliderDefaults.colors(thumbColor = Brand.Accent, activeTrackColor = Brand.Accent),
         )
+        IconButton(onClick = { send(RemoteCommandView.Fullscreen(!playing.fullscreen)) }) {
+            CineoIcon(
+                if (playing.fullscreen) Icon.MINIMIZE else Icon.MAXIMIZE,
+                tint = Brand.TextBright,
+                label = stringResource(if (playing.fullscreen) R.string.remote_exit_fullscreen else R.string.remote_fullscreen),
+            )
+        }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         TrackPicker(

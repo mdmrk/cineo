@@ -29,6 +29,7 @@ internal fun NowPlayingView.expecting(command: RemoteCommandView): NowPlayingVie
     is RemoteCommandView.Subtitle -> copy(subtitles = subtitles.map { it.copy(selected = it.id == command.id) })
     is RemoteCommandView.SeekTo -> copy(positionS = within(command.seconds))
     is RemoteCommandView.SeekBy -> copy(positionS = within(positionS + command.seconds))
+    is RemoteCommandView.Fullscreen -> copy(fullscreen = command.on)
     RemoteCommandView.Stop -> this
 }
 

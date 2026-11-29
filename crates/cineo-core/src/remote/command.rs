@@ -26,6 +26,7 @@ pub enum Command {
     Subtitle(Option<i64>),
     SubtitleDelay(f64),
     Speed(f64),
+    Fullscreen(bool),
     Stop,
     Play(Box<SentPlay>),
 }
@@ -45,6 +46,7 @@ impl Command {
             Self::Audio(Some(id)) | Self::Subtitle(Some(id)) => id > 0,
             Self::Pause(_)
             | Self::Mute(_)
+            | Self::Fullscreen(_)
             | Self::Audio(None)
             | Self::Subtitle(None)
             | Self::Stop
@@ -63,6 +65,7 @@ impl Command {
             Self::Subtitle(id) => json!({ "subtitle": id }),
             Self::SubtitleDelay(seconds) => json!({ "subtitle_delay": seconds }),
             Self::Speed(speed) => json!({ "speed": speed }),
+            Self::Fullscreen(on) => json!({ "fullscreen": on }),
             Self::Stop => json!({ "stop": true }),
             Self::Play(ref sent) => json!({
                 "play": {
@@ -103,6 +106,7 @@ impl Command {
             "subtitle" => Self::Subtitle(track(value)?),
             "subtitle_delay" => Self::SubtitleDelay(value.as_f64()?),
             "speed" => Self::Speed(value.as_f64()?),
+            "fullscreen" => Self::Fullscreen(value.as_bool()?),
             "stop" if value.as_bool() == Some(true) => Self::Stop,
             "play" => Self::Play(Box::new(parse_play(value)?)),
             _ => return None,

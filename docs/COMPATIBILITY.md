@@ -603,8 +603,11 @@ local network (ADR-0044). On by default on the desktop.
 - **What the phone can do.** Play and pause, seek by 10 s or to a
   position, volume and mute, audio and subtitle tracks, subtitle delay,
   speed and stop (`phone_commands_become_player_commands`,
-  `speed_and_subtitle_delay_from_the_phone_show_on_the_desktop_too`). It
-  sees the title, position, length, volume and tracks, asking once a
+  `speed_and_subtitle_delay_from_the_phone_show_on_the_desktop_too`), and
+  full screen on the computer while something plays there
+  (`the_phone_turns_fullscreen_on_and_off_only_while_something_plays`; not
+  yet tried with a phone). It
+  sees the title, position, length, volume, tracks and full screen, asking once a
   second while the remote screen is open
   (`the_phone_sees_what_plays_with_its_tracks`); the desktop rebuilds
   that status at most every 250 ms, and at once after a command

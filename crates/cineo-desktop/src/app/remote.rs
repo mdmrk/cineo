@@ -112,11 +112,13 @@ impl CineoApp {
         if self.remote.server.is_none() || !self.remote.due(Instant::now()) {
             return;
         }
+        let fullscreen = player::is_fullscreen(&self.ctx);
         let playing = if let Some(embedded) = &self.playback {
             Some(now_playing(
                 &embedded.title,
                 &embedded.player.status(),
                 &embedded.controls,
+                fullscreen,
             ))
         } else {
             self.state
@@ -126,6 +128,7 @@ impl CineoApp {
                 .map(|request| NowPlaying {
                     title: request.title.clone(),
                     loading: true,
+                    fullscreen,
                     ..NowPlaying::default()
                 })
         };
@@ -141,6 +144,18 @@ impl CineoApp {
             self.dispatch(Action::PlaySent(sent));
             return;
         }
+        let connecting = self
+            .state
+            .torrent
+            .as_ref()
+            .is_some_and(|t| t.connecting().is_some());
+        if matches!(command, Command::Fullscreen(_)) {
+            if let Some(on) = fullscreen_wanted(&command, self.playback.is_some() || connecting) {
+                self.ctx
+                    .send_viewport_cmd(egui::ViewportCommand::Fullscreen(on));
+            }
+            return;
+        }
         if let Some(embedded) = &mut self.playback {
             let status = embedded.player.status();
             if matches!(command, Command::Subtitle(_)) {
@@ -149,13 +164,7 @@ impl CineoApp {
             for command in player_commands(&command, &status, &mut embedded.controls) {
                 embedded.player.send(command);
             }
-        } else if command == Command::Stop
-            && self
-                .state
-                .torrent
-                .as_ref()
-                .is_some_and(|t| t.connecting().is_some())
-        {
+        } else if command == Command::Stop && connecting {
             self.connecting_controls = Controls::default();
             player::leave_fullscreen(&self.ctx);
             self.dispatch(Action::PlaybackStopped);
@@ -205,7 +214,12 @@ fn tracks(status: &PlayerStatus, kind: TrackKind) -> Vec<Track> {
         .collect()
 }
 
-fn now_playing(title: &str, status: &PlayerStatus, controls: &Controls) -> NowPlaying {
+fn now_playing(
+    title: &str,
+    status: &PlayerStatus,
+    controls: &Controls,
+    fullscreen: bool,
+) -> NowPlaying {
     NowPlaying {
         title: title.to_owned(),
         loading: !status.loaded,
@@ -216,8 +230,16 @@ fn now_playing(title: &str, status: &PlayerStatus, controls: &Controls) -> NowPl
         muted: status.muted,
         speed: controls.speed(),
         subtitle_delay_s: controls.subtitle_delay_s(),
+        fullscreen,
         audio: tracks(status, TrackKind::Audio),
         subtitles: tracks(status, TrackKind::Subtitle),
+    }
+}
+
+fn fullscreen_wanted(command: &Command, playing: bool) -> Option<bool> {
+    match *command {
+        Command::Fullscreen(on) if playing => Some(on),
+        _ => None,
     }
 }
 
@@ -238,7 +260,7 @@ fn player_commands(
         Command::Subtitle(id) => vec![PlayerCommand::SetSubtitle(id)],
         Command::SubtitleDelay(seconds) => vec![controls.set_subtitle_delay(seconds)],
         Command::Speed(speed) => controls.set_speed(speed).into_iter().collect(),
-        Command::Play(_) => Vec::new(),
+        Command::Fullscreen(_) | Command::Play(_) => Vec::new(),
     }
 }
 
@@ -334,16 +356,39 @@ mod tests {
     }
 
     #[test]
+    fn the_phone_turns_fullscreen_on_and_off_only_while_something_plays() {
+        assert_eq!(
+            fullscreen_wanted(&Command::Fullscreen(true), true),
+            Some(true)
+        );
+        assert_eq!(
+            fullscreen_wanted(&Command::Fullscreen(false), true),
+            Some(false)
+        );
+        assert_eq!(fullscreen_wanted(&Command::Fullscreen(true), false), None);
+        assert_eq!(fullscreen_wanted(&Command::Pause(true), true), None);
+        assert_eq!(
+            player_commands(
+                &Command::Fullscreen(true),
+                &video(),
+                &mut Controls::default()
+            ),
+            []
+        );
+    }
+
+    #[test]
     fn the_phone_sees_what_plays_with_its_tracks() {
         let mut controls = Controls::default();
         let _ = controls.set_speed(2.0);
-        let shown = now_playing("Dune", &video(), &controls);
+        let shown = now_playing("Dune", &video(), &controls, true);
         assert_eq!(shown.title, "Dune");
         assert!(!shown.loading && !shown.paused);
         assert_eq!(shown.position_s, 30.0);
         assert_eq!(shown.duration_s, 600.0);
         assert_eq!(shown.volume, 70.0);
         assert_eq!(shown.speed, 2.0);
+        assert!(shown.fullscreen);
         assert_eq!(
             shown.audio,
             [Track {
@@ -360,7 +405,7 @@ mod tests {
                 selected: false,
             }]
         );
-        assert!(now_playing("Dune", &PlayerStatus::default(), &controls).loading);
+        assert!(now_playing("Dune", &PlayerStatus::default(), &controls, false).loading);
     }
 
     #[test]

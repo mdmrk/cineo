@@ -51,6 +51,7 @@ pub enum RemoteCommandView {
     Subtitle { id: Option<i64> },
     SubtitleDelay { seconds: f64 },
     Speed { speed: f64 },
+    Fullscreen { on: bool },
     Stop,
 }
 
@@ -66,6 +67,7 @@ impl From<RemoteCommandView> for Command {
             RemoteCommandView::Subtitle { id } => Self::Subtitle(id),
             RemoteCommandView::SubtitleDelay { seconds } => Self::SubtitleDelay(seconds),
             RemoteCommandView::Speed { speed } => Self::Speed(speed),
+            RemoteCommandView::Fullscreen { on } => Self::Fullscreen(on),
             RemoteCommandView::Stop => Self::Stop,
         }
     }
@@ -90,6 +92,7 @@ pub struct NowPlayingView {
     pub muted: bool,
     pub speed: f64,
     pub subtitle_delay_s: f64,
+    pub fullscreen: bool,
     pub audio: Vec<RemoteTrackView>,
     pub subtitles: Vec<RemoteTrackView>,
 }
@@ -200,6 +203,7 @@ fn now_playing(playing: &NowPlaying) -> NowPlayingView {
         muted: playing.muted,
         speed: playing.speed,
         subtitle_delay_s: playing.subtitle_delay_s,
+        fullscreen: playing.fullscreen,
         audio: tracks(&playing.audio),
         subtitles: tracks(&playing.subtitles),
     }

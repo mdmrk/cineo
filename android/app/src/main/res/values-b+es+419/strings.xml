@@ -343,6 +343,8 @@
     <string name="remote_failed_unreadable">La respuesta de la computadora no se pudo leer.</string>
     <string name="remote_mute">Silenciar</string>
     <string name="remote_unmute">Activar sonido</string>
+    <string name="remote_fullscreen">Pantalla completa</string>
+    <string name="remote_exit_fullscreen">Salir de pantalla completa</string>
     <string name="remote_stop">Detener</string>
     <string name="remote_speed_normal">Normal</string>
     <string name="remote_subtitle_delay">Retraso de subtítulos</string>

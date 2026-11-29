@@ -24,6 +24,7 @@ pub struct NowPlaying {
     pub muted: bool,
     pub speed: f64,
     pub subtitle_delay_s: f64,
+    pub fullscreen: bool,
     pub audio: Vec<Track>,
     pub subtitles: Vec<Track>,
 }
@@ -40,6 +41,7 @@ impl Default for NowPlaying {
             muted: false,
             speed: 1.0,
             subtitle_delay_s: 0.0,
+            fullscreen: false,
             audio: Vec::new(),
             subtitles: Vec::new(),
         }
@@ -101,6 +103,7 @@ impl Status {
                 "muted": p.muted,
                 "speed": p.speed,
                 "subtitle_delay": p.subtitle_delay_s,
+                "fullscreen": p.fullscreen,
                 "audio": tracks_json(&p.audio),
                 "subtitles": tracks_json(&p.subtitles),
             })
@@ -137,6 +140,7 @@ impl Status {
                         super::MAX_SUBTITLE_DELAY_S,
                         0.0,
                     ),
+                    fullscreen: flag("fullscreen"),
                     audio: parse_tracks(p.get("audio")),
                     subtitles: parse_tracks(p.get("subtitles")),
                 })

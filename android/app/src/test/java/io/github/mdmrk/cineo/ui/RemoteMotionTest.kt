@@ -19,6 +19,7 @@ class RemoteMotionTest {
         muted = false,
         speed = 1.0,
         subtitleDelayS = 0.0,
+        fullscreen = false,
         audio = listOf(RemoteTrackView(1, 1u, "en", true), RemoteTrackView(2, 2u, "es", false)),
         subtitles = listOf(RemoteTrackView(3, 1u, "es", true)),
     )
@@ -44,6 +45,7 @@ class RemoteMotionTest {
         assertEquals(listOf(false), playing.expecting(RemoteCommandView.Subtitle(null)).subtitles.map { it.selected })
         assertEquals(600.0, playing.expecting(RemoteCommandView.SeekTo(900.0)).positionS, 0.0)
         assertEquals(0.0, playing.expecting(RemoteCommandView.SeekBy(-300.0)).positionS, 0.0)
+        assertTrue(playing.expecting(RemoteCommandView.Fullscreen(true)).fullscreen)
         assertEquals(playing, playing.expecting(RemoteCommandView.Stop))
     }
 

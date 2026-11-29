@@ -345,6 +345,8 @@
     <string name="remote_failed_unreadable">Ответ компьютера не удалось прочитать.</string>
     <string name="remote_mute">Выключить звук</string>
     <string name="remote_unmute">Включить звук</string>
+    <string name="remote_fullscreen">Полный экран</string>
+    <string name="remote_exit_fullscreen">Выйти из полноэкранного режима</string>
     <string name="remote_stop">Остановить</string>
     <string name="remote_speed_normal">Обычная</string>
     <string name="remote_subtitle_delay">Задержка субтитров</string>

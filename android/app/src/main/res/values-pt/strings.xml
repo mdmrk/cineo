@@ -343,6 +343,8 @@
     <string name="remote_failed_unreadable">A resposta do computador estava ilegível.</string>
     <string name="remote_mute">Silenciar</string>
     <string name="remote_unmute">Ativar som</string>
+    <string name="remote_fullscreen">Tela cheia</string>
+    <string name="remote_exit_fullscreen">Sair da tela cheia</string>
     <string name="remote_stop">Parar</string>
     <string name="remote_speed_normal">Normal</string>
     <string name="remote_subtitle_delay">Atraso das legendas</string>

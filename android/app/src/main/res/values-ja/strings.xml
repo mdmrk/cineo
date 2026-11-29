@@ -339,6 +339,8 @@
     <string name="remote_failed_unreadable">コンピューターの応答を読み取れませんでした。</string>
     <string name="remote_mute">ミュート</string>
     <string name="remote_unmute">ミュート解除</string>
+    <string name="remote_fullscreen">全画面表示</string>
+    <string name="remote_exit_fullscreen">全画面表示を終了</string>
     <string name="remote_stop">停止</string>
     <string name="remote_speed_normal">標準</string>
     <string name="remote_subtitle_delay">字幕の遅延</string>

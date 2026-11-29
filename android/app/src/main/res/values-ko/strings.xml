@@ -339,6 +339,8 @@
     <string name="remote_failed_unreadable">컴퓨터의 응답을 읽을 수 없습니다.</string>
     <string name="remote_mute">음소거</string>
     <string name="remote_unmute">음소거 해제</string>
+    <string name="remote_fullscreen">전체 화면</string>
+    <string name="remote_exit_fullscreen">전체 화면 종료</string>
     <string name="remote_stop">정지</string>
     <string name="remote_speed_normal">보통</string>
     <string name="remote_subtitle_delay">자막 지연</string>

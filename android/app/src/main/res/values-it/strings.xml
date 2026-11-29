@@ -343,6 +343,8 @@
     <string name="remote_failed_unreadable">La risposta del computer era illeggibile.</string>
     <string name="remote_mute">Disattiva audio</string>
     <string name="remote_unmute">Attiva audio</string>
+    <string name="remote_fullscreen">Schermo intero</string>
+    <string name="remote_exit_fullscreen">Esci da schermo intero</string>
     <string name="remote_stop">Interrompi</string>
     <string name="remote_speed_normal">Normale</string>
     <string name="remote_subtitle_delay">Ritardo sottotitoli</string>

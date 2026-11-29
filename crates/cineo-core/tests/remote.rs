@@ -65,6 +65,8 @@ fn every_command_survives_the_wire() {
         Command::Subtitle(None),
         Command::SubtitleDelay(-1.5),
         Command::Speed(1.25),
+        Command::Fullscreen(true),
+        Command::Fullscreen(false),
         Command::Stop,
     ];
     for command in commands {
@@ -127,6 +129,7 @@ fn playing() -> NowPlaying {
         muted: false,
         speed: 1.5,
         subtitle_delay_s: 0.3,
+        fullscreen: true,
         audio: vec![Track {
             id: 1,
             label: Some("en · Stereo".into()),

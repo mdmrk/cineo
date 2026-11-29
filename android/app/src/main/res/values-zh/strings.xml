@@ -339,6 +339,8 @@
     <string name="remote_failed_unreadable">无法读取电脑的回应。</string>
     <string name="remote_mute">静音</string>
     <string name="remote_unmute">取消静音</string>
+    <string name="remote_fullscreen">全屏</string>
+    <string name="remote_exit_fullscreen">退出全屏</string>
     <string name="remote_stop">停止</string>
     <string name="remote_speed_normal">正常</string>
     <string name="remote_subtitle_delay">字幕延迟</string>

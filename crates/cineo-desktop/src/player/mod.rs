@@ -422,7 +422,7 @@ fn subtitle_toggle(
         .map(|id| PlayerCommand::SetSubtitle(Some(id)))
 }
 
-fn is_fullscreen(ctx: &egui::Context) -> bool {
+pub(crate) fn is_fullscreen(ctx: &egui::Context) -> bool {
     ctx.input(|i| i.viewport().fullscreen.unwrap_or(false))
 }
 
