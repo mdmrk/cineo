@@ -138,7 +138,7 @@ fails if its version differs from `rustls-platform-verifier-android` in
 | Test                 | `cargo nextest run --workspace` or `cargo test --workspace`                                 |
 | One test             | `cargo test -p cineo-core some_name`                                                        |
 | Dependency policy    | `cargo deny --config .config/deny.toml check`                                               |
-| Translations         | `scripts/update-translations.sh` (GNU gettext 0.24+; refreshes `cineo.pot` and merges it into every `.po`; `--check` only verifies) |
+| Translations         | `scripts/update-translations.sh` (GNU gettext 0.24+; refreshes `cineo.pot` and merges it into every `.po`) |
 
 `--locked` is used everywhere in CI. If you change dependencies, commit the
 updated `Cargo.lock`.
