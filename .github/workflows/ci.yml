@@ -33,8 +33,7 @@ jobs:
       - &unoptimized-deps
         name: Build the dependencies unoptimized
         run: mkdir -p .cargo && printf '[profile.dev.package."*"]\nopt-level = 0\n' > .cargo/config.toml
-      - &install-rust
-        run: scripts/install-rust.sh
+      - run: scripts/install-rust.sh wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
@@ -43,7 +42,6 @@ jobs:
           tool: cargo-nextest@0.9.152,cargo-deny@0.22.1,taplo@0.10.0,typos@1.52.2,cargo-machete@0.10.1,shellcheck@0.11.0,shfmt@3.14.1
       - &minisign
         run: scripts/release.sh tool "$RUNNER_TEMP/bin" && echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-      - run: rustup target add wasm32-unknown-unknown
       - run: scripts/check.sh
       - run: sudo apt-get -o Acquire::Retries=5 update -qq && sudo apt-get -o Acquire::Retries=5 install -y -qq --no-install-recommends libmpv2 > /dev/null
       - run: cargo nextest run -p cineo-player --locked --run-ignored only
@@ -62,7 +60,8 @@ jobs:
         with:
           drive-size: 14GB
           workspace-copy: true
-      - *install-rust
+      - &install-rust
+        run: scripts/install-rust.sh
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
         with:
           workspaces: ${{ env.DEV_DRIVE_WORKSPACE }}
@@ -106,9 +105,10 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - uses: ./.github/actions/setup-android
       - run: source scripts/libmpv-android.env && cargo ndk -t arm64-v8a -P "$ANDROID_API" clippy -p cineo-android --locked -- -D warnings
-      - run: ./gradlew -Pcineo.werror assembleDebug testDebugUnitTest lintDebug
+      - run: ./gradlew -Pcineo.werror $ASSEMBLE testDebugUnitTest lintDebug
         working-directory: android
         env:
+          ASSEMBLE: ${{ github.event_name != 'push' && 'assembleDebug' || '' }}
           CARGO_PROFILE_RELEASE_LTO: "off"
           CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
 

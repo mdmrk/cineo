@@ -669,7 +669,9 @@ checks, and `publish` waits for both:
   `cineo-android`: its host tests have nothing specific to either system
   and run in `check (linux)`.
 - `check (android)` runs `cargo ndk … clippy -p cineo-android` at
-  `ANDROID_API`, then `./gradlew -Pcineo.werror assembleDebug testDebugUnitTest lintDebug`.
+  `ANDROID_API`, then `./gradlew -Pcineo.werror testDebugUnitTest lintDebug`,
+  plus `assembleDebug` outside pushes: on a push `build (android)` already
+  packages the APK.
 - CI builds the dev profile without debug info (`CARGO_PROFILE_DEV_DEBUG=0`),
   and the linux, windows and macos checks write a `.cargo/config.toml` that
   builds the dependencies at `opt-level = 0` instead of the `Cargo.toml`'s
