@@ -187,6 +187,7 @@ const SURFACE_OPTIONS: &[(&str, &str)] = &[
     ("vf", "format=fmt=yuv420p"),
     ("cache-pause-initial", "yes"),
     ("cache-pause-wait", "3"),
+    ("ao", "aaudio,audiotrack"),
 ];
 
 const SURFACE_SUBTITLE_FONT: &str = "Inter";

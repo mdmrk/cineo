@@ -127,6 +127,15 @@ fn surface_playback_starts_without_video_output_decodes_through_the_ndk_and_draw
 }
 
 #[test]
+fn surface_audio_prefers_aaudio_which_pauses_without_dropping_its_buffer() {
+    let ao = SURFACE_OPTIONS
+        .iter()
+        .find(|(name, _)| *name == "ao")
+        .map(|(_, value)| *value);
+    assert_eq!(ao, Some("aaudio,audiotrack"));
+}
+
+#[test]
 fn surface_subtitles_are_drawn_with_the_font_in_the_given_folder() {
     assert_eq!(
         surface_font_options("/data/fonts"),

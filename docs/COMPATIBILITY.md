@@ -851,6 +851,12 @@ local network (ADR-0044). On by default on the desktop.
   released in the background while the new one starts
   (`the_next_stream_starts_while_the_previous_player_is_released`; not
   yet seen on a device).
+- Sound goes out through AAudio, falling back to AudioTrack. mpv's
+  AudioTrack output empties its buffer on pause, so playback resumed a
+  fraction of a second past where it paused; AAudio pauses with its
+  buffer kept
+  (`surface_audio_prefers_aaudio_which_pauses_without_dropping_its_buffer`;
+  not yet seen on a device).
 - Update notice: once per start, as on the desktop, GitHub's latest
   release is compared with the running version; a newer one is posted once
   as an Android notification that opens its release page (asking for the
