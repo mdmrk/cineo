@@ -44,13 +44,14 @@ Option 1.
   folder is writable (an `install.sh` install, or a copy the user put
   there). Amended 2026-11-20: the executable is now `cineo`; `cineo` and
   the older `cineo-desktop` both update themselves, and `install.sh`
-  installs `~/.local/bin/cineo` and deletes `cineo-desktop`. A system install in `/usr/bin` keeps the notice. macOS keeps the
+  installs `~/.local/bin/cineo` and deletes `cineo-desktop`. Amended
+  2026-11-29: only `cineo` updates itself, and `install.sh` no longer
+  deletes `cineo-desktop`. A system install in `/usr/bin` keeps the notice. macOS keeps the
   notice.
 - **Download and verify.** As ADR-0040, with `cineo-x86_64-linux` as the
   executable. The license zip is not downloaded on Linux.
 - **Swap.** As ADR-0040, with `cineo.new` created with mode 0755
-  (minus the umask) and `cineo.old` deleted on the next start (for an
-  older `cineo-desktop`, `cineo-desktop.new` and `cineo-desktop.old`).
+  (minus the umask) and `cineo.old` deleted on the next start.
 - **Restart.** As ADR-0040.
 
 ## Consequences

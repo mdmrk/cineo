@@ -55,7 +55,9 @@ Option 1, on Windows only.
   executable is named `cineo-desktop.exe` (an `install.ps1` install or a
   portable copy). Amended 2026-11-20: the executable is now `cineo.exe`;
   `cineo.exe` and the older `cineo-desktop.exe` both update themselves,
-  and `install.ps1` installs `cineo.exe` and deletes `cineo-desktop.exe`. Otherwise the sidebar keeps opening the release page.
+  and `install.ps1` installs `cineo.exe` and deletes `cineo-desktop.exe`.
+  Amended 2026-11-29: only `cineo.exe` updates itself, and `install.ps1`
+  no longer deletes `cineo-desktop.exe`. Otherwise the sidebar keeps opening the release page.
   Nothing downloads until the user clicks "Update to vX.Y.Z".
 - **Core.** `cineo-core` gains the update's state (available, downloading,
   ready, failed with a typed reason) and an effect that names the
@@ -76,7 +78,8 @@ Option 1, on Windows only.
   one into place; if the second rename fails, rename the old one back.
   `licenses\` is replaced from the zip after the swap. On every start,
   Cineo deletes a leftover `cineo.exe.old`. An older `cineo-desktop.exe`
-  uses `cineo-desktop.exe.new` and `cineo-desktop.exe.old` the same way.
+  used `cineo-desktop.exe.new` and `cineo-desktop.exe.old` the same way
+  until 2026-11-29.
 - **Restart.** The sidebar then offers "Restart to update". Cineo starts
   the new executable with its own arguments plus `--after-update` and
   quits; the new one waits while the old one still answers the

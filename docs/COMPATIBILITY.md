@@ -705,7 +705,7 @@ local network (ADR-0044). On by default on the desktop.
   `a_newer_release_shows_in_the_sidebar_and_opens_its_page`,
   `update_checks_can_be_turned_off_in_about`).
 - Windows (ADR-0040): a copy installed by `install.ps1`, or a portable
-  `cineo.exe` (or, from before 2026-11-20, `cineo-desktop.exe`) in a
+  `cineo.exe` in a
   writable folder, shows "Update to vX.Y.Z"
   instead, and a click downloads the release's executable, checksums and
   signature. The checksums must be signed by the release key for exactly
@@ -730,7 +730,7 @@ local network (ADR-0044). On by default on the desktop.
   `an_update_shows_its_download_and_then_asks_for_a_restart`,
   `a_failed_update_can_be_tried_again`). An update from one published
   release to the next is UNKNOWN (not done yet).
-- Linux (ADR-0041): the same update for a `cineo` (or `cineo-desktop`) in a writable
+- Linux (ADR-0041): the same update for a `cineo` in a writable
   folder, as `install.sh` installs it, with `cineo-x86_64-linux` as the
   executable; the new one is written runnable and the running one is
   swapped while it runs; the license texts are not replaced. "Restart
