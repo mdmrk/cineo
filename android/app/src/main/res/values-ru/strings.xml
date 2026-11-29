@@ -326,6 +326,7 @@
     <string name="sync_scan">Сканировать QR-код</string>
     <string name="sync_scan_hint">Наведите камеру на QR-код синхронизации на другом устройстве.</string>
     <string name="sync_scan_denied">Cineo нужна камера, чтобы отсканировать код. Его можно ввести вручную.</string>
+    <string name="scan_no_camera">На этом устройстве нет камеры для сканирования. Код можно ввести вручную.</string>
     <string name="section_remote">Пульт</string>
     <string name="remote_pair_title">Связать с компьютером</string>
     <string name="remote_pair_other">Связать с другим компьютером</string>

@@ -564,7 +564,11 @@ On the desktop and on Android (ADR-0043).
   time, and a sync QR code fills the code and server the same way; other
   QR codes are ignored. The QR code is read from the camera's luminance
   plane with its row padding (`aQrCodeIsReadFromTheLuminancePlaneWithItsRowPadding`,
-  `aFrameWithoutAQrCodeReadsNothing`). These tests drive the Rust half
+  `aFrameWithoutAQrCodeReadsNothing`). The scanner uses the back camera,
+  the front camera on a device without one, and without either says the
+  code must be typed instead of closing the app (`backCameraIsPreferred`,
+  `frontCameraWhenThereIsNoBackCamera`, `noLensWithoutCameras`; not tried
+  on a device without a back camera). These tests drive the Rust half
   against the native server and the decoder on the JVM; the Compose
   screens and the camera have no test.
 - **Server.** The client against the native host in tests, and the same

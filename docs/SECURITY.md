@@ -226,7 +226,8 @@ Sync is off by default.
 - **Camera (Android).** The app declares the `CAMERA` permission only for
   the sync QR scanner, asks for it the first time "Scan QR code" is tapped,
   and uses the camera only while the scanner is open; frames are read in
-  memory and not stored. Without the permission, or without a camera
+  memory and not stored. It uses the back camera, or the front camera
+  when there is no back one. Without the permission, or without a camera
   (`android.hardware.camera.any` is optional), the code is typed.
 - **Local network (Android 17).** The app declares
   `ACCESS_LOCAL_NETWORK` and asks for it only when "Allow local network

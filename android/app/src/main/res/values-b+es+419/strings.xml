@@ -324,6 +324,7 @@
     <string name="sync_scan">Escanear código QR</string>
     <string name="sync_scan_hint">Apunta la cámara al código QR de sincronización de tu otro dispositivo.</string>
     <string name="sync_scan_denied">Cineo necesita la cámara para escanear el código. También puedes escribirlo.</string>
+    <string name="scan_no_camera">Este dispositivo no tiene cámara para escanear. Puedes escribir el código.</string>
     <string name="section_remote">Control remoto</string>
     <string name="remote_pair_title">Vincular con una computadora</string>
     <string name="remote_pair_other">Vincular con otra computadora</string>

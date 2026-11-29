@@ -323,6 +323,7 @@
     <string name="sync_scan">Scan QR code</string>
     <string name="sync_scan_hint">Point the camera at the sync QR code on your other device.</string>
     <string name="sync_scan_denied">Cineo needs the camera to scan the code. You can type it instead.</string>
+    <string name="scan_no_camera">This device has no camera to scan with. You can type the code instead.</string>
     <string name="section_remote">Remote control</string>
     <string name="remote_pair_title">Pair with a computer</string>
     <string name="remote_pair_other">Pair with another computer</string>

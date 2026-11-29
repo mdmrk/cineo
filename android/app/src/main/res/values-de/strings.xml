@@ -322,6 +322,7 @@
     <string name="sync_scan">QR-Code scannen</string>
     <string name="sync_scan_hint">Richte die Kamera auf den QR-Code zur Synchronisierung auf deinem anderen Gerät.</string>
     <string name="sync_scan_denied">Cineo braucht die Kamera, um den Code zu scannen. Du kannst ihn auch eintippen.</string>
+    <string name="scan_no_camera">Dieses Gerät hat keine Kamera zum Scannen. Du kannst den Code auch eintippen.</string>
     <string name="section_remote">Fernbedienung</string>
     <string name="remote_pair_title">Mit einem Computer koppeln</string>
     <string name="remote_pair_other">Mit einem anderen Computer koppeln</string>

@@ -320,6 +320,7 @@
     <string name="sync_scan">扫描二维码</string>
     <string name="sync_scan_hint">将摄像头对准你另一台设备上的同步二维码。</string>
     <string name="sync_scan_denied">Cineo 需要使用摄像头来扫描代码。你也可以手动输入。</string>
+    <string name="scan_no_camera">此设备没有可用于扫描的摄像头。你可以手动输入代码。</string>
     <string name="section_remote">遥控</string>
     <string name="remote_pair_title">与电脑配对</string>
     <string name="remote_pair_other">与另一台电脑配对</string>

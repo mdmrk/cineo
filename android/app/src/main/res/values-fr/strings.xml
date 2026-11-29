@@ -324,6 +324,7 @@
     <string name="sync_scan">Scanner le code QR</string>
     <string name="sync_scan_hint">Pointez l\'appareil photo vers le code QR de synchronisation de votre autre appareil.</string>
     <string name="sync_scan_denied">Cineo a besoin de l\'appareil photo pour scanner le code. Vous pouvez aussi le saisir.</string>
+    <string name="scan_no_camera">Cet appareil n\'a pas d\'appareil photo pour scanner. Vous pouvez saisir le code.</string>
     <string name="section_remote">Télécommande</string>
     <string name="remote_pair_title">Associer un ordinateur</string>
     <string name="remote_pair_other">Associer un autre ordinateur</string>

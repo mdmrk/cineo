@@ -1,5 +1,6 @@
 package io.github.mdmrk.cineo.ui
 
+import androidx.camera.core.CameraInfoUnavailableException
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
@@ -21,8 +22,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -40,6 +43,20 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.awaitCancellation
 
+internal enum class ScanLens { BACK, FRONT }
+
+internal fun scanLens(hasBack: Boolean, hasFront: Boolean): ScanLens? = when {
+    hasBack -> ScanLens.BACK
+    hasFront -> ScanLens.FRONT
+    else -> null
+}
+
+private fun ProcessCameraProvider.has(selector: CameraSelector): Boolean = try {
+    hasCamera(selector)
+} catch (e: CameraInfoUnavailableException) {
+    false
+}
+
 private fun QrFrames.read(image: ImageProxy): String? {
     val plane = image.planes[0]
     val buffer = plane.buffer
@@ -55,8 +72,19 @@ internal fun <T : Any> QrScanner(hint: String, read: (String) -> T?, onFound: (T
     val found by rememberUpdatedState(onFound)
     val parse by rememberUpdatedState(read)
     val preview = remember { PreviewView(context) }
+    var noCamera by remember { mutableStateOf(false) }
     LaunchedEffect(lifecycle) {
         val provider = ProcessCameraProvider.awaitInstance(context)
+        val back = provider.has(CameraSelector.DEFAULT_BACK_CAMERA)
+        val front = provider.has(CameraSelector.DEFAULT_FRONT_CAMERA)
+        val selector = when (scanLens(back, front)) {
+            ScanLens.BACK -> CameraSelector.DEFAULT_BACK_CAMERA
+            ScanLens.FRONT -> CameraSelector.DEFAULT_FRONT_CAMERA
+            null -> {
+                noCamera = true
+                return@LaunchedEffect
+            }
+        }
         val frames = QrFrames()
         val done = AtomicBoolean(false)
         val main = ContextCompat.getMainExecutor(context)
@@ -70,8 +98,10 @@ internal fun <T : Any> QrScanner(hint: String, read: (String) -> T?, onFound: (T
             if (link != null && done.compareAndSet(false, true)) main.execute { found(link) }
         }
         try {
-            provider.bindToLifecycle(lifecycle, CameraSelector.DEFAULT_BACK_CAMERA, shown, analysis)
+            provider.bindToLifecycle(lifecycle, selector, shown, analysis)
             awaitCancellation()
+        } catch (e: IllegalArgumentException) {
+            noCamera = true
         } finally {
             provider.unbind(shown, analysis)
             worker.shutdown()
@@ -91,7 +121,7 @@ internal fun <T : Any> QrScanner(hint: String, read: (String) -> T?, onFound: (T
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    hint,
+                    if (noCamera) stringResource(R.string.scan_no_camera) else hint,
                     color = Brand.TextBright,
                     style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center,

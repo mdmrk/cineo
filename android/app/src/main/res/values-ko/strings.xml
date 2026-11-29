@@ -320,6 +320,7 @@
     <string name="sync_scan">QR 코드 스캔</string>
     <string name="sync_scan_hint">다른 기기의 동기화 QR 코드에 카메라를 향하세요.</string>
     <string name="sync_scan_denied">코드를 스캔하려면 Cineo에 카메라 권한이 필요합니다. 대신 코드를 직접 입력할 수도 있습니다.</string>
+    <string name="scan_no_camera">이 기기에는 스캔에 사용할 카메라가 없습니다. 코드를 직접 입력하세요.</string>
     <string name="section_remote">리모컨</string>
     <string name="remote_pair_title">컴퓨터와 페어링</string>
     <string name="remote_pair_other">다른 컴퓨터와 페어링</string>
