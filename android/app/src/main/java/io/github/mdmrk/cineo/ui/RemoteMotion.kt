@@ -9,6 +9,7 @@ internal const val EXPECT_MS = 2000L
 private const val SEEK_SETTLED_S = 2.0
 private const val HIDE_AFTER_FAILURES = 3
 private val BAR_DELAYS_MS = longArrayOf(2000L, 2000L, 5000L, 15000L, 30000L)
+private const val BAR_IDLE_MS = 8000L
 
 internal fun guessedPosition(playing: NowPlayingView, elapsedMs: Long): Double {
     if (playing.paused || playing.loading) return playing.positionS
@@ -51,9 +52,9 @@ internal fun stillExpected(pending: List<Expected>, fresh: NowPlayingView?, nowM
 internal fun NowPlayingView.withExpected(pending: List<Expected>): NowPlayingView =
     pending.fold(this) { shown, expected -> shown.expecting(expected.command) }
 
-internal data class BarPolls(val failures: Int = 0) {
-    fun answered() = BarPolls(0)
+internal data class BarPolls(val failures: Int = 0, val idle: Boolean = false) {
+    fun answered(playing: Boolean) = BarPolls(0, idle = !playing)
     fun failed() = BarPolls(failures + 1)
     val keepsShowing: Boolean get() = failures < HIDE_AFTER_FAILURES
-    val delayMs: Long get() = BAR_DELAYS_MS[failures.coerceAtMost(BAR_DELAYS_MS.lastIndex)]
+    val delayMs: Long get() = if (idle) BAR_IDLE_MS else BAR_DELAYS_MS[failures.coerceAtMost(BAR_DELAYS_MS.lastIndex)]
 }

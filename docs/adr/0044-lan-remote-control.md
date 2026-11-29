@@ -97,8 +97,9 @@ Option 1.
   subtitles. A torrent sent before the desktop's user accepted the P2P
   notice waits behind that notice on the desktop. A request may then be up
   to 32 KiB. The phone shows what the computer plays in a bar above its
-  navigation, asking every 2 s while the app is in the foreground, and
-  less often (up to every 30 s) while the computer does not answer. Whoever
+  navigation, asking every 2 s while the app is in the foreground, every
+  8 s while nothing plays there, and less often (up to every 30 s) while
+  the computer does not answer. Whoever
   holds the key can make the computer play any stream an addon could
   have offered; that is the same trust as controlling it.
 - **Finding the computer through sync** (owner, 2026-11-27: "that it

@@ -89,6 +89,15 @@ class RemoteMotionTest {
         assertFalse(gone.keepsShowing)
         assertEquals(15000L, gone.delayMs)
         assertEquals(30000L, gone.failed().failed().failed().delayMs)
-        assertEquals(BarPolls(), gone.answered())
+        assertEquals(BarPolls(), gone.answered(playing = true))
+    }
+
+    @Test
+    fun theBarAsksLessOftenWhileNothingPlaysOnTheComputer() {
+        val idle = BarPolls().answered(playing = false)
+        assertEquals(8000L, idle.delayMs)
+        assertTrue(idle.keepsShowing)
+        assertEquals(2000L, idle.answered(playing = true).delayMs)
+        assertEquals(2000L, idle.failed().delayMs)
     }
 }

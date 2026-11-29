@@ -62,7 +62,7 @@ fun RemoteBar(peer: RemotePeerView?, cineo: Cineo, onOpen: () -> Unit) {
                     try {
                         playing = cineo.remoteSend(null).playing
                         fetchedAtMs = SystemClock.elapsedRealtime()
-                        polls = polls.answered()
+                        polls = polls.answered(playing != null)
                     } catch (e: RemoteFailure) {
                         polls = polls.failed()
                         if (!polls.keepsShowing) playing = null
