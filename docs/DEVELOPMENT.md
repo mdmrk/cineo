@@ -61,6 +61,14 @@ The Android app (ADR-0028) needs:
   `ANDROID_HOME` at the SDK, or write `sdk.dir=…` to
   `android/local.properties`.
 
+With `ANDROID_HOME`, cargo-ndk, the target and a JDK (on `PATH` or in
+`JAVA_HOME`), `scripts/check.sh` ends with the `check (android)` steps:
+`cargo ndk … clippy -p cineo-android` and
+`./gradlew -Pcineo.werror assembleDebug testDebugUnitTest lintDebug`,
+with `ANDROID_NDK_HOME` defaulting to the pinned NDK under the SDK.
+Without them it skips that step; in CI it always does, since
+`check (android)` runs it.
+
 **Debug build.** `cd android && ./gradlew assembleDebug` builds
 `app/build/outputs/apk/debug/app-debug.apk`; `adb install -r` puts it on a
 device. Gradle's `cargoNdk` task builds `cineo-android` for `arm64-v8a` at
@@ -123,7 +131,7 @@ fails if its version differs from `rustls-platform-verifier-android` in
 
 | Task                 | Command                                                                                     |
 | -------------------- | ------------------------------------------------------------------------------------------- |
-| Everything CI checks | `scripts/check.sh` (`--quick` stops after the tests: no taplo, shellcheck, typos, cargo-machete, doc references, release scripts or deny) |
+| Everything CI checks | `scripts/check.sh` (`--quick` stops after the tests: no taplo, shellcheck, typos, cargo-machete, doc references, release scripts, deny or Android) |
 | Run the desktop app  | `cargo run -- -v` (`--data-dir`, `--cache-dir`, `--portable`, `--allow-private-network`) |
 | Format everything    | `scripts/fmt.sh` (Rust, TOML, shell; `--check` only verifies)                               |
 | Lint                 | `cargo clippy --workspace --all-targets --locked -- -D warnings`                            |

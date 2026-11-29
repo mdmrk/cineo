@@ -47,4 +47,23 @@ step "cargo-deny"
 if need cargo-deny "cargo install --locked cargo-deny"; then
   cargo deny --config .config/deny.toml check
 fi
+step "android"
+android_missing=""
+[[ -n "${ANDROID_HOME:-}" ]] || android_missing+=" ANDROID_HOME"
+have cargo-ndk || android_missing+=" cargo-ndk"
+have java || [[ -n "${JAVA_HOME:-}" ]] || android_missing+=" JDK"
+rustup target list --installed | grep -qx aarch64-linux-android || android_missing+=" aarch64-linux-android"
+if [[ -n "${CI:-}" ]]; then
+  echo "check (android) runs these in CI; skipped."
+elif [[ -n $android_missing ]]; then
+  echo "missing$android_missing; skipped. See docs/DEVELOPMENT.md#android"
+else
+  (
+    source scripts/libmpv-android.env
+    export ANDROID_NDK_HOME="${ANDROID_NDK_HOME:-$ANDROID_HOME/ndk/$NDK_VERSION}"
+    cargo ndk -t arm64-v8a -P "$ANDROID_API" clippy -p cineo-android --locked -- -D warnings
+    cd android
+    ./gradlew -Pcineo.werror assembleDebug testDebugUnitTest lintDebug
+  )
+fi
 printf '\nAll checks passed.\n'
