@@ -90,7 +90,7 @@ fun HomeScreen(
         contentPadding = PaddingValues(bottom = padding.calculateBottomPadding() + 24.dp),
         verticalArrangement = Arrangement.spacedBy(28.dp),
     ) {
-        item(key = "featured") {
+        item(key = "featured", contentType = "featured") {
             if (featured != null) {
                 Featured(featured, images, onOpen)
             } else {
@@ -99,11 +99,11 @@ fun HomeScreen(
         }
         val resume = view?.continueWatching.orEmpty()
         if (resume.isNotEmpty()) {
-            item(key = "continue") { ContinueWatching(resume, images, library) }
+            item(key = "continue", contentType = "continue") { ContinueWatching(resume, images, library) }
         }
         when {
-            view == null || (view.addons.isEmpty() && view.addonsLoading > 0u) -> items(3) { LoadingRow() }
-            view.addons.isEmpty() -> item(key = "empty") {
+            view == null || (view.addons.isEmpty() && view.addonsLoading > 0u) -> items(3, contentType = { "loading" }) { LoadingRow() }
+            view.addons.isEmpty() -> item(key = "empty", contentType = "empty") {
                 Column(
                     modifier = Modifier.padding(horizontal = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -113,7 +113,7 @@ fun HomeScreen(
                     Button(onClick = onOpenAddons) { Text(stringResource(R.string.open_addons)) }
                 }
             }
-            else -> items(view.board, key = { it.key }) { row -> CatalogRow(row, images, onOpen) }
+            else -> items(view.board, key = { it.key }, contentType = { "catalog" }) { row -> CatalogRow(row, images, onOpen) }
         }
     }
 }
@@ -200,7 +200,7 @@ fun CatalogRow(row: RowView, images: Images, onOpen: (PosterView) -> Unit) {
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(items.items, key = { it.id }) { PosterCard(it, images, onOpen) }
+                items(items.items, key = { it.id }, contentType = { "poster" }) { PosterCard(it, images, onOpen) }
             }
         }
     }

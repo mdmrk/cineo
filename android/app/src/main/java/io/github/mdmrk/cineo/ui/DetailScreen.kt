@@ -103,7 +103,7 @@ fun DetailScreen(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = 32.dp),
         ) {
-            item(key = "header") { Header(detail, images) }
+            item(key = "header", contentType = "header") { Header(detail, images) }
             section("actions") { Actions(resume, target.computer, onResume) }
             if (detail.meta is MetaStatus.Failed) {
                 section("meta-failed") {
@@ -116,7 +116,7 @@ fun DetailScreen(
             }
             if (detail.videos.size > 1) {
                 section("episodes") { EpisodesHeader(seasons, season) { pickedSeason = it } }
-                itemsIndexed(episodes, key = { index, _ -> "episode-$season-$index" }) { _, video ->
+                itemsIndexed(episodes, key = { index, _ -> "episode-$season-$index" }, contentType = { _, _ -> "episode" }) { _, video ->
                     Episode(video, video.id == detail.selectedVideo, images) { onSelectVideo(video.id) }
                 }
             }
@@ -132,7 +132,7 @@ fun DetailScreen(
                 }
             }
             detail.streams.forEachIndexed { groupIndex, group ->
-                section("group-$groupIndex") {
+                section("group-$groupIndex", "group") {
                     Text(
                         group.addonName,
                         style = MaterialTheme.typography.labelLarge,
@@ -141,24 +141,24 @@ fun DetailScreen(
                     )
                 }
                 when (val items = group.items) {
-                    is StreamItems.Loading -> items(2, key = { "loading-$groupIndex-$it" }) {
+                    is StreamItems.Loading -> items(2, key = { "loading-$groupIndex-$it" }, contentType = { "loading" }) {
                         Placeholder(Modifier.padding(top = SectionGap).padding(horizontal = 16.dp).fillMaxWidth().height(64.dp).clip(Rounded))
                     }
-                    is StreamItems.Failed -> section("failed-$groupIndex") {
+                    is StreamItems.Failed -> section("failed-$groupIndex", "note") {
                         Note(problemText(items.problem))
                     }
                     is StreamItems.Ready -> {
                         if (items.streams.isEmpty()) {
-                            section("empty-$groupIndex") {
+                            section("empty-$groupIndex", "note") {
                                 Note(stringResource(R.string.streams_empty))
                             }
                         }
                         if (items.streams.isNotEmpty() && items.order.isEmpty() && items.hidden.toInt() < items.streams.size) {
-                            section("no-match-$groupIndex") {
+                            section("no-match-$groupIndex", "note") {
                                 Note(stringResource(R.string.streams_no_match))
                             }
                         }
-                        items(items.order, key = { "stream-$groupIndex-$it" }) { index ->
+                        items(items.order, key = { "stream-$groupIndex-$it" }, contentType = { "stream" }) { index ->
                             Box(Modifier.padding(top = SectionGap)) {
                                 StreamCard(
                                     items.streams[index.toInt()],
@@ -170,7 +170,7 @@ fun DetailScreen(
                             }
                         }
                         if (items.hidden > 0u) {
-                            section("hidden-$groupIndex") {
+                            section("hidden-$groupIndex", "hidden") {
                                 Text(
                                     stringResource(R.string.streams_hidden, items.hidden.toInt()),
                                     style = MaterialTheme.typography.bodySmall,
@@ -205,8 +205,8 @@ fun DetailScreen(
 
 private val SectionGap = 20.dp
 
-private fun LazyListScope.section(key: String, content: @Composable () -> Unit) {
-    item(key = key) { Box(Modifier.padding(top = SectionGap)) { content() } }
+private fun LazyListScope.section(key: String, contentType: String = key, content: @Composable () -> Unit) {
+    item(key = key, contentType = contentType) { Box(Modifier.padding(top = SectionGap)) { content() } }
 }
 
 @Composable

@@ -66,15 +66,15 @@ fun AddonsScreen(view: AppView?, images: Images, cineo: Cineo, padding: PaddingV
         ),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        item(key = "title") { PageTitle(stringResource(R.string.page_addons)) }
-        item(key = "install") { InstallAddon(view?.install, cineo::installAddon) }
-        item(key = "installed") {
+        item(key = "title", contentType = "title") { PageTitle(stringResource(R.string.page_addons)) }
+        item(key = "install", contentType = "install") { InstallAddon(view?.install, cineo::installAddon) }
+        item(key = "installed", contentType = "section") {
             Section(
                 stringResource(R.string.addons_installed),
                 stringResource(if (addons.isEmpty()) R.string.addons_none else R.string.addons_dek),
             )
         }
-        itemsIndexed(addons, key = { _, addon -> addon.transport }) { index, addon ->
+        itemsIndexed(addons, key = { _, addon -> addon.transport }, contentType = { _, _ -> "installed-addon" }) { index, addon ->
             AddonRow(
                 addon,
                 images,
@@ -85,7 +85,7 @@ fun AddonsScreen(view: AppView?, images: Images, cineo: Cineo, padding: PaddingV
                 onRemove = { cineo.removeAddon(addon.transport) },
             )
         }
-        items(view?.unavailableAddons.orEmpty(), key = { it }) { transport ->
+        items(view?.unavailableAddons.orEmpty(), key = { it }, contentType = { "unavailable-addon" }) { transport ->
             ListItem(
                 colors = ListItemDefaults.colors(containerColor = Brand.Background),
                 leadingContent = { CineoIcon(Icon.ALERT_CIRCLE, tint = Brand.Warning) },
@@ -98,7 +98,7 @@ fun AddonsScreen(view: AppView?, images: Images, cineo: Cineo, padding: PaddingV
             ) { Text(transport, color = Brand.TextBright, maxLines = 1) }
         }
         if (lists.isNotEmpty() && list != null) {
-            item(key = "discover") {
+            item(key = "discover", contentType = "discover") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Section(stringResource(R.string.addons_discover), stringResource(R.string.addons_discover_note))
                     val severalAddons = lists.any { it.addonName != lists.first().addonName }
@@ -116,10 +116,10 @@ fun AddonsScreen(view: AppView?, images: Images, cineo: Cineo, padding: PaddingV
                 }
             }
             when (val items = list.items) {
-                is AddonListItems.Loading -> items(4, key = { "loading-$it" }) {
+                is AddonListItems.Loading -> items(4, key = { "loading-$it" }, contentType = { "loading" }) {
                     Placeholder(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(72.dp).clip(LogoShape))
                 }
-                is AddonListItems.Failed -> item(key = "failed") {
+                is AddonListItems.Failed -> item(key = "failed", contentType = "failed") {
                     Row(
                         Modifier.padding(horizontal = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -131,7 +131,7 @@ fun AddonsScreen(view: AppView?, images: Images, cineo: Cineo, padding: PaddingV
                 }
                 is AddonListItems.Ready -> {
                     if (items.addons.isEmpty()) {
-                        item(key = "empty") {
+                        item(key = "empty", contentType = "empty") {
                             Text(
                                 stringResource(R.string.addons_list_empty),
                                 color = Brand.TextDim,
@@ -139,7 +139,7 @@ fun AddonsScreen(view: AppView?, images: Images, cineo: Cineo, padding: PaddingV
                             )
                         }
                     }
-                    items(items.addons, key = { "listed/${it.transport}" }) { addon ->
+                    items(items.addons, key = { "listed/${it.transport}" }, contentType = { "listed-addon" }) { addon ->
                         ListedAddon(
                             addon,
                             images,
