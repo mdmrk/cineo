@@ -106,7 +106,7 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - uses: ./.github/actions/setup-android
       - run: source scripts/libmpv-android.env && cargo ndk -t arm64-v8a -P "$ANDROID_API" clippy -p cineo-android --locked -- -D warnings
-      - run: ./gradlew assembleDebug testDebugUnitTest lintDebug
+      - run: ./gradlew -Pcineo.werror assembleDebug testDebugUnitTest lintDebug
         working-directory: android
         env:
           CARGO_PROFILE_RELEASE_LTO: "off"

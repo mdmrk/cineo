@@ -125,6 +125,14 @@ fun versionCode(version: String): Int {
 
 fun env(name: String): String? = providers.environmentVariable(name).orNull?.takeIf { it.isNotEmpty() }
 
+val werror = providers.gradleProperty("cineo.werror").isPresent
+
+kotlin {
+    compilerOptions {
+        allWarningsAsErrors.set(werror)
+    }
+}
+
 val uniffiBindgen = tasks.register<UniffiBindgen>("uniffiBindgen") {
     workspace.set(cargoWorkspace)
     jniLibs.set(cargoNdk.flatMap { it.jniLibs })
@@ -140,6 +148,7 @@ android {
 
     lint {
         disable += "ChromeOsAbiSupport"
+        warningsAsErrors = werror
     }
 
     defaultConfig {

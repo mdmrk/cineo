@@ -75,9 +75,11 @@ and UniFFI turns a panic in a call into a Kotlin exception instead of
 closing the app.
 `./gradlew testDebugUnitTest` runs the Kotlin unit tests in `app/src/test/`
 on the JVM, and `./gradlew lintDebug` runs Android Lint, which fails on
-errors and reports warnings in `app/build/reports/`. CI runs
-`cargo ndk … clippy -p cineo-android`, the Gradle build, those tests and
-Lint (job `check (android)`).
+errors and reports warnings in `app/build/reports/`. `-Pcineo.werror`
+turns Kotlin compiler and Lint warnings into errors, like clippy's
+`-D warnings`; only CI passes it, so a warning in F-Droid's build never
+stops a release. CI runs `cargo ndk … clippy -p cineo-android`, the
+Gradle build, those tests and Lint (job `check (android)`).
 
 **libmpv.** `ANDROID_NDK_HOME=… scripts/build-libmpv-android.sh` needs
 `python3` (with `venv`), `perl`, `make`, `ninja`, `pkg-config`, `git`,
@@ -659,7 +661,7 @@ checks, and `publish` waits for both:
   `cineo-android`: its host tests have nothing specific to either system
   and run in `check (linux)`.
 - `check (android)` runs `cargo ndk … clippy -p cineo-android` at
-  `ANDROID_API`, then `./gradlew assembleDebug testDebugUnitTest lintDebug`.
+  `ANDROID_API`, then `./gradlew -Pcineo.werror assembleDebug testDebugUnitTest lintDebug`.
 - CI builds the dev profile without debug info (`CARGO_PROFILE_DEV_DEBUG=0`),
   and the linux, windows and macos checks write a `.cargo/config.toml` that
   builds the dependencies at `opt-level = 0` instead of the `Cargo.toml`'s
