@@ -3,10 +3,7 @@ package io.github.mdmrk.cineo
 import android.content.Context
 import androidx.core.content.edit
 
-private const val TIRAMISU = 33
-
-internal fun askForNotifications(sdk: Int, granted: Boolean, askedBefore: Boolean): Boolean =
-    sdk >= TIRAMISU && !granted && !askedBefore
+internal fun askForNotifications(granted: Boolean, askedBefore: Boolean): Boolean = !granted && !askedBefore
 
 internal object PlaybackNotificationAsk {
     private const val PREFERENCES = "permissions"
