@@ -107,7 +107,7 @@ internal fun <T : Any> QrScanner(hint: String, read: (String) -> T?, onFound: (T
             worker.shutdown()
         }
     }
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Box(Modifier.fillMaxSize().background(Color.Black)) {
             AndroidView(factory = { preview }, modifier = Modifier.fillMaxSize())
             Column(
