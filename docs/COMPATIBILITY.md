@@ -560,6 +560,8 @@ On the desktop and on Android (ADR-0043).
   link fills the code and opens Settings
   (`a_sync_link_gives_its_code_and_server`; on the Redmi 9 a link sent
   with `adb` opened Settings → Data with the code filled in, 2026-11-27).
+  A link is taken once: when Android recreates the app's screen, the link
+  that opened it is not filled in again (`aRecreatedActivityDoesNotTakeItsLaunchLinkAgain`).
   "Scan QR code" opens the camera, asking for the permission the first
   time, and a sync QR code fills the code and server the same way; other
   QR codes are ignored. The QR code is read from the camera's luminance

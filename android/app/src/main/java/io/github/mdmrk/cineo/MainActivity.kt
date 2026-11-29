@@ -95,18 +95,16 @@ class MainActivity : ComponentActivity() {
     private var pendingSync by mutableStateOf<SyncLinkView?>(null)
     private var pendingRemote by mutableStateOf<RemoteLinkView?>(null)
 
-    private fun linkOf(intent: Intent?): String? =
-        intent?.takeIf { it.action == Intent.ACTION_VIEW }?.dataString
-
-    private fun takeLinks(intent: Intent?) {
-        val link = linkOf(intent) ?: return
+    private fun takeLinks(intent: Intent?, restored: Boolean) {
+        val link = launchLink(intent?.action, intent?.dataString, restored) ?: return
         syncLink(link)?.let { pendingSync = it }
         remoteLink(link)?.let { pendingRemote = it }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        takeLinks(intent)
+        setIntent(intent)
+        takeLinks(intent, restored = false)
     }
     private var pipOnLeave: PictureInPictureParams? = null
 
@@ -176,7 +174,7 @@ class MainActivity : ComponentActivity() {
         )
         super.onCreate(savedInstanceState)
         val app = application as CineoApplication
-        takeLinks(intent)
+        takeLinks(intent, restored = savedInstanceState != null)
         setContent {
             CineoTheme {
                 when (val started = app.started) {
