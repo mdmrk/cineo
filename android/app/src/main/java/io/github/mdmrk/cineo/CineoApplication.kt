@@ -39,6 +39,7 @@ class CineoApplication : Application() {
     @SuppressLint("ResourceType")
     private fun subtitleFontDir(): File {
         val dir = filesDir.resolve("fonts")
+        if (subtitleFontCurrent(dir, File(applicationInfo.sourceDir).lastModified())) return dir
         try {
             resources.openRawResource(R.font.inter_regular).use { installSubtitleFont(it, dir) }
         } catch (e: IOException) {

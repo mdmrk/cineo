@@ -929,7 +929,10 @@ local network (ADR-0044). On by default on the desktop.
   (`surface_subtitles_are_drawn_with_the_font_in_the_given_folder`,
   `real_libmpv_accepts_the_surface_font_options_over_a_chosen_font`,
   `theFontIsTheOnlyFileInTheFolderAndAnOlderCopyIsReplaced`; not yet seen on
-  the phone).
+  the phone). The font is copied into the app's files at start only when it
+  is missing, empty or older than the installed APK
+  (`aFontWrittenAfterTheApkIsKept`, `anApkNewerThanTheFontInstallsItAgain`,
+  `aMissingOrEmptyFontIsInstalled`).
 - No subtitle delay, and no style changes from the player's menu, on
   Android.
 - Search across the addons' search catalogs
