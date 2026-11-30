@@ -563,7 +563,9 @@ On the desktop and on Android (ADR-0043).
   A link is taken once: when Android recreates the app's screen, the link
   that opened it is not filled in again (`aRecreatedActivityDoesNotTakeItsLaunchLinkAgain`).
   "Scan QR code" opens the camera, asking for the permission the first
-  time, and a sync QR code fills the code and server the same way; other
+  time; after the permission is refused for good, it opens the app's
+  system settings (`refusedForGoodOpensAppSettings`; seen on the Redmi 9,
+  2026-11-30), and a sync QR code fills the code and server the same way; other
   QR codes are ignored. The QR code is read from the camera's luminance
   plane with its row padding (`aQrCodeIsReadFromTheLuminancePlaneWithItsRowPadding`,
   `aFrameWithoutAQrCodeReadsNothing`). The scanner uses the back camera,

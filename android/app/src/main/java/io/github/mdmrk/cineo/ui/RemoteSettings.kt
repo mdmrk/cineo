@@ -1,9 +1,6 @@
 package io.github.mdmrk.cineo.ui
 
-import android.Manifest
 import android.content.pm.PackageManager
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -34,7 +31,6 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
 import io.github.mdmrk.cineo.R
 import io.github.mdmrk.cineo.rust.Cineo
 import io.github.mdmrk.cineo.rust.RemoteInputException
@@ -64,7 +60,7 @@ internal fun RemoteSettings(
     var byHand by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     val hasCamera = remember { context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY) }
-    val askCamera = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+    val scan = rememberCameraAsk { granted ->
         cameraDenied = !granted
         scanning = granted
     }
@@ -116,11 +112,7 @@ internal fun RemoteSettings(
                 }
                 if (hasCamera) {
                     Button(
-                        onClick = {
-                            val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
-                                PackageManager.PERMISSION_GRANTED
-                            if (granted) scanning = true else askCamera.launch(Manifest.permission.CAMERA)
-                        },
+                        onClick = scan,
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.OnAccent),
                     ) { Text(stringResource(R.string.sync_scan)) }
