@@ -7,7 +7,7 @@ use cineo_core::app::{UpdateFailure, UpdateRequest, UpdateTarget};
 use cineo_net::{AddonClient, NetPolicy};
 use minisign_verify::{PublicKey, Signature};
 use semver::Version;
-use tracing::{info, warn};
+use tracing::{error, info, warn};
 
 pub const PUBLIC_KEY: &str = "RWQPKOI7lXW1zBfoRntGmEe8QJf5TdJTDUZ4NEDFJtrSNdNmxrdBpHln";
 const AFTER_UPDATE: &str = "--after-update";
@@ -100,22 +100,45 @@ fn beside(exe: &Path, suffix: &str) -> PathBuf {
     exe.with_file_name(name)
 }
 
+type Rename = fn(&Path, &Path) -> std::io::Result<()>;
+
 fn swap(exe: &Path, new: &[u8]) -> Result<(), UpdateFailure> {
+    swap_with(exe, new, |from, to| std::fs::rename(from, to))
+}
+
+fn swap_with(exe: &Path, new: &[u8], rename: Rename) -> Result<(), UpdateFailure> {
     let staged = beside(exe, ".new");
     let old = beside(exe, ".old");
-    let _ = std::fs::remove_file(&old);
-    let _ = std::fs::remove_file(&staged);
-    write_executable(&staged, new).map_err(|_| UpdateFailure::Install)?;
-    if std::fs::rename(exe, &old).is_err() {
-        let _ = std::fs::remove_file(&staged);
-        return Err(UpdateFailure::Install);
+    remove_if_present(&old);
+    remove_if_present(&staged);
+    write_executable(&staged, new).map_err(|err| not_installed(&err, &staged))?;
+    if let Err(err) = rename(exe, &old) {
+        remove_if_present(&staged);
+        return Err(not_installed(&err, exe));
     }
-    if std::fs::rename(&staged, exe).is_err() {
-        let _ = std::fs::rename(&old, exe);
-        let _ = std::fs::remove_file(&staged);
-        return Err(UpdateFailure::Install);
+    if let Err(err) = rename(&staged, exe) {
+        let failure = not_installed(&err, exe);
+        if let Err(err) = rename(&old, exe) {
+            error!(%err, file = %old.display(), "cannot restore the previous executable");
+        }
+        remove_if_present(&staged);
+        return Err(failure);
     }
     Ok(())
+}
+
+fn not_installed(err: &std::io::Error, file: &Path) -> UpdateFailure {
+    warn!(%err, file = %file.display(), "the update was not installed");
+    UpdateFailure::Install
+}
+
+fn remove_if_present(file: &Path) {
+    match std::fs::remove_file(file) {
+        Err(err) if err.kind() != std::io::ErrorKind::NotFound => {
+            warn!(%err, file = %file.display(), "cannot remove a leftover update file");
+        }
+        _ => {}
+    }
 }
 
 fn write_executable(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
@@ -152,8 +175,8 @@ fn replace_licenses(dir: &Path, zip: &[u8]) -> Result<(), UpdateFailure> {
     let staging = dir.join(".licenses-update");
     let archive = dir.join(".licenses-update.zip");
     let _ = std::fs::remove_dir_all(&staging);
-    std::fs::create_dir_all(&staging).map_err(|_| UpdateFailure::Install)?;
-    std::fs::write(&archive, zip).map_err(|_| UpdateFailure::Install)?;
+    std::fs::create_dir_all(&staging).map_err(|err| not_installed(&err, &staging))?;
+    std::fs::write(&archive, zip).map_err(|err| not_installed(&err, &archive))?;
     let extracted = std::process::Command::new(system_tar())
         .arg("-xf")
         .arg(&archive)
@@ -164,10 +187,7 @@ fn replace_licenses(dir: &Path, zip: &[u8]) -> Result<(), UpdateFailure> {
         .is_ok_and(|status| status.success());
     let _ = std::fs::remove_file(&archive);
     let unpacked = staging.join("cineo-licenses");
-    let replaced = extracted
-        && unpacked.is_dir()
-        && std::fs::remove_dir_all(&licenses).is_ok()
-        && std::fs::rename(&unpacked, &licenses).is_ok();
+    let replaced = extracted && unpacked.is_dir() && replace_dir(&unpacked, &licenses);
     let _ = std::fs::remove_dir_all(&staging);
     if replaced {
         Ok(())
@@ -257,9 +277,79 @@ pub(crate) fn restart(exe: &Path) -> std::io::Result<()> {
         .map(drop)
 }
 
+#[cfg(windows)]
+fn replace_dir(new: &Path, dir: &Path) -> bool {
+    if let Err(err) = std::fs::remove_dir_all(dir) {
+        not_installed(&err, dir);
+        return false;
+    }
+    match std::fs::rename(new, dir) {
+        Ok(()) => true,
+        Err(err) => {
+            error!(%err, dir = %dir.display(), "the license texts were removed but not replaced");
+            false
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
+    use std::sync::{Arc, Mutex, PoisonError};
+
     use super::*;
+
+    struct Captured(Arc<Mutex<Vec<u8>>>);
+
+    impl std::io::Write for Captured {
+        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+            self.0
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .extend_from_slice(bytes);
+            Ok(bytes.len())
+        }
+
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    fn logged<T>(run: impl FnOnce() -> T) -> (T, String) {
+        let buffer = Arc::new(Mutex::new(Vec::new()));
+        let writer = {
+            let buffer = Arc::clone(&buffer);
+            move || Captured(Arc::clone(&buffer))
+        };
+        let subscriber = tracing_subscriber::fmt().with_writer(writer).finish();
+        let result = tracing::subscriber::with_default(subscriber, run);
+        let text = String::from_utf8_lossy(&buffer.lock().unwrap_or_else(PoisonError::into_inner))
+            .into_owned();
+        (result, text)
+    }
+
+    #[test]
+    fn a_failed_restore_of_the_previous_executable_is_logged() {
+        let dir = tempfile::tempdir().unwrap();
+        let exe = dir.path().join(INSTALLED_NAME);
+        std::fs::write(&exe, b"old").unwrap();
+        let (swapped, log) = logged(|| {
+            swap_with(&exe, b"new", |from, to| {
+                if to.file_name() == Some(INSTALLED_NAME.as_ref()) {
+                    Err(std::io::Error::other("disk full"))
+                } else {
+                    std::fs::rename(from, to)
+                }
+            })
+        });
+        assert_eq!(swapped, Err(UpdateFailure::Install));
+        assert!(!exe.exists());
+        assert_eq!(std::fs::read(beside(&exe, ".old")).unwrap(), b"old");
+        assert!(log.contains("the update was not installed"), "{log}");
+        assert!(
+            log.contains("cannot restore the previous executable"),
+            "{log}"
+        );
+    }
 
     const FIXTURES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/update");
 
