@@ -84,6 +84,7 @@ async fn sync_pull(
     let pulled = sync.pull(since).await.map_err(failure)?;
     Ok(PulledPage {
         records: pulled.records,
+        through: pulled.through,
         more: pulled.more,
         space_seq: pulled.space_seq,
         born: pulled.born,

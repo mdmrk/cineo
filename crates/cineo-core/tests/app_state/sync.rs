@@ -67,6 +67,7 @@ impl FakeServer {
                     records.sort_by_key(|(_, seq)| *seq);
                     Ok(PulledPage {
                         records,
+                        through: 0,
                         more: false,
                         space_seq: space.seq,
                         born: space.born,
@@ -405,6 +406,59 @@ fn a_deleted_space_pauses_sync_until_it_is_paired_again() {
     let sync = a.sync.as_ref().unwrap();
     assert_eq!(sync.pairing, pairing(2));
     assert!(sync.problem.is_none() && sync.can_sync_now());
+}
+
+fn pulling_since(state: &mut State) -> u64 {
+    let effects = update(state, Action::SyncNow);
+    let since = effects.iter().find_map(|effect| match effect {
+        Effect::SyncPull { since, .. } => Some(*since),
+        _ => None,
+    });
+    since.unwrap()
+}
+
+fn page(server: &mut FakeServer, through: u64, more: bool) -> Action {
+    let space = server.space(&pairing(1));
+    Action::SyncPulled {
+        pairing: pairing(1),
+        result: Ok(PulledPage {
+            records: Vec::new(),
+            through,
+            more,
+            space_seq: space.seq.max(through),
+            born: space.born,
+        }),
+    }
+}
+
+#[test]
+fn a_page_that_promises_more_without_progress_ends_the_round() {
+    let mut server = FakeServer::default();
+    let mut a = device(vec![item("tt1", 1_000)], 1_000);
+    enable(&mut a, &mut server, 1, 1);
+    let since = pulling_since(&mut a);
+    let effects = update(&mut a, page(&mut server, since, true));
+    assert_eq!(pulls(&effects), 0, "{effects:?}");
+    assert_eq!(
+        a.sync.as_ref().unwrap().problem,
+        Some(SyncProblem::Failed(SyncFailure::Malformed))
+    );
+}
+
+#[test]
+fn records_that_cannot_be_read_are_pulled_past() {
+    let mut server = FakeServer::default();
+    let mut a = device(vec![item("tt1", 1_000)], 1_000);
+    enable(&mut a, &mut server, 1, 1);
+    let since = pulling_since(&mut a);
+    let effects = update(&mut a, page(&mut server, since + 5, true));
+    let next = effects.iter().find_map(|effect| match effect {
+        Effect::SyncPull { since, .. } => Some(*since),
+        _ => None,
+    });
+    assert_eq!(next, Some(since + 5));
+    update(&mut a, page(&mut server, since + 5, false));
+    assert!(a.sync.as_ref().unwrap().problem.is_none());
 }
 
 #[test]

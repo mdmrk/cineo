@@ -292,6 +292,7 @@ async fn pull_opens_records_and_skips_unreadable_ones() {
     let pulled = client(&server).pull(41).await.unwrap();
     assert_eq!(pulled.records, [(record, 42)]);
     assert_eq!(pulled.unreadable, 3);
+    assert_eq!(pulled.through, 43, "past the record that does not open");
     assert!(pulled.more);
     assert_eq!((pulled.space_seq, pulled.born), (45, 9));
 }

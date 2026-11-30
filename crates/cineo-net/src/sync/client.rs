@@ -48,6 +48,7 @@ pub struct SyncClient {
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Pulled {
     pub records: Vec<(Record, u64)>,
+    pub through: u64,
     pub unreadable: usize,
     pub more: bool,
     pub space_seq: u64,
@@ -98,6 +99,12 @@ impl SyncClient {
             .await?;
         let page = PullPage::parse(&body).ok_or(SyncError::Malformed)?;
         let mut pulled = Pulled {
+            through: page
+                .records
+                .iter()
+                .map(|entry| entry.seq)
+                .max()
+                .unwrap_or(0),
             more: page.more,
             unreadable: page.skipped,
             space_seq: page.space_seq,

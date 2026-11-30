@@ -253,6 +253,13 @@ impl Replica {
         self.last_change = Some(now_ms);
     }
 
+    pub fn skip_to(&mut self, seq: u64) {
+        if seq > self.since {
+            self.since = seq;
+            self.touched = true;
+        }
+    }
+
     pub fn merge(&mut self, remote: Record, seq: u64, now_ms: u64) -> Merged {
         self.clock.observe(remote.stamp);
         self.since = self.since.max(seq);

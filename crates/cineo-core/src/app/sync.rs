@@ -31,6 +31,7 @@ pub enum SyncProblem {
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct PulledPage {
     pub records: Vec<(Record, u64)>,
+    pub through: u64,
     pub more: bool,
     pub space_seq: u64,
     pub born: u64,
@@ -241,10 +242,12 @@ pub(super) fn pulled(
         };
         return vec![pull(sync)];
     }
+    let before = sync.replica.since();
     let mut taken = false;
     for (record, seq) in page.records {
         taken |= sync.replica.merge(record, seq, now_ms) == Merged::Taken;
     }
+    sync.replica.skip_to(page.through);
     let mut effects = if taken {
         apply_remote(state)
     } else {
@@ -254,7 +257,11 @@ pub(super) fn pulled(
         return effects;
     };
     if page.more {
-        effects.push(pull(sync));
+        if sync.replica.since() == before {
+            fail(sync, SyncFailure::Malformed, now_ms);
+        } else {
+            effects.push(pull(sync));
+        }
         return effects;
     }
     let outgoing = sync.replica.outgoing();
