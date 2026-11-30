@@ -642,7 +642,8 @@ Format:
 ### Android: the language follows the system only
 - Where: [res](../android/app/src/main/res) (`values-*/strings.xml`)
 - Gap: the Android UI has the desktop's eleven languages, but no Language
-  setting: Android picks the strings from the system language. Its texts
+  setting: Android picks the strings from the system language, or from
+  the system's per-app language on Android 13 and later. Its texts
   are a copy of the desktop's translations (`crates/cineo-desktop/assets/i18n/`)
   plus strings and plurals of its own, translated on 2026-11-05 (Japanese
   and Korean on 2026-11-28) and not reviewed by a native speaker; nothing keeps the two copies in step.
@@ -651,8 +652,8 @@ Format:
 - Instead: a user whose system language is not one of the eleven sees
   English. `TranslationsTest` checks that every language has every string
   with the same arguments as English.
-- Exit: an in-app language choice (`AppCompatDelegate` locales or Android
-  13's per-app language), and one source for both UIs' texts.
+- Exit: an in-app language choice for Android 12 and lower
+  (`AppCompatDelegate` locales), and one source for both UIs' texts.
 
 ### Android: mpv's quality rendering shows a black picture
 - Where: [mod.rs](../crates/cineo-player/src/embedded/mod.rs) (`SURFACE_OPTIONS`)

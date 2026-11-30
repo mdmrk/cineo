@@ -422,6 +422,10 @@ The full evidence for the rows above whose notes do not fit in the table.
   `zh-TW` included, picks Simplified Chinese; any Japanese or Korean locale
   picks Japanese or Korean; anything else falls back to
   English; Settings → Interface → Language overrides it (ADR-0017).
+- Android has no Language setting of its own; from Android 13 the
+  system's per-app language picks among the same languages (a generated
+  locale config; on the Redmi 9, Android 13, Cineo switched to Spanish
+  and back through it, 2026-11-30; no automated test).
 - Errors and notices from core are typed and worded by the UI.
 - Technical details inside them (HTTP status, mpv or torrent errors) and all
   addon text stay as received
