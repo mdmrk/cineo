@@ -1,4 +1,4 @@
-#![allow(unsafe_code, reason = "FFI to libmpv; ADR-0014, docs/SECURITY.md")]
+#![expect(unsafe_code, reason = "FFI to libmpv; ADR-0014, docs/SECURITY.md")]
 
 use std::ffi::{CStr, CString, c_char, c_int, c_ulong, c_void};
 use std::path::{Path, PathBuf};
@@ -17,7 +17,7 @@ pub(crate) struct RenderContext {
 }
 
 #[repr(C)]
-#[allow(dead_code, reason = "C layout; not every field is read")]
+#[expect(dead_code, reason = "C layout; not every field is read")]
 struct RawEvent {
     event_id: c_int,
     error: c_int,
@@ -26,7 +26,7 @@ struct RawEvent {
 }
 
 #[repr(C)]
-#[allow(dead_code, reason = "C layout; not every field is read")]
+#[expect(dead_code, reason = "C layout; not every field is read")]
 struct RawProperty {
     name: *const c_char,
     format: c_int,
@@ -40,7 +40,7 @@ struct RawEndFile {
 }
 
 #[repr(C)]
-#[allow(dead_code, reason = "C layout; not every field is read")]
+#[expect(dead_code, reason = "C layout; not every field is read")]
 struct RawLogMessage {
     prefix: *const c_char,
     level: *const c_char,

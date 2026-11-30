@@ -1,4 +1,4 @@
-#![allow(unsafe_code, reason = "FFI to libmpv; ADR-0014, docs/SECURITY.md")]
+#![expect(unsafe_code, reason = "FFI to libmpv; ADR-0014, docs/SECURITY.md")]
 
 use std::ffi::{CStr, c_char, c_int, c_void};
 use std::ptr::NonNull;
