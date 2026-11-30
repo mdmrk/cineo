@@ -216,6 +216,22 @@ Format:
 - Exit: create and free the renderer from a callback eframe documents as
   having the context current.
 
+### Embedded player: the renderer's safe API trusts its caller
+- Where: [render.rs](../crates/cineo-player/src/embedded/render.rs)
+- Gap: `Display` holds any non-null pointer, `ProcAddress` may return any
+  pointer, and `Renderer` is `Send` and `Sync`, yet `draw` and dropping it
+  need the GL context current on the calling thread. Safe code can
+  therefore hand libmpv a bad pointer or free the renderer on the wrong
+  thread (VERIFIED by reading the code; no such misuse exists today).
+- Why: making these `unsafe fn` would need `unsafe` in `cineo-desktop`,
+  which forbids it ([SECURITY.md](SECURITY.md#unsafe-code)).
+- Instead: the only caller passes the display from eframe's window
+  handle and glow's loader, and keeps the renderer on the GL thread
+  (entry above).
+- Exit: an ADR that allows one `unsafe` call at the desktop's GL
+  integration, or a renderer type that can only be built and used from
+  eframe's GL callbacks.
+
 ### Streaming engine: UDP trackers and the DHT bypass the address filter
 - Where: [engine.rs](../crates/cineo-stream/src/engine.rs)
 - Gap: a UDP tracker given by host name may resolve to a private address
