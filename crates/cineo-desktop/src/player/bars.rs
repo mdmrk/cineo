@@ -336,7 +336,7 @@ pub(super) fn next_popup(
         .unwrap_or(status.position_s);
     controls.next_shown_at = Some(shown_at);
     let left = (AUTO_NEXT_S - (status.position_s - shown_at)).max(0.0);
-    let auto = settings.binge_watching;
+    let auto = next.auto;
     if auto && left <= 0.0 {
         controls.next_requested = true;
     }

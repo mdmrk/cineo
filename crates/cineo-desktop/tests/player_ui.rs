@@ -116,7 +116,7 @@ fn buttons_send_typed_commands() {
     );
 }
 
-fn next_harness(next: bool) -> Harness<'static, (Status, Controls, Settings)> {
+fn next_harness(next: bool, auto: bool) -> Harness<'static, (Status, Controls, Settings)> {
     let mut harness = Harness::builder()
         .with_size([1280.0, 720.0])
         .build_ui_state(
@@ -131,6 +131,7 @@ fn next_harness(next: bool) -> Harness<'static, (Status, Controls, Settings)> {
                     next: next.then_some(NextUp {
                         title: "Episode 2",
                         image: None,
+                        auto,
                     }),
                     torrent: None,
                     settings,
@@ -145,17 +146,29 @@ fn next_harness(next: bool) -> Harness<'static, (Status, Controls, Settings)> {
 
 #[test]
 fn the_next_button_shows_only_when_something_plays_next() {
-    let harness = next_harness(false);
+    let harness = next_harness(false, false);
     harness.get_by_label("Play");
     assert!(harness.query_by_label("Next episode").is_none());
 
-    let mut harness = next_harness(true);
+    let mut harness = next_harness(true, false);
     harness.get_by_label("Next episode").click();
     harness.run();
     assert!(
         harness.state_mut().1.take_next(),
         "the next episode is asked for"
     );
+}
+
+#[test]
+fn the_next_episode_card_plays_it_on_its_own_only_when_asked_to() {
+    for auto in [true, false] {
+        let mut harness = next_harness(true, auto);
+        harness.state_mut().0.position_s = 570.0;
+        harness.run();
+        harness.state_mut().0.position_s = 581.0;
+        harness.run();
+        assert_eq!(harness.state_mut().1.take_next(), auto, "auto {auto}");
+    }
 }
 
 #[test]

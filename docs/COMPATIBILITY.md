@@ -189,8 +189,8 @@ The full evidence for the rows above whose notes do not fit in the table.
   (`a_stream_that_ends_early_does_not_binge_into_the_next_episode`).
 - The next-episode notice counts down only with binge watching on and the
   next episode's stream found
-  (`the_next_episode_counts_down_only_with_binge_watching_and_its_stream`);
-  the notice itself has no UI test.
+  (`the_next_episode_counts_down_only_with_binge_watching_and_its_stream`,
+  `the_next_episode_card_plays_it_on_its_own_only_when_asked_to`).
 - Next to play/pause, a next-episode button shows only when there is a next
   episode and plays it
   (`the_next_button_shows_only_when_something_plays_next`).

@@ -221,6 +221,7 @@ impl CineoApp {
                         .map(|n| NextUp {
                             title: &n.title,
                             image: n.image.as_ref().map(url::Url::as_str),
+                            auto: self.state.counts_down_to_next(),
                         }),
                     torrent: self.state.torrent.as_ref().map(|t| &t.status),
                 };
