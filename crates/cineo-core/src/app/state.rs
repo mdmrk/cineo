@@ -6,8 +6,8 @@ use super::link::Route;
 use super::message::{Notice, PlaybackFailure, Problem};
 use super::plan::{self, CatalogTarget};
 use super::playback::{
-    SentPlay, check_next, dedup_by_url, open_playing_detail, play, play_next, play_sent,
-    playback_ended, resume,
+    SentPlay, check_next, dedup_by_url, ended_early, open_playing_detail, play, play_next,
+    play_sent, playback_ended, resume,
 };
 use super::refresh::{
     addons_changed, catalog_loaded, default_genre, discover_page, load_board, loading_rows,
@@ -545,7 +545,7 @@ fn reduce(state: &mut State, action: Action) -> Vec<Effect> {
         }
         Action::PlaybackEnded => {
             state.subtitles.clear();
-            if state.settings.binge_watching {
+            if state.settings.binge_watching && !ended_early(state) {
                 play_next(state)
             } else {
                 playback_ended(state, None)

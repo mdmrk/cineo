@@ -184,6 +184,9 @@ The full evidence for the rows above whose notes do not fit in the table.
   `the_next_video_skips_specials_and_unreleased_episodes`,
   `an_ended_episode_plays_the_next_one_from_the_same_binge_group`,
   `without_binge_watching_a_finished_episode_moves_continue_watching_on`).
+- A stream that ends before the video counts as watched does not start the
+  next one and keeps its position
+  (`a_stream_that_ends_early_does_not_binge_into_the_next_episode`).
 - The player's next-episode notice has no UI test.
 - Next to play/pause, a next-episode button shows only when there is a next
   episode and plays it

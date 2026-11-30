@@ -474,6 +474,18 @@ pub(super) fn play_next(state: &mut State) -> Vec<Effect> {
     effects
 }
 
+pub(super) fn ended_early(state: &State) -> bool {
+    let Some(playing) = &state.playing else {
+        return false;
+    };
+    state.library.iter().any(|i| {
+        i.id == playing.meta_id
+            && i.video_id == playing.video_id
+            && i.duration_ms > 0
+            && !i.is_finished(state.settings.watched_at)
+    })
+}
+
 fn advance_to_next(state: &mut State, playing: &Playing) -> Option<Effect> {
     let next = playing.next.as_ref()?;
     let watched_at = state.settings.watched_at;

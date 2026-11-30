@@ -211,6 +211,9 @@ Binge-watching (`behaviorHints.bingeGroup`):
   detail page opens. Near the end the player offers the next video
   (35 s by default), whatever the setting (VERIFIED-REF, stremio-web
   `Player.js` `onEnded`, `nextVideoPopupOpen`).
+- Cineo extra: an end of file before the video counts as watched ("Count as
+  watched at") ends like a stop, without the next video, when the duration
+  is known (`a_stream_that_ends_early_does_not_binge_into_the_next_episode`).
 - Cineo extra: with binge-watching on, the notice counts down 10 s of
   playback and then plays the next video without input; Play and × act at
   once. The reference client waits for the end instead (INFERRED from

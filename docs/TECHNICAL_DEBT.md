@@ -745,16 +745,17 @@ Format:
 - Exit: stop the playback after a long pause in the background, keeping its
   position.
 
-### Android: a stream that ends early counts as ended
+### Android: a stream that ends early closes the player
 - Where: [tracker.rs](../crates/cineo-player/src/tracker.rs) (`EndReason::Eof`)
 - Gap: when the source stops delivering and mpv reports the end of the
-  file, the episode is taken as finished wherever it was, and binge
-  watching starts the next one. Seen on 2026-11-15 with a faulty test
-  server (Python's `http.server`), 20 s into a 4 minute file; not seen with
-  nginx or the torrent engine. The desktop shares the code.
+  file, the player closes as if stopped, without a message. Binge watching
+  no longer starts the next episode then, and Continue Watching keeps the
+  position (`a_stream_that_ends_early_does_not_binge_into_the_next_episode`).
+  Seen on 2026-11-15 with a faulty test server (Python's `http.server`),
+  20 s into a 4 minute file; not seen with nginx or the torrent engine. The
+  desktop shares the code.
 - Why: found while testing something else.
-- Exit: treat an end far from the duration as a failure, or reload at the
-  position, with a test.
+- Exit: reload at the position, with a test.
 
 ### Android: 5.1 sound starts with an AudioTrack error
 - Where: [mod.rs](../crates/cineo-player/src/embedded/mod.rs) (`OPTIONS`)

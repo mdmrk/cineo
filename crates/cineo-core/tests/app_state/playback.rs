@@ -255,6 +255,36 @@ fn an_ended_episode_plays_the_next_one_from_the_same_binge_group() {
 }
 
 #[test]
+fn a_stream_that_ends_early_does_not_binge_into_the_next_episode() {
+    let mut state = series_playing(true);
+    let effects = update(&mut state, episode_progress(20_000));
+    let Some(Effect::FetchStreams { addon, path }) = effects
+        .iter()
+        .find(|e| matches!(e, Effect::FetchStreams { .. }))
+        .cloned()
+    else {
+        panic!("{effects:?}");
+    };
+    update(
+        &mut state,
+        Action::StreamsLoaded {
+            addon,
+            path,
+            result: Ok(binge_streams("e2")),
+        },
+    );
+    let effects = update(&mut state, Action::PlaybackEnded);
+    assert!(play_effect(&effects).is_none(), "{effects:?}");
+    assert!(state.playing.is_none());
+    let items = continue_watching(&state.library, WatchedAt::P92);
+    let resume: Vec<_> = items
+        .iter()
+        .map(|i| (i.video_id.as_str(), i.time_offset_ms))
+        .collect();
+    assert_eq!(resume, [("tt0000010:1:1", 20_000)]);
+}
+
+#[test]
 fn without_binge_watching_a_finished_episode_moves_continue_watching_on() {
     let mut state = series_playing(false);
     update(&mut state, episode_progress(990_000));
