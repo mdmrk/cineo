@@ -129,6 +129,9 @@ fn is_public_v6(ip: Ipv6Addr) -> bool {
         || ip.is_unicast_link_local()
         || (seg[0] == 0x2001 && seg[1] == 0x0db8)
         || (seg[0] == 0x2001 && seg[1] == 0)
+        || (seg[0] == 0x64 && seg[1] == 0xff9b && seg[2] == 1)
+        || (seg[0] & 0xffc0) == 0xfec0
+        || seg[..4] == [0x100, 0, 0, 0]
         || seg[..6] == [0, 0, 0, 0, 0, 0])
 }
 
@@ -174,6 +177,9 @@ mod tests {
             "64:ff9b::a00:1",
             "2002:c0a8:0101::1",
             "::127.0.0.1",
+            "64:ff9b:1::a00:1",
+            "fec0::1",
+            "100::1",
         ] {
             assert!(!is_public_ip(ip(s)), "{s} must not be public");
         }
