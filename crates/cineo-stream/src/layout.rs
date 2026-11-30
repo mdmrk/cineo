@@ -39,13 +39,18 @@ impl Layout {
         offset: u64,
         len: usize,
     ) -> anyhow::Result<impl Iterator<Item = (u64, usize, usize)> + use<>> {
+        let past_the_end = "past the end of the torrent";
         let start = self
             .file_offsets
             .get(file_id)
             .with_context(|| format!("no file {file_id} in this torrent"))?
-            + offset;
-        let end = start + len as u64;
-        anyhow::ensure!(end <= self.total_length, "past the end of the torrent");
+            .checked_add(offset)
+            .context(past_the_end)?;
+        let end = u64::try_from(len)
+            .ok()
+            .and_then(|len| start.checked_add(len))
+            .context(past_the_end)?;
+        anyhow::ensure!(end <= self.total_length, past_the_end);
         let piece_length = self.piece_length;
         let mut at = start;
         Ok(std::iter::from_fn(move || {
@@ -65,5 +70,19 @@ impl Layout {
     )]
     pub(crate) fn piece_len(&self, piece: u64) -> usize {
         (self.total_length - piece * self.piece_length).min(self.piece_length) as usize
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Layout;
+
+    #[test]
+    fn a_range_that_overflows_is_refused() {
+        let layout = Layout::new(vec![0, 10], 4, 20);
+        assert!(layout.parts(1, u64::MAX, 1).is_err());
+        assert!(layout.parts(0, u64::MAX - 1, 4).is_err());
+        let parts = layout.parts(1, 2, 3).map(|parts| parts.collect::<Vec<_>>());
+        assert_eq!(parts.ok(), Some(vec![(3, 0, 3)]));
     }
 }

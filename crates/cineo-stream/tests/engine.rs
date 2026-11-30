@@ -752,6 +752,22 @@ async fn the_engine_accepts_peers_on_its_port() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn a_dropped_engine_stops_serving_the_player() {
+    let engine = Engine::start(quiet_options("dropped", 0)).await.unwrap();
+    let addr = engine.local_addr();
+    drop(engine);
+    let mut closed = false;
+    for _ in 0..100 {
+        if TcpStream::connect(addr).await.is_err() {
+            closed = true;
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    assert!(closed, "the player server still accepts connections");
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn a_taken_port_falls_back_to_a_random_one() {
     let taken = std::net::TcpListener::bind((std::net::Ipv6Addr::UNSPECIFIED, 0)).unwrap();
     let port = taken.local_addr().unwrap().port();

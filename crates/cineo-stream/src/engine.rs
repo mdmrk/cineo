@@ -192,6 +192,14 @@ impl Engine {
         .await
         .map_err(|err| StreamError::Cache(std::io::Error::other(err)))?;
         let blocklist_url = prepared.map_err(StreamError::Cache)?;
+        let listener = TcpListener::bind((IpAddr::from([127, 0, 0, 1]), 0))
+            .await
+            .map_err(StreamError::Server)?;
+        let ctx = Arc::new(Ctx {
+            token: random_token()?,
+            addr: listener.local_addr().map_err(StreamError::Server)?,
+            current: Arc::new(RwLock::new(None)),
+        });
         let proxy = TcpListener::bind((IpAddr::from([127, 0, 0, 1]), 0))
             .await
             .map_err(StreamError::Server)?;
@@ -230,18 +238,8 @@ impl Engine {
             StreamError::Start(format!("{err:#}"))
         })?;
         info!(port = ?session.listen_addr().map(|a| a.port()), "torrent engine listening");
-
-        let listener = TcpListener::bind((IpAddr::from([127, 0, 0, 1]), 0))
-            .await
-            .map_err(StreamError::Server)?;
-        let addr = listener.local_addr().map_err(StreamError::Server)?;
-        let ctx = Arc::new(Ctx {
-            token: random_token()?,
-            addr,
-            current: Arc::new(RwLock::new(None)),
-        });
         let server = tokio::spawn(server::run(listener, Arc::clone(&ctx)));
-        info!(%addr, "torrent engine started");
+        info!(addr = %ctx.addr, "torrent engine started");
         Ok(Self {
             session,
             ctx,
@@ -430,6 +428,11 @@ impl Engine {
     pub async fn shutdown(self) {
         self.stop().await;
         let _ = tokio::time::timeout(SESSION_STOP_GRACE, self.session.stop()).await;
+    }
+}
+
+impl Drop for Engine {
+    fn drop(&mut self) {
         for task in &self.tasks {
             task.abort();
         }
