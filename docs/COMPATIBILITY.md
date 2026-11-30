@@ -299,6 +299,11 @@ The full evidence for the rows above whose notes do not fit in the table.
   `commands_are_built_from_typed_values`); not seen with a real stream.
 - The seek bar takes clicks up to 16 px above its line; above that a click
   pauses, as on the video (untested layout).
+- A click on the video or on a player button, menu item or delay cell counts
+  when the mouse is pressed and released on it, even if the pointer moved in
+  between (`click_on_video_while_moving_toggles_pause`,
+  `a_button_clicked_while_the_pointer_moves_still_acts`); not tried with a
+  real mouse.
 - After a seek or a volume change, the seek bar, time and volume keep the
   new value until mpv reports it, finishes the seek, or 2 s pass, so they do
   not jump back for a frame; relative seeks add up from the pending target

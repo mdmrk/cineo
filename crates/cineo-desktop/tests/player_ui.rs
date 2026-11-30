@@ -8,7 +8,7 @@ use cineo_core::app::{Action, HideControls, Language, SeekStep, Setting, Setting
 use cineo_desktop::player::{Controls, NextUp, Playback, show};
 use cineo_player::embedded::{PlayerCommand, Status, Track, TrackKind};
 use cineo_player::subtitles::AddonSubtitle;
-use eframe::egui::{Event, Key, Modifiers, PointerButton, Pos2, ViewportId, pos2};
+use eframe::egui::{self, Event, Key, Modifiers, PointerButton, Pos2, ViewportId, pos2};
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
 
@@ -552,4 +552,26 @@ fn the_title_stops_and_asks_for_the_details() {
     assert_eq!(harness.state().2, vec![PlayerCommand::Stop]);
     assert!(harness.state_mut().1.take_details());
     assert!(!harness.state_mut().1.take_details());
+}
+
+#[test]
+fn a_button_clicked_while_the_pointer_moves_still_acts() {
+    let mut harness = harness(status());
+    let mute = harness.get_by_label("Mute").rect().center();
+    let pointer = |pos: Pos2, pressed: bool| Event::PointerButton {
+        pos,
+        button: PointerButton::Primary,
+        pressed,
+        modifiers: Modifiers::NONE,
+    };
+    let (start, end) = (mute - egui::vec2(8.0, 6.0), mute + egui::vec2(8.0, 6.0));
+    harness.event(Event::PointerMoved(start));
+    harness.run();
+    harness.event(pointer(start, true));
+    harness.run();
+    harness.event(Event::PointerMoved(end));
+    harness.run();
+    harness.event(pointer(end, false));
+    harness.run();
+    assert_eq!(harness.state().2, vec![PlayerCommand::ToggleMute]);
 }

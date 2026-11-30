@@ -10,6 +10,7 @@ use eframe::egui::{
 };
 
 use super::bars::BAR_HEIGHT;
+use super::released_on;
 use crate::i18n::{Text, t};
 use crate::theme;
 
@@ -301,7 +302,7 @@ fn close_button(ui: &Ui, panel: Rect) {
     let response = ui
         .interact(area, stats_id().with("close"), Sense::click())
         .on_hover_cursor(CursorIcon::PointingHand);
-    if response.clicked() {
+    if released_on(ui, &response) {
         toggle_stats_shown(ui.ctx());
     }
     let color = if response.hovered() {

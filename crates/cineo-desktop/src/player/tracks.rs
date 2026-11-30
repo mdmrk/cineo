@@ -14,7 +14,7 @@ use crate::settings::subtitle_controls;
 use crate::theme;
 use crate::view::{Icon, dim, paint_icon};
 
-use super::{Controls, SPEEDS, STYLE_GAP};
+use super::{Controls, SPEEDS, STYLE_GAP, released_on};
 
 const MENU_MAX_HEIGHT: f32 = 320.0;
 const STYLE_WIDTH: f32 = 420.0;
@@ -106,7 +106,7 @@ pub(super) fn track_menu(
                     .show(ui, |ui| {
                         ui.spacing_mut().item_spacing.y = 0.0;
                         for (id, label, selected) in entries {
-                            if menu_item(ui, &label, selected).clicked() {
+                            if menu_item(ui, &label, selected) {
                                 match id {
                                     Entry::Track(id) if kind == TrackKind::Subtitle => {
                                         out.push(PlayerCommand::SetSubtitle(id));
@@ -151,7 +151,7 @@ pub(super) fn speed_menu(
                         let current = controls.speed();
                         for speed in SPEEDS {
                             let label = speed_label(speed);
-                            if menu_item(ui, &label, speed == current).clicked() {
+                            if menu_item(ui, &label, speed == current) {
                                 out.extend(controls.set_speed(speed));
                                 controls.menu = None;
                             }
@@ -182,7 +182,7 @@ fn menu_rect(ui: &Ui, anchor: Rect, rows: usize, footer: f32) -> (Rect, f32) {
     (menu, list)
 }
 
-fn menu_item(ui: &mut Ui, label: &str, selected: bool) -> egui::Response {
+fn menu_item(ui: &mut Ui, label: &str, selected: bool) -> bool {
     let (item, response) = ui.allocate_exact_size(vec2(ui.available_width(), ROW), Sense::click());
     let response = response.on_hover_cursor(CursorIcon::PointingHand);
     response.widget_info(|| WidgetInfo::selected(Role::RadioButton, true, selected, label));
@@ -211,11 +211,12 @@ fn menu_item(ui: &mut Ui, label: &str, selected: bool) -> egui::Response {
     let text = item
         .with_min_x(item.left() + 30.0)
         .with_max_x(item.right() - 8.0);
-    if paint_elided(painter, text, label, color) {
+    let response = if paint_elided(painter, text, label, color) {
         response.on_hover_text(label)
     } else {
         response
-    }
+    };
+    released_on(ui, &response)
 }
 
 fn style_row(ui: &Ui, menu: Rect, row: f32, open: bool) -> bool {
@@ -371,7 +372,7 @@ fn delay(ui: &mut Ui, controls: &mut Controls, out: &mut Vec<PlayerCommand>) {
             (text.to_owned(), theme::body(), theme::TEXT)
         };
         painter.text(rect.center(), Align2::CENTER_CENTER, text, font, color);
-        if enabled && response.clicked() {
+        if enabled && released_on(ui, &response) {
             next = if middle { 0 } else { ms + step };
         }
     }

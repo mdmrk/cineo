@@ -295,6 +295,23 @@ fn moved_click(ui: &Ui, video: &Response, controls: &mut Controls) -> bool {
         && pos.is_some_and(|pos| video.rect.contains(pos))
 }
 
+fn released_on(ui: &Ui, response: &Response) -> bool {
+    let (pressed, released, pos) = ui.input(|i| {
+        (
+            i.pointer.primary_pressed(),
+            i.pointer.primary_released(),
+            i.pointer.interact_pos(),
+        )
+    });
+    let id = response.id.with("pressed");
+    if pressed {
+        let down = response.is_pointer_button_down_on();
+        ui.ctx().data_mut(|d| d.insert_temp(id, down));
+    }
+    let held = released && ui.ctx().data_mut(|d| d.remove_temp::<bool>(id)) == Some(true);
+    response.clicked() || (held && pos.is_some_and(|pos| response.interact_rect.contains(pos)))
+}
+
 fn track_activity(ui: &Ui, controls: &mut Controls, now: f64) {
     let (pointer, active) = ui.input(|i| {
         (

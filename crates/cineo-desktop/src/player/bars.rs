@@ -2,14 +2,15 @@ use cineo_core::app::Settings;
 use cineo_player::embedded::{PlayerCommand, Status, TrackKind};
 use cineo_player::plain_text;
 use eframe::egui::{
-    self, Align, Align2, Color32, CornerRadius, CursorIcon, Label, Layout, Pos2, Rect, Response,
-    RichText, Role, Sense, Ui, UiBuilder, WidgetInfo, pos2, vec2,
+    self, Align, Align2, Color32, CornerRadius, CursorIcon, Label, Layout, Pos2, Rect, RichText,
+    Role, Sense, Ui, UiBuilder, WidgetInfo, pos2, vec2,
 };
 
 use super::stats::toggle_stats_shown;
 use super::tracks::{speed_menu, style_covers_menu, style_panel, style_rect, track_menu};
 use super::{
-    Controls, Held, Menu, NextUp, Playback, STYLE_GAP, is_fullscreen, seek_icons, toggle_fullscreen,
+    Controls, Held, Menu, NextUp, Playback, STYLE_GAP, is_fullscreen, released_on, seek_icons,
+    toggle_fullscreen,
 };
 use crate::i18n::t;
 use crate::theme;
@@ -43,7 +44,7 @@ pub(super) fn top_bar(
         pos2(bar.left() + 32.0, bar.top() + 30.0),
         egui::Vec2::splat(BUTTON),
     );
-    if icon_button(ui, back, Icon::ArrowLeft, &t!("Back")).clicked() {
+    if icon_button(ui, back, Icon::ArrowLeft, &t!("Back")) {
         out.push(PlayerCommand::Stop);
     }
     let text = Rect::from_min_max(
@@ -68,7 +69,7 @@ pub(super) fn top_bar(
             egui::Stroke::new(1.0, theme::TEXT_BRIGHT),
         );
     }
-    if response.on_hover_cursor(CursorIcon::PointingHand).clicked() {
+    if released_on(ui, &response.on_hover_cursor(CursorIcon::PointingHand)) {
         controls.details_requested = true;
         out.push(PlayerCommand::Stop);
     }
@@ -141,7 +142,7 @@ pub(super) fn bottom_bar(
                 } else {
                     (Icon::Pause, t!("Pause"))
                 };
-                if icon_button(ui, rect, icon, &label).clicked() {
+                if icon_button(ui, rect, icon, &label) {
                     out.push(PlayerCommand::TogglePause);
                 }
             }
@@ -151,9 +152,7 @@ pub(super) fn bottom_bar(
                     rect,
                     Icon::Named("player-skip-forward"),
                     &t!("Next episode"),
-                )
-                .clicked()
-                {
+                ) {
                     controls.next_requested = true;
                 }
             }
@@ -163,9 +162,7 @@ pub(super) fn bottom_bar(
                     rect,
                     Icon::Named(back_icon),
                     &t!("Seek back {seconds} seconds", seconds = seconds),
-                )
-                .clicked()
-                {
+                ) {
                     out.push(controls.seek_by(-seconds, status, now));
                 }
             }
@@ -175,9 +172,7 @@ pub(super) fn bottom_bar(
                     rect,
                     Icon::Named(forward_icon),
                     &t!("Seek forward {seconds} seconds", seconds = seconds),
-                )
-                .clicked()
-                {
+                ) {
                     out.push(controls.seek_by(seconds, status, now));
                 }
             }
@@ -217,31 +212,30 @@ pub(super) fn bottom_bar(
                 } else {
                     ("maximize", t!("Fullscreen"))
                 };
-                if icon_button(ui, rect, Icon::Named(icon), &label).clicked() {
+                if icon_button(ui, rect, Icon::Named(icon), &label) {
                     toggle_fullscreen(ui);
                 }
             }
             RightButton::Stats => {
-                if icon_button(ui, rect, Icon::Named("activity"), &t!("Streaming stats")).clicked()
-                {
+                if icon_button(ui, rect, Icon::Named("activity"), &t!("Streaming stats")) {
                     toggle_stats_shown(ui.ctx());
                 }
             }
             RightButton::Speed => {
                 speed = Some(rect);
-                if icon_button(ui, rect, Icon::Named("gauge"), &t!("Playback speed")).clicked() {
+                if icon_button(ui, rect, Icon::Named("gauge"), &t!("Playback speed")) {
                     controls.menu = toggle(controls.menu, Menu::Speed);
                 }
             }
             RightButton::Subtitles => {
                 subtitles = rect;
-                if icon_button(ui, rect, Icon::Named("badge-cc"), &t!("Subtitles")).clicked() {
+                if icon_button(ui, rect, Icon::Named("badge-cc"), &t!("Subtitles")) {
                     controls.menu = toggle(controls.menu, Menu::Track(TrackKind::Subtitle));
                 }
             }
             RightButton::Audio => {
                 audio = Some(rect);
-                if icon_button(ui, rect, Icon::Named("language"), &t!("Audio")).clicked() {
+                if icon_button(ui, rect, Icon::Named("language"), &t!("Audio")) {
                     controls.menu = toggle(controls.menu, Menu::Track(TrackKind::Audio));
                 }
             }
@@ -263,7 +257,7 @@ pub(super) fn bottom_bar(
     } else {
         ("volume", t!("Mute"))
     };
-    if icon_button(ui, mute, Icon::Named(icon), &label).clicked() {
+    if icon_button(ui, mute, Icon::Named(icon), &label) {
         out.push(PlayerCommand::ToggleMute);
     }
     if (controls.menu == Some(Menu::Track(TrackKind::Audio)) && audio.is_none())
@@ -426,7 +420,7 @@ pub(super) fn next_popup(
                 26.0,
                 theme::TEXT_BRIGHT,
             );
-            if response.clicked() {
+            if released_on(ui, &response) {
                 controls.next_requested = true;
             }
 
@@ -434,7 +428,7 @@ pub(super) fn next_popup(
                 pos2(card.right() - 22.0, card.top() + 22.0),
                 egui::Vec2::splat(32.0),
             );
-            if icon_button(ui, close, Icon::Named("x"), &t!("Dismiss")).clicked() {
+            if icon_button(ui, close, Icon::Named("x"), &t!("Dismiss")) {
                 controls.next_dismissed = true;
             }
 
@@ -671,7 +665,7 @@ fn volume_slider(
     }
 }
 
-fn icon_button(ui: &Ui, rect: Rect, icon: Icon, label: &str) -> Response {
+fn icon_button(ui: &Ui, rect: Rect, icon: Icon, label: &str) -> bool {
     let response = ui
         .interact(rect, ui.scope_id().with(label), Sense::click())
         .on_hover_cursor(CursorIcon::PointingHand);
@@ -684,7 +678,7 @@ fn icon_button(ui: &Ui, rect: Rect, icon: Icon, label: &str) -> Response {
         );
     }
     paint_icon(ui.painter(), icon, rect.center(), 22.0, theme::TEXT_BRIGHT);
-    response
+    released_on(ui, &response)
 }
 
 pub(super) fn clock(seconds: f64, scale: f64) -> String {
