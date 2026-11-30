@@ -229,7 +229,7 @@ fun PlayerScreen(
                     next = next,
                     status = current,
                     noticeS = playback.nextNoticeS.toInt(),
-                    auto = playback.bingeWatching,
+                    auto = playback.autoNext,
                     images = images,
                     onPlay = player::next,
                     modifier = Modifier

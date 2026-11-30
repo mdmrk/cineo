@@ -86,7 +86,7 @@ pub struct PlaybackView {
     pub seek_step_s: u32,
     pub hide_controls_ms: u32,
     pub next: Option<NextView>,
-    pub binge_watching: bool,
+    pub auto_next: bool,
     pub next_notice_s: u32,
 }
 
@@ -273,7 +273,7 @@ pub(crate) fn view(state: &State, playing: Option<&ArtView>, filter: &StreamFilt
                     title: n.title.clone(),
                     image: n.image.as_ref().map(ToString::to_string),
                 }),
-            binge_watching: state.settings.binge_watching,
+            auto_next: state.counts_down_to_next(),
             next_notice_s: next_notice_s(state.settings.next_video_notice),
         }),
         connecting: state

@@ -972,7 +972,7 @@ local network (ADR-0044). On by default on the desktop.
 - Binge watching as on the desktop: the player offers the next episode with
   a "Next episode" button above the seek bar and, from the chosen time
   before the end, a card that plays it after a 10 s countdown when binge
-  watching is on; Settings has binge watching and the next-episode notice
+  watching is on and its stream was found; Settings has binge watching and the next-episode notice
   (`the_player_offers_the_next_episode_and_plays_it_on_request` with a fake
   player, which also checks that the replaced player's close does not stop
   the next episode; on the Redmi 9, 2026-11-05, with a local test addon, the

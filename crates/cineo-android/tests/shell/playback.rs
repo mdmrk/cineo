@@ -610,7 +610,7 @@ async fn the_player_offers_the_next_episode_and_plays_it_on_request() {
         wait_for(&views, streams_ready);
         cineo.play(0, 0);
         let playing = wait_for(&views, |v| v.playback.is_some()).playback.unwrap();
-        assert!(playing.binge_watching);
+        assert!(!playing.auto_next, "nothing to play yet");
         assert_eq!(playing.next_notice_s, 35);
         assert_eq!(playing.next, None);
 
@@ -626,7 +626,9 @@ async fn the_player_offers_the_next_episode_and_plays_it_on_request() {
             })
             .unwrap();
         let next = wait_for(&views, |v| {
-            v.playback.as_ref().is_some_and(|p| p.next.is_some())
+            v.playback
+                .as_ref()
+                .is_some_and(|p| p.next.is_some() && p.auto_next)
         })
         .playback
         .unwrap()
