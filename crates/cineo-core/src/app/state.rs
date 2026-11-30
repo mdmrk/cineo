@@ -948,6 +948,15 @@ fn torrent_ready(state: &mut State, info_hash: &str, url: Url) -> Vec<Effect> {
 }
 
 impl State {
+    pub fn counts_down_to_next(&self) -> bool {
+        self.settings.binge_watching
+            && self
+                .playing
+                .as_ref()
+                .and_then(|p| p.next.as_ref())
+                .is_some_and(|n| n.stream.is_some())
+    }
+
     pub fn available_update(&self) -> Option<&Version> {
         self.update
             .as_ref()

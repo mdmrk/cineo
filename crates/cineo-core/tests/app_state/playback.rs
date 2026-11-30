@@ -255,6 +255,45 @@ fn an_ended_episode_plays_the_next_one_from_the_same_binge_group() {
 }
 
 #[test]
+fn the_next_episode_counts_down_only_with_binge_watching_and_its_stream() {
+    for (binge_watching, file, group, expected) in [
+        (true, "e2", None, true),
+        (false, "e2", None, false),
+        (true, "e2", Some("other"), false),
+    ] {
+        let mut state = series_playing(binge_watching);
+        let effects = update(&mut state, episode_progress(60_000));
+        assert!(!state.counts_down_to_next(), "nothing known yet");
+        let Some(Effect::FetchStreams { addon, path }) = effects
+            .iter()
+            .find(|e| matches!(e, Effect::FetchStreams { .. }))
+            .cloned()
+        else {
+            panic!("{effects:?}");
+        };
+        let mut streams = binge_streams(file);
+        if let Some(group) = group {
+            for stream in &mut streams {
+                stream.binge_group = Some(group.into());
+            }
+        }
+        update(
+            &mut state,
+            Action::StreamsLoaded {
+                addon,
+                path,
+                result: Ok(streams),
+            },
+        );
+        assert_eq!(
+            state.counts_down_to_next(),
+            expected,
+            "{binge_watching} {group:?}"
+        );
+    }
+}
+
+#[test]
 fn a_stream_that_ends_early_does_not_binge_into_the_next_episode() {
     let mut state = series_playing(true);
     let effects = update(&mut state, episode_progress(20_000));

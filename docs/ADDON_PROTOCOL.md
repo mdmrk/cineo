@@ -214,10 +214,13 @@ Binge-watching (`behaviorHints.bingeGroup`):
 - Cineo extra: an end of file before the video counts as watched ("Count as
   watched at") ends like a stop, without the next video, when the duration
   is known (`a_stream_that_ends_early_does_not_binge_into_the_next_episode`).
-- Cineo extra: with binge-watching on, the notice counts down 10 s of
-  playback and then plays the next video without input; Play and × act at
-  once. The reference client waits for the end instead (INFERRED from
-  `Player.js`; no UI test).
+- Cineo extra: with binge-watching on and the binge match found, the
+  notice counts down 10 s of playback and then plays the next video without
+  input; Play and × act at once. Without a match there is no countdown and
+  the video plays to its end
+  (`the_next_episode_counts_down_only_with_binge_watching_and_its_stream`).
+  The reference client waits for the end instead (INFERRED from
+  `Player.js`; no UI test of the shells).
 - A finished video moves its library item on to the next video with a
   1 ms offset, so Continue Watching offers it (VERIFIED-REF,
   `models/player.rs` `item_state_update`, `advance_to_video`). Cineo uses its
