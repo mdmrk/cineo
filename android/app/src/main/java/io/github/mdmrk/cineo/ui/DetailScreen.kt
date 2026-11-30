@@ -399,7 +399,7 @@ private fun EpisodesHeader(seasons: List<Int>, season: Int?, onSeason: (Int) -> 
         RowHeader(stringResource(R.string.episodes), null)
         if (seasons.size > 1) {
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(seasons) { number ->
+                items(seasons, key = { it }) { number ->
                     Chip(
                         if (number == 0) stringResource(R.string.specials)
                         else stringResource(R.string.season, number),

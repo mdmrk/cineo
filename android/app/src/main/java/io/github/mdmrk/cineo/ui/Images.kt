@@ -16,6 +16,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -89,9 +90,10 @@ fun NetImage(
 ) {
     val widthPx = with(LocalDensity.current) { width.roundToPx() }
     var image by remember(url) { mutableStateOf<ImageBitmap?>(null) }
+    val failed by rememberUpdatedState(onFailed)
     LaunchedEffect(url, widthPx) {
         image = url?.let { images.load(it, widthPx) }
-        if (url != null && image == null) onFailed()
+        if (url != null && image == null) failed()
     }
     val alpha by animateFloatAsState(if (image != null) 1f else 0f, label = "image")
     image?.let {

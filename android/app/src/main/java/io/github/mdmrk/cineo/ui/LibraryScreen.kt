@@ -77,7 +77,7 @@ fun LibraryScreen(view: AppView?, images: Images, actions: LibraryActions, paddi
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        item(key = "title", span = { GridItemSpan(maxLineSpan) }) {
+        item(key = "title", span = { GridItemSpan(maxLineSpan) }, contentType = "title") {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.page_library), style = MaterialTheme.typography.headlineMedium, color = Brand.TextBright)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -91,7 +91,7 @@ fun LibraryScreen(view: AppView?, images: Images, actions: LibraryActions, paddi
             }
         }
         if (shown.isEmpty()) {
-            item(key = "empty", span = { GridItemSpan(maxLineSpan) }) {
+            item(key = "empty", span = { GridItemSpan(maxLineSpan) }, contentType = "empty") {
                 Column(
                     Modifier.fillMaxWidth().padding(top = 64.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -106,7 +106,7 @@ fun LibraryScreen(view: AppView?, images: Images, actions: LibraryActions, paddi
                 }
             }
         }
-        items(shown, key = { "$tab/${it.id}" }) {
+        items(shown, key = { "$tab/${it.id}" }, contentType = { "card" }) {
             LibraryCard(it, if (tab == 0) Shelf.LIBRARY else Shelf.FAVORITES, images, actions, Modifier.fillMaxWidth())
         }
     }

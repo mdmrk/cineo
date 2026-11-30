@@ -76,6 +76,9 @@ class PlaybackService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        getSystemService(NotificationManager::class.java).createNotificationChannel(
+            NotificationChannel(CHANNEL, getString(R.string.playback_channel), NotificationManager.IMPORTANCE_LOW),
+        )
         val app = application as CineoApplication
         val cineo = app.cineo ?: return
         val player = app.player ?: return
@@ -187,12 +190,6 @@ class PlaybackService : Service() {
     }
 
     private fun notification(shown: Shown): Notification {
-        val channel = NotificationChannel(
-            CHANNEL,
-            getString(R.string.playback_channel),
-            NotificationManager.IMPORTANCE_LOW,
-        )
-        getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         val open = PendingIntent.getActivity(
             this,
             0,
