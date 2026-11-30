@@ -13,15 +13,50 @@ struct Window {
     count: u32,
 }
 
+#[derive(Debug)]
+struct Windows {
+    by_ip: HashMap<IpAddr, Window>,
+    prune_at: usize,
+}
+
+impl Default for Windows {
+    fn default() -> Self {
+        Self {
+            by_ip: HashMap::new(),
+            prune_at: PRUNE_AT,
+        }
+    }
+}
+
+impl Windows {
+    fn current(&mut self, ip: IpAddr, now_ms: u64, length_ms: u64) -> &mut Window {
+        if self.by_ip.len() >= self.prune_at {
+            self.by_ip.retain(|_, w| now_ms < w.start_ms + length_ms);
+            self.prune_at = PRUNE_AT.max(self.by_ip.len() * 2);
+        }
+        let window = self.by_ip.entry(ip).or_insert(Window {
+            start_ms: now_ms,
+            count: 0,
+        });
+        if now_ms >= window.start_ms + length_ms {
+            *window = Window {
+                start_ms: now_ms,
+                count: 0,
+            };
+        }
+        window
+    }
+}
+
 #[derive(Debug, Default)]
 pub struct RateLimiter {
-    requests: HashMap<IpAddr, Window>,
-    creations: HashMap<IpAddr, Window>,
+    requests: Windows,
+    creations: Windows,
 }
 
 impl RateLimiter {
     pub fn request(&mut self, ip: IpAddr, now_ms: u64) -> Result<(), u64> {
-        let window = current(&mut self.requests, ip, now_ms, MINUTE_MS);
+        let window = self.requests.current(ip, now_ms, MINUTE_MS);
         if window.count >= REQUESTS_PER_MINUTE {
             return Err(retry_after_s(window, now_ms, MINUTE_MS));
         }
@@ -31,35 +66,14 @@ impl RateLimiter {
 
     pub fn may_create(&self, ip: IpAddr, now_ms: u64) -> bool {
         self.creations
+            .by_ip
             .get(&ip)
             .is_none_or(|w| now_ms >= w.start_ms + HOUR_MS || w.count < SPACES_PER_HOUR)
     }
 
     pub fn created(&mut self, ip: IpAddr, now_ms: u64) {
-        current(&mut self.creations, ip, now_ms, HOUR_MS).count += 1;
+        self.creations.current(ip, now_ms, HOUR_MS).count += 1;
     }
-}
-
-fn current(
-    windows: &mut HashMap<IpAddr, Window>,
-    ip: IpAddr,
-    now_ms: u64,
-    length_ms: u64,
-) -> &mut Window {
-    if windows.len() >= PRUNE_AT {
-        windows.retain(|_, w| now_ms < w.start_ms + length_ms);
-    }
-    let window = windows.entry(ip).or_insert(Window {
-        start_ms: now_ms,
-        count: 0,
-    });
-    if now_ms >= window.start_ms + length_ms {
-        *window = Window {
-            start_ms: now_ms,
-            count: 0,
-        };
-    }
-    window
 }
 
 fn retry_after_s(window: &Window, now_ms: u64, length_ms: u64) -> u64 {
@@ -86,6 +100,30 @@ mod tests {
         assert_eq!(limiter.request(A, 31_000), Err(30));
         assert_eq!(limiter.request(B, 31_000), Ok(()), "another address");
         assert_eq!(limiter.request(A, 61_000), Ok(()), "the next minute");
+    }
+
+    fn address(n: usize) -> IpAddr {
+        IpAddr::V6(std::net::Ipv6Addr::from(
+            u128::try_from(n).unwrap_or(u128::MAX),
+        ))
+    }
+
+    #[test]
+    fn many_active_addresses_are_not_pruned_on_every_request() {
+        let mut limiter = RateLimiter::default();
+        for n in 0..=PRUNE_AT {
+            assert_eq!(limiter.request(address(n), 1_000), Ok(()));
+        }
+        assert_eq!(limiter.requests.prune_at, 2 * PRUNE_AT, "all still active");
+        let later = 1_000 + MINUTE_MS;
+        for n in PRUNE_AT + 1..=2 * PRUNE_AT {
+            assert_eq!(limiter.request(address(n), later), Ok(()));
+        }
+        assert_eq!(
+            limiter.requests.by_ip.len(),
+            PRUNE_AT,
+            "only this minute's windows remain"
+        );
     }
 
     #[test]
