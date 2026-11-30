@@ -5,6 +5,7 @@ use std::time::Instant;
 use serde_json::Value as Json;
 use tokio::sync::mpsc;
 use tracing::{debug, error, info};
+use url::Url;
 
 use super::ffi::{Core, Event, Value};
 use super::{
@@ -14,6 +15,30 @@ use super::{
 };
 use crate::PlayerEvent;
 use crate::tracker::{EndReason, Input, Tracker};
+
+pub(super) fn without_url_details(text: &str) -> String {
+    let lower = text.to_ascii_lowercase();
+    let mut out = String::with_capacity(text.len());
+    let mut at = 0;
+    while let Some(start) = ["http://", "https://"]
+        .iter()
+        .filter_map(|scheme| lower[at..].find(scheme))
+        .min()
+        .map(|found| at + found)
+    {
+        out.push_str(&text[at..start]);
+        let end = text[start..]
+            .find(|c: char| c.is_whitespace() || matches!(c, '"' | '\'' | '<' | '>'))
+            .map_or(text.len(), |len| start + len);
+        match Url::parse(&text[start..end]) {
+            Ok(url) if url.has_host() => out.push_str(&url.origin().ascii_serialization()),
+            _ => out.push_str("<url>"),
+        }
+        at = end;
+    }
+    out.push_str(&text[at..]);
+    out
+}
 
 pub(super) fn parse_cached_ranges(json: &str) -> Vec<(f64, f64)> {
     let Ok(state) = serde_json::from_str::<Json>(json) else {
@@ -134,7 +159,7 @@ impl EventLoop {
                     prefix,
                     text,
                 } => {
-                    let text = text.trim_end();
+                    let text = without_url_details(text.trim_end());
                     if log_level(&level) == tracing::Level::ERROR {
                         error!(target: "libmpv", "[{prefix}] {text}");
                     } else {

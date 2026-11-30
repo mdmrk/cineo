@@ -378,7 +378,10 @@ in the browser requires a user confirmation and an `http(s)` scheme.
   the info spans that name resources and info hashes
   (`by_default_the_file_keeps_cineo_warnings_and_nothing_about_what_is_watched`,
   `by_default_other_crates_only_reach_the_file_with_errors`). `-v`, `-vv` or
-  `RUST_LOG` add them; such a log shows what was watched.
+  `RUST_LOG` add them; such a log shows what was watched. Messages from
+  libmpv keep only the origin of any URL in them, so stream tokens and the
+  engine's loopback token stay out of the log
+  (`libmpv_log_lines_keep_only_the_origin_of_urls`).
 - On Windows the media controls are the System Media Transport Controls
   of a hidden window Cineo creates for them at the first playback: they show
   the title and accept play, pause, stop, seek and volume, and show as

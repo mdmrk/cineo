@@ -6,6 +6,7 @@ use std::time::Duration;
 
 use super::events::{
     apply_stat, parse_buffered_bitrate, parse_cached_ranges, parse_tracks, replace_shared,
+    without_url_details,
 };
 use super::ffi::Value;
 use super::*;
@@ -834,4 +835,24 @@ fn real_libmpv_accepts_every_subtitle_style_option() {
     {
         assert!(core.set_option(name, &value).is_ok(), "{name}={value}");
     }
+}
+
+#[test]
+fn libmpv_log_lines_keep_only_the_origin_of_urls() {
+    assert_eq!(
+        without_url_details("Failed to open https://cdn.example/dl/film.mkv?token=secret."),
+        "Failed to open https://cdn.example"
+    );
+    assert_eq!(
+        without_url_details("http://127.0.0.1:4000/abc/hash/0 and HTTPS://Debrid.example:8443/x"),
+        "http://127.0.0.1:4000 and https://debrid.example:8443"
+    );
+    assert_eq!(
+        without_url_details("broken https:// here"),
+        "broken <url> here"
+    );
+    assert_eq!(
+        without_url_details("no address at all"),
+        "no address at all"
+    );
 }
