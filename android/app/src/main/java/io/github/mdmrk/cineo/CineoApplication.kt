@@ -9,6 +9,7 @@ import io.github.mdmrk.cineo.rust.StartException
 import io.github.mdmrk.cineo.rust.StateListener
 import java.io.File
 import java.io.IOException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,22 +18,25 @@ class CineoApplication : Application() {
     private val views = MutableStateFlow<AppView?>(null)
     val view: StateFlow<AppView?> = views
 
-    lateinit var started: Started
-        private set
+    private lateinit var startup: Startup<Started>
 
-    val cineo: Cineo? get() = (started as? Started.Running)?.cineo
+    val started: StateFlow<Started> get() = startup.state
 
-    val player: Player? by lazy { cineo?.let { Player(it, view, MainScope()) } }
+    val cineo: Cineo? get() = (started.value as? Started.Running)?.cineo
+
+    val player: Player? get() = (started.value as? Started.Running)?.player
 
     override fun onCreate() {
         super.onCreate()
-        Native.init(this)
-        started = try {
-            Started.Running(
-                Cineo(filesDir.resolve("data").path, cacheDir.path, subtitleFontDir().path, Views(views)),
-            )
-        } catch (e: StartException) {
-            Started.Failed(e.message.orEmpty())
+        val scope = MainScope()
+        startup = Startup(scope, Dispatchers.IO, Started.Loading) {
+            Native.init(this)
+            try {
+                val cineo = Cineo(filesDir.resolve("data").path, cacheDir.path, subtitleFontDir().path, Views(views))
+                Started.Running(cineo, Player(cineo, view, scope))
+            } catch (e: StartException) {
+                Started.Failed(e.message.orEmpty())
+            }
         }
     }
 
@@ -56,6 +60,7 @@ class CineoApplication : Application() {
 }
 
 sealed interface Started {
-    data class Running(val cineo: Cineo) : Started
+    data object Loading : Started
+    data class Running(val cineo: Cineo, val player: Player) : Started
     data class Failed(val reason: String) : Started
 }

@@ -41,7 +41,13 @@ import io.github.mdmrk.cineo.ui.remoteFailureText
 import io.github.mdmrk.cineo.rust.RemoteFailure
 import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import io.github.mdmrk.cineo.ui.Brand
 import io.github.mdmrk.cineo.ui.AddonsScreen
 import io.github.mdmrk.cineo.ui.CineoTheme
 import io.github.mdmrk.cineo.ui.SearchScreen
@@ -177,13 +183,19 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val app = application as CineoApplication
         takeLinks(intent, restored = savedInstanceState != null)
+        lifecycleScope.launch {
+            app.started.first { it != Started.Loading }
+            if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) cineo?.appVisible(true)
+        }
         setContent {
             CineoTheme {
-                when (val started = app.started) {
+                val startedState by app.started.collectAsStateWithLifecycle()
+                when (val started = startedState) {
+                    Started.Loading -> Box(Modifier.fillMaxSize().background(Brand.Background))
                     is Started.Running -> {
                         val cineo = started.cineo
                         val view by app.view.collectAsStateWithLifecycle()
-                        val player = app.player ?: return@CineoTheme
+                        val player = started.player
                         val images = remember(cineo) { Images(cineo) }
                         var page by rememberSaveable { mutableStateOf(Page.HOME) }
                         var remoteOpen by rememberSaveable { mutableStateOf(false) }
