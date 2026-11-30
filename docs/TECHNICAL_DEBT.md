@@ -860,11 +860,13 @@ Format:
 - Exit: add each one that applies, with its feature.
 
 ### Android: an addon subtitle is saved while the player lock is held
-- Where: [shell/worker.rs](../crates/cineo-android/src/shell/worker.rs) (`subtitle_fetched`)
+- Where: [shell/worker.rs](../crates/cineo-android/src/shell/worker.rs) (`subtitle_fetched`),
+  [PlayerScreen.kt](../android/app/src/main/java/io/github/mdmrk/cineo/ui/PlayerScreen.kt) (`SurfaceCallback`)
 - Gap: the downloaded subtitle file is written to disk and handed to mpv
   while the shell holds the lock that every player call takes. The
-  250 ms `player_status` poll runs off the UI thread, but pause, seek and
-  track picks are called from the UI thread.
+  250 ms `player_status` poll runs off the UI thread, but pause, seek,
+  track picks and attaching or detaching the video surface are called
+  from the UI thread.
 - Why: subtitle files are a few kilobytes, so the write is short
   (INFERRED); moving it out needs `SubtitleFiles` (shared with the
   desktop) to reserve a path, write unlocked and record it afterwards,
