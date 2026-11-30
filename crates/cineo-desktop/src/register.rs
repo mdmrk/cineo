@@ -23,7 +23,7 @@ pub(crate) fn register() -> anyhow::Result<()> {
         .collect();
     let entry = format!(
         "[Desktop Entry]\nType=Application\nName=Cineo\nExec={} %u\nTerminal=false\nNoDisplay=true\nMimeType={mimes}\n",
-        desktop_quote(&exe.to_string_lossy())
+        desktop_quote(&exe.to_string_lossy())?
     );
     let file = "cineo-links.desktop";
     fastframe_file::write(&dir.join(file), entry)?;
@@ -35,16 +35,22 @@ pub(crate) fn register() -> anyhow::Result<()> {
 }
 
 #[cfg(target_os = "linux")]
-fn desktop_quote(path: &str) -> String {
+fn desktop_quote(path: &str) -> anyhow::Result<String> {
     let mut out = String::from("\"");
     for c in path.chars() {
-        if matches!(c, '"' | '`' | '$' | '\\') {
-            out.push('\\');
+        match c {
+            '"' | '`' | '$' => {
+                out.push_str("\\\\");
+                out.push(c);
+            }
+            '\\' => out.push_str("\\\\\\\\"),
+            '%' => out.push_str("%%"),
+            c if c.is_control() => bail!("the Cineo executable path has a control character"),
+            c => out.push(c),
         }
-        out.push(c);
     }
     out.push('"');
-    out
+    Ok(out)
 }
 
 #[cfg(windows)]
@@ -101,4 +107,22 @@ fn run(command: &mut Command) -> anyhow::Result<()> {
         bail!("{program} failed ({}): {}", output.status, stderr.trim());
     }
     Ok(())
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod tests {
+    use super::desktop_quote;
+
+    #[test]
+    fn the_executable_path_is_escaped_for_the_desktop_entry() {
+        assert_eq!(
+            desktop_quote("/opt/cineo/cineo").ok().as_deref(),
+            Some(r#""/opt/cineo/cineo""#)
+        );
+        assert_eq!(
+            desktop_quote(r#"/a "b"/$c`d\e/100%"#).ok().as_deref(),
+            Some(r#""/a \\"b\\"/\\$c\\`d\\\\e/100%%""#)
+        );
+        assert!(desktop_quote("/a\nb").is_err());
+    }
 }
