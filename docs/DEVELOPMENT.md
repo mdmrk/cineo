@@ -121,8 +121,10 @@ script or its `.env` changed since the last build
 `./gradlew assembleRelease` writes an unsigned `app-release-unsigned.apk`.
 The `versionName` and `versionCode` come from `Cargo.toml` ([Releasing](#releasing)).
 Release builds run R8 with the keep rules in
-`android/app/proguard-rules.pro` for JNA, the UniFFI bindings and
-rustls-platform-verifier, and store the `.so` files compressed. AGP keeps
+`android/app/proguard-rules.pro` for JNA and rustls-platform-verifier
+(the UniFFI bindings need no rule of their own: their native methods,
+JNA structures and callbacks are kept by AGP's default rules and the JNA
+rules), and store the `.so` files compressed. AGP keeps
 the libmpv and FFmpeg `.so` files unstripped, so they match the hashes in
 `libmpv.md`. `android/rustls-platform-verifier` is the verifier's Kotlin
 half, copied unchanged from upstream (`UPSTREAM` names the commit); Gradle

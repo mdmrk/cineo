@@ -1,5 +1,4 @@
 -dontwarn java.awt.*
 -keep class com.sun.jna.* { *; }
 -keep class * extends com.sun.jna.* { *; }
--keep class io.github.mdmrk.cineo.rust.** { *; }
 -keep, includedescriptorclasses class org.rustls.platformverifier.** { *; }
