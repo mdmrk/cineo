@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.layout.WindowInsetsRulers
+import androidx.compose.foundation.layout.fitInside
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -100,7 +102,7 @@ fun DetailScreen(
     }
     Box(Modifier.fillMaxSize().background(Brand.Background)) {
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().fitInside(WindowInsetsRulers.Ime.current),
             contentPadding = PaddingValues(bottom = 32.dp),
         ) {
             item(key = "header", contentType = "header") { Header(detail, images) }

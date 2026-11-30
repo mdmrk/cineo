@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.ui.layout.WindowInsetsRulers
+import androidx.compose.foundation.layout.fitInside
 import androidx.compose.foundation.layout.add
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.fillMaxSize
@@ -66,7 +68,9 @@ fun Pages(
         },
     ) { padding ->
         Box(Modifier.fillMaxSize()) {
-            content(padding)
+            Box(Modifier.fillMaxSize().fitInside(WindowInsetsRulers.Ime.current)) {
+                content(padding)
+            }
             Box(
                 Modifier.fillMaxWidth()
                     .windowInsetsTopHeight(WindowInsets.statusBars.add(WindowInsets(top = 20.dp)))

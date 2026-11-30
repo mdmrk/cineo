@@ -1065,6 +1065,11 @@ local network (ADR-0044). On by default on the desktop.
   the button is not shown
   (`largeScreensFromAndroid16OnCannotBeRotatedByTheApp`; no large screen
   seen).
+- The keyboard does not cover the field being typed in: the pages and the
+  detail page shrink to the space above it, and the focused field scrolls
+  into view (on the Redmi 9, Android 13, the sync server field moved
+  above the keyboard, 2026-11-30, where before it stayed under it; no
+  automated test).
 - The app targets Android 17 (API 37). There, reaching addresses on the
   local network needs the `ACCESS_LOCAL_NETWORK` permission: turning on
   "Allow local network addresses" asks for it, and while the setting is on
