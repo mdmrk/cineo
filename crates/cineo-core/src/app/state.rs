@@ -971,7 +971,7 @@ fn set_favorite(state: &mut State, id: String, favorite: bool) -> Vec<Effect> {
         .filter_map(|i| i.favorited)
         .max()
         .unwrap_or(0)
-        + 1;
+        .saturating_add(1);
     if let Some(index) = state.library.iter().position(|i| i.id == id) {
         let item = &mut state.library[index];
         if !favorite && !item.was_played() {

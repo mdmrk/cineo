@@ -124,6 +124,19 @@ fn with_library(items: Vec<LibraryItem>) -> State {
 }
 
 #[test]
+fn a_favourite_after_the_largest_order_keeps_that_order() {
+    let mut state = with_library(vec![
+        played_item("a", None),
+        played_item("b", Some(u64::MAX)),
+    ]);
+    let effects = update(&mut state, favorite("a", true));
+    let [Effect::SaveLibraryItem(item)] = effects.as_slice() else {
+        panic!("{effects:?}")
+    };
+    assert_eq!(item.favorited, Some(u64::MAX));
+}
+
+#[test]
 fn favourites_keep_the_order_they_were_added_in_and_survive_playing() {
     let mut state = with_library(vec![played_item("a", None), played_item("b", Some(4))]);
     let effects = update(&mut state, favorite("a", true));
