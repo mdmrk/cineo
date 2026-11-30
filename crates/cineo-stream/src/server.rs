@@ -1,7 +1,7 @@
 use std::convert::Infallible;
 use std::net::SocketAddr;
 use std::sync::{Arc, Once, RwLock};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use bytes::Bytes;
 use futures_util::TryStreamExt as _;
@@ -55,14 +55,23 @@ pub(crate) struct Ctx {
     pub(crate) current: Current,
 }
 
+const ACCEPT_PAUSE: Duration = Duration::from_millis(100);
+
+pub(crate) async fn accept_or_pause<T>(accepted: std::io::Result<T>, what: &str) -> Option<T> {
+    match accepted {
+        Ok(conn) => Some(conn),
+        Err(err) => {
+            warn!(%err, what, "accepting a connection failed");
+            tokio::time::sleep(ACCEPT_PAUSE).await;
+            None
+        }
+    }
+}
+
 pub(crate) async fn run(listener: TcpListener, ctx: Arc<Ctx>) {
     loop {
-        let (stream, _) = match listener.accept().await {
-            Ok(conn) => conn,
-            Err(err) => {
-                warn!(%err, "accepting a player connection failed");
-                continue;
-            }
+        let Some((stream, _)) = accept_or_pause(listener.accept().await, "player").await else {
+            continue;
         };
         let ctx = Arc::clone(&ctx);
         tokio::spawn(async move {
@@ -203,6 +212,14 @@ async fn handle(ctx: &Ctx, req: Request<Incoming>) -> Response<Body> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn an_accept_error_pauses_before_the_next_try() {
+        let started = Instant::now();
+        let accepted = accept_or_pause::<()>(Err(std::io::Error::other("no descriptors")), "test");
+        assert_eq!(accepted.await, None);
+        assert!(started.elapsed() >= ACCEPT_PAUSE);
+    }
 
     #[test]
     fn token_comparison_needs_equal_strings() {

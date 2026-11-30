@@ -7,7 +7,7 @@ use tokio::net::{TcpListener, TcpStream};
 use tracing::debug;
 
 use crate::blocklist;
-use crate::server::same;
+use crate::server::{accept_or_pause, same};
 
 const VERSION: u8 = 5;
 const USER_PASS: u8 = 2;
@@ -43,7 +43,7 @@ impl Policy {
 
 pub(crate) async fn run(listener: TcpListener, policy: Arc<Policy>) {
     loop {
-        let Ok((client, _)) = listener.accept().await else {
+        let Some((client, _)) = accept_or_pause(listener.accept().await, "SOCKS").await else {
             continue;
         };
         let policy = Arc::clone(&policy);
