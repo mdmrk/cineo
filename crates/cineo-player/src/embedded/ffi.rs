@@ -17,7 +17,6 @@ pub(crate) struct RenderContext {
 }
 
 #[repr(C)]
-#[expect(dead_code, reason = "C layout; not every field is read")]
 struct RawEvent {
     event_id: c_int,
     error: c_int,
@@ -26,7 +25,6 @@ struct RawEvent {
 }
 
 #[repr(C)]
-#[expect(dead_code, reason = "C layout; not every field is read")]
 struct RawProperty {
     name: *const c_char,
     format: c_int,
@@ -40,7 +38,6 @@ struct RawEndFile {
 }
 
 #[repr(C)]
-#[expect(dead_code, reason = "C layout; not every field is read")]
 struct RawLogMessage {
     prefix: *const c_char,
     level: *const c_char,
