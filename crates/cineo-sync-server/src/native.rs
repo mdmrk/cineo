@@ -23,7 +23,7 @@ const SWEEP_EVERY: Duration = Duration::from_secs(3600);
 
 #[derive(Debug)]
 pub struct SqliteDb {
-    conn: Mutex<Connection>,
+    conn: Arc<Mutex<Connection>>,
 }
 
 impl SqliteDb {
@@ -44,12 +44,20 @@ impl SqliteDb {
         conn.execute_batch(crate::SCHEMA)
             .map_err(|err| db_error(&err))?;
         Ok(Self {
-            conn: Mutex::new(conn),
+            conn: Arc::new(Mutex::new(conn)),
         })
     }
 
-    fn conn(&self) -> std::sync::MutexGuard<'_, Connection> {
-        self.conn.lock().unwrap_or_else(PoisonError::into_inner)
+    async fn with_conn<T: Send + 'static>(
+        &self,
+        work: impl FnOnce(&mut Connection) -> Result<T, DbError> + Send + 'static,
+    ) -> Result<T, DbError> {
+        let conn = Arc::clone(&self.conn);
+        tokio::task::spawn_blocking(move || {
+            work(&mut conn.lock().unwrap_or_else(PoisonError::into_inner))
+        })
+        .await
+        .map_err(|err| DbError(err.to_string()))?
     }
 }
 
@@ -69,42 +77,50 @@ impl ToSql for SqlValue {
 
 impl Db for SqliteDb {
     async fn rows(&self, statement: Statement) -> Result<Vec<Vec<SqlValue>>, DbError> {
-        let conn = self.conn();
-        let mut stmt = conn.prepare(&statement.sql).map_err(|err| db_error(&err))?;
-        let columns = stmt.column_count();
-        let rows = stmt
-            .query_map(params_from_iter(&statement.params), |row| {
-                (0..columns)
-                    .map(|index| {
-                        Ok(match row.get_ref(index)? {
-                            ValueRef::Integer(value) => SqlValue::Int(value),
-                            ValueRef::Blob(bytes) | ValueRef::Text(bytes) => {
-                                SqlValue::Blob(bytes.to_vec())
-                            }
-                            ValueRef::Null | ValueRef::Real(_) => SqlValue::Null,
-                        })
-                    })
-                    .collect::<rusqlite::Result<Vec<_>>>()
-            })
-            .map_err(|err| db_error(&err))?;
-        rows.collect::<rusqlite::Result<_>>()
-            .map_err(|err| db_error(&err))
+        self.with_conn(move |conn| query_rows(conn, &statement))
+            .await
     }
 
     async fn batch(&self, statements: Vec<Statement>) -> Result<Vec<u64>, DbError> {
-        let mut conn = self.conn();
-        let tx = conn.transaction().map_err(|err| db_error(&err))?;
-        let mut changes = Vec::with_capacity(statements.len());
-        for statement in &statements {
-            let changed = tx
-                .prepare(&statement.sql)
-                .and_then(|mut stmt| stmt.execute(params_from_iter(&statement.params)))
-                .map_err(|err| db_error(&err))?;
-            changes.push(changed as u64);
-        }
-        tx.commit().map_err(|err| db_error(&err))?;
-        Ok(changes)
+        self.with_conn(move |conn| execute_batch(conn, &statements))
+            .await
     }
+}
+
+fn query_rows(conn: &Connection, statement: &Statement) -> Result<Vec<Vec<SqlValue>>, DbError> {
+    let mut stmt = conn.prepare(&statement.sql).map_err(|err| db_error(&err))?;
+    let columns = stmt.column_count();
+    let rows = stmt
+        .query_map(params_from_iter(&statement.params), |row| {
+            (0..columns)
+                .map(|index| {
+                    Ok(match row.get_ref(index)? {
+                        ValueRef::Integer(value) => SqlValue::Int(value),
+                        ValueRef::Blob(bytes) | ValueRef::Text(bytes) => {
+                            SqlValue::Blob(bytes.to_vec())
+                        }
+                        ValueRef::Null | ValueRef::Real(_) => SqlValue::Null,
+                    })
+                })
+                .collect::<rusqlite::Result<Vec<_>>>()
+        })
+        .map_err(|err| db_error(&err))?;
+    rows.collect::<rusqlite::Result<_>>()
+        .map_err(|err| db_error(&err))
+}
+
+fn execute_batch(conn: &mut Connection, statements: &[Statement]) -> Result<Vec<u64>, DbError> {
+    let tx = conn.transaction().map_err(|err| db_error(&err))?;
+    let mut changes = Vec::with_capacity(statements.len());
+    for statement in statements {
+        let changed = tx
+            .prepare(&statement.sql)
+            .and_then(|mut stmt| stmt.execute(params_from_iter(&statement.params)))
+            .map_err(|err| db_error(&err))?;
+        changes.push(changed as u64);
+    }
+    tx.commit().map_err(|err| db_error(&err))?;
+    Ok(changes)
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -291,4 +307,42 @@ fn to_http(response: &Response) -> hyper::Response<Full<Bytes>> {
             .insert(RETRY_AFTER, HeaderValue::from(after_s));
     }
     http
+}
+
+#[cfg(test)]
+mod tests {
+    use std::error::Error;
+    use std::sync::mpsc;
+    use std::sync::{Arc, PoisonError};
+    use std::time::Duration;
+
+    use super::SqliteDb;
+    use crate::db::{Db, SqlValue, Statement};
+
+    #[tokio::test]
+    async fn a_query_waiting_for_the_database_leaves_the_runtime_free() -> Result<(), Box<dyn Error>>
+    {
+        let db = Arc::new(SqliteDb::open_in_memory()?);
+        let (locked_tx, locked_rx) = mpsc::channel();
+        let (release_tx, release_rx) = mpsc::channel::<()>();
+        let holder = std::thread::spawn({
+            let db = Arc::clone(&db);
+            move || {
+                let _held = db.conn.lock().unwrap_or_else(PoisonError::into_inner);
+                let _ = locked_tx.send(());
+                let _ = release_rx.recv();
+            }
+        });
+        locked_rx.recv()?;
+        let query = tokio::spawn({
+            let db = Arc::clone(&db);
+            async move { db.rows(Statement::new("SELECT 1", Vec::new())).await }
+        });
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        assert!(!query.is_finished());
+        release_tx.send(())?;
+        assert_eq!(query.await??, vec![vec![SqlValue::Int(1)]]);
+        holder.join().map_err(|_| "the lock holder panicked")?;
+        Ok(())
+    }
 }
