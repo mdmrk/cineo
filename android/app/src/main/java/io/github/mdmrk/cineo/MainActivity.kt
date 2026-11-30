@@ -9,11 +9,6 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
@@ -35,6 +30,8 @@ import io.github.mdmrk.cineo.rust.remoteLink
 import io.github.mdmrk.cineo.rust.syncLink
 import io.github.mdmrk.cineo.ui.RemoteBar
 import io.github.mdmrk.cineo.ui.RemoteScreen
+import io.github.mdmrk.cineo.ui.rememberRemoteSheet
+import io.github.mdmrk.cineo.ui.remoteSheet
 import io.github.mdmrk.cineo.ui.LOCAL_NETWORK
 import io.github.mdmrk.cineo.ui.localNetworkAllowed
 import io.github.mdmrk.cineo.ui.remoteFailureText
@@ -199,6 +196,7 @@ class MainActivity : ComponentActivity() {
                         val images = remember(cineo) { Images(cineo) }
                         var page by rememberSaveable { mutableStateOf(Page.HOME) }
                         var remoteOpen by rememberSaveable { mutableStateOf(false) }
+                        val sheet = rememberRemoteSheet(remoteOpen)
                         val savedPages = rememberSaveableStateHolder()
                         val current = view
                         val playback = current?.playback
@@ -284,7 +282,7 @@ class MainActivity : ComponentActivity() {
                                     )
                                 }
                                 BackHandler(enabled = page != Page.HOME) { page = Page.HOME }
-                                Pages(page, { page = it }, bar = { RemoteBar(remote.takeIf { !remoteOpen }, cineo) { remoteOpen = true } }) { padding ->
+                                Pages(page, { page = it }, bar = { RemoteBar(remote.takeIf { !remoteOpen }, cineo, sheet) { remoteOpen = true } }) { padding ->
                                     val open = { poster: PosterView ->
                                         cineo.openDetail(poster.contentType, poster.id)
                                     }
@@ -321,14 +319,12 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                         }
-                        AnimatedVisibility(
-                            visible = remoteOpen && remote != null && playback == null && connecting == null,
-                            enter = slideInVertically { it } + fadeIn(),
-                            exit = slideOutVertically { it } + fadeOut(),
-                        ) {
+                        if (sheet.visible && playback == null && connecting == null) {
                             remote?.let { peer ->
-                                BackHandler { remoteOpen = false }
-                                RemoteScreen(peer, current.computers, cineo) { remoteOpen = false }
+                                Box(Modifier.fillMaxSize().remoteSheet(sheet)) {
+                                    BackHandler(enabled = remoteOpen) { remoteOpen = false }
+                                    RemoteScreen(peer, current.computers, cineo) { remoteOpen = false }
+                                }
                             }
                         }
                         if (current?.p2pPrompt == true) {

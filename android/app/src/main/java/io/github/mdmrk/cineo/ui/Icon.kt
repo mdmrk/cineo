@@ -45,5 +45,8 @@ enum class Icon(val regular: Char?, val filled: Char?, val shiftEm: Float = 0f) 
     DEVICE_MOBILE('\ue781', '\ue194'),
     CAST('\ue4a6', null),
     MAXIMIZE('\uec6e', null),
-    MINIMIZE('\uecdf', null);
+    MINIMIZE('\uecdf', null),
+    MINUS('\uece1', null),
+    PLUS('\ueeee', null),
+    GAUGE('\ue98e', null);
 }

@@ -22,6 +22,8 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -111,6 +113,7 @@ private const val DELAY_STEP_S = 0.1
 private val PULL_TO_CLOSE = 120.dp
 private const val PULL_CLOSE_VELOCITY = 1500f
 private val SPEEDS = listOf(0.5, 0.75, 1.0, 1.25, 1.5, 2.0)
+private val PickerPadding = PaddingValues(start = 14.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
 
 @Composable
 fun RemoteScreen(peer: RemotePeerView, computers: List<ComputerView>, cineo: Cineo, onBack: () -> Unit) {
@@ -228,12 +231,13 @@ fun RemoteScreen(peer: RemotePeerView, computers: List<ComputerView>, cineo: Cin
             .then(volumeKeys)
             .focusable(),
     ) {
-        Row(
-            Modifier.fillMaxWidth().padding(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(onClick = onBack) { CineoIcon(Icon.CHEVRON_DOWN, tint = Brand.TextBright, label = stringResource(R.string.back)) }
-            ComputerPicker(peer, computers) { cineo.remoteChoose(it.choice) }
+        Box(Modifier.fillMaxWidth().padding(8.dp), contentAlignment = Alignment.Center) {
+            IconButton(onClick = onBack, modifier = Modifier.align(Alignment.CenterStart)) {
+                CineoIcon(Icon.CHEVRON_DOWN, tint = Brand.TextBright, label = stringResource(R.string.back))
+            }
+            Box(Modifier.padding(horizontal = 48.dp)) {
+                ComputerPicker(peer, computers) { cineo.remoteChoose(it.choice) }
+            }
         }
         Column(
             Modifier
@@ -405,6 +409,7 @@ internal fun remoteFailureText(context: Context, failure: RemoteFailure): String
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Playing(playing: NowPlayingView, playedS: Double, send: (RemoteCommandView) -> Unit) {
     var seeking by remember { mutableStateOf<Float?>(null) }
@@ -443,13 +448,7 @@ private fun Playing(playing: NowPlayingView, playedS: Double, send: (RemoteComma
             onClick = { send(RemoteCommandView.Pause(!playing.paused)) },
             modifier = Modifier.size(80.dp).clip(CircleShape).background(Brand.Accent),
         ) {
-            CineoIcon(
-                if (playing.paused) Icon.PLAYER_PLAY else Icon.PLAYER_PAUSE,
-                filled = true,
-                tint = Brand.OnAccent,
-                size = 40.sp,
-                label = stringResource(if (playing.paused) R.string.play else R.string.pause),
-            )
+            PlayPauseIcon(playing.paused, Brand.OnAccent, 40.sp)
         }
         IconButton(onClick = { send(RemoteCommandView.SeekBy(SEEK_STEP_S)) }, modifier = Modifier.size(56.dp)) {
             CineoIcon(Icon.REWIND_FORWARD_10, tint = Brand.TextBright, size = 36.sp, label = pluralStringResource(R.plurals.seek_forward, step, step))
@@ -488,7 +487,11 @@ private fun Playing(playing: NowPlayingView, playedS: Double, send: (RemoteComma
             )
         }
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(
+        Modifier.fillMaxWidth().widthIn(max = 560.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         TrackPicker(
             label = stringResource(R.string.player_audio),
             icon = Icon.LANGUAGE,
@@ -533,6 +536,7 @@ private fun TrackPicker(
             onClick = { open = true },
             enabled = tracks.isNotEmpty(),
             modifier = Modifier.semantics { contentDescription = "$label: $current" },
+            contentPadding = PickerPadding,
         ) {
             CineoIcon(icon, tint = Brand.TextBright, size = 18.sp)
             Text(
@@ -569,8 +573,9 @@ private fun SpeedPicker(speed: Double, onPick: (Double) -> Unit) {
         if (value == 1.0) stringResource(R.string.remote_speed_normal) else "${value}×"
     }
     Box {
-        OutlinedButton(onClick = { open = true }) {
-            Text(speedText(speed), color = Brand.TextBright)
+        OutlinedButton(onClick = { open = true }, contentPadding = PickerPadding) {
+            CineoIcon(Icon.GAUGE, tint = Brand.TextBright, size = 18.sp)
+            Text(speedText(speed), color = Brand.TextBright, modifier = Modifier.padding(start = 6.dp))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             SPEEDS.forEach { value ->
@@ -605,7 +610,7 @@ private fun SubtitleDelay(delayS: Double, onSet: (Double) -> Unit) {
                 onClick = { onSet(rounded - DELAY_STEP_S) },
                 modifier = Modifier.size(48.dp).semantics { contentDescription = "$title −0.1 s" },
                 contentPadding = PaddingValues(0.dp),
-            ) { Text("−", color = Brand.TextBright, style = MaterialTheme.typography.titleLarge) }
+            ) { CineoIcon(Icon.MINUS, tint = Brand.TextBright, size = 20.sp) }
             TextButton(
                 onClick = { onSet(0.0) },
                 enabled = rounded != 0.0,
@@ -621,7 +626,7 @@ private fun SubtitleDelay(delayS: Double, onSet: (Double) -> Unit) {
                 onClick = { onSet(rounded + DELAY_STEP_S) },
                 modifier = Modifier.size(48.dp).semantics { contentDescription = "$title +0.1 s" },
                 contentPadding = PaddingValues(0.dp),
-            ) { Text("+", color = Brand.TextBright, style = MaterialTheme.typography.titleLarge) }
+            ) { CineoIcon(Icon.PLUS, tint = Brand.TextBright, size = 20.sp) }
         }
     }
 }
