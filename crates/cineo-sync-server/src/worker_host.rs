@@ -108,7 +108,7 @@ fn random53() -> i64 {
     if n == 0 { 1 } else { n }
 }
 
-fn to_worker(response: &Response) -> worker::Result<worker::Response> {
+fn to_worker(response: Response) -> worker::Result<worker::Response> {
     let headers = Headers::new();
     if !response.body.is_empty() {
         headers.set("content-type", "application/json")?;
@@ -119,7 +119,7 @@ fn to_worker(response: &Response) -> worker::Result<worker::Response> {
     Ok(worker::Response::builder()
         .with_status(response.status)
         .with_headers(headers)
-        .fixed(response.body.clone().into_bytes()))
+        .fixed(response.body.into_bytes()))
 }
 
 #[event(fetch)]
@@ -134,7 +134,7 @@ async fn fetch(
         .get("content-length")?
         .and_then(|v| v.parse::<usize>().ok());
     if declared.is_some_and(|len| len > MAX_BATCH_BYTES) {
-        return to_worker(&too_large);
+        return to_worker(too_large);
     }
     let method = match req.method() {
         worker::Method::Get => Method::Get,
@@ -148,13 +148,13 @@ async fn fetch(
     if let Some(id) = handler::claimed_space(authorization.as_deref()) {
         let key: String = id.iter().take(16).map(|b| format!("{b:02x}")).collect();
         if !allowed(&env, REQUESTS, key).await {
-            return to_worker(&Response::retry(429, "too many requests", LIMIT_RETRY_S));
+            return to_worker(Response::retry(429, "too many requests", LIMIT_RETRY_S));
         }
     }
     let ip = req.headers().get("cf-connecting-ip")?.unwrap_or_default();
     let body = req.bytes().await?;
     if body.len() > MAX_BATCH_BYTES {
-        return to_worker(&too_large);
+        return to_worker(too_large);
     }
     let request = Request {
         method,
@@ -173,7 +173,7 @@ async fn fetch(
     let db = D1Db(env.d1(DATABASE)?);
     let gate = AddressGate { env: &env, ip };
     let outcome = handler::handle(&db, &gate, &request, ctx).await;
-    to_worker(&outcome.response)
+    to_worker(outcome.response)
 }
 
 #[event(scheduled)]

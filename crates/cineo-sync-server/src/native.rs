@@ -240,7 +240,7 @@ async fn respond(
         .unwrap_or_else(PoisonError::into_inner)
         .request(ip, now);
     if let Err(after_s) = limited {
-        return to_http(&Response::retry(429, "too many requests", after_s));
+        return to_http(Response::retry(429, "too many requests", after_s));
     }
     let too_large = Response::error(413, "request too large");
     let declared = req
@@ -249,7 +249,7 @@ async fn respond(
         .and_then(|v| v.to_str().ok())
         .and_then(|v| v.parse::<usize>().ok());
     if declared.is_some_and(|len| len > MAX_BATCH_BYTES) {
-        return to_http(&too_large);
+        return to_http(too_large);
     }
     let method = match *req.method() {
         hyper::Method::GET => Method::Get,
@@ -270,8 +270,8 @@ async fn respond(
     let body = Limited::new(req.into_body(), MAX_BATCH_BYTES).collect();
     let body = match tokio::time::timeout(shared.options.read_timeout, body).await {
         Ok(Ok(body)) => body,
-        Ok(Err(_)) => return to_http(&too_large),
-        Err(_) => return to_http(&Response::error(408, "request timed out")),
+        Ok(Err(_)) => return to_http(too_large),
+        Err(_) => return to_http(Response::error(408, "request timed out")),
     };
     let request = Request {
         method,
@@ -296,7 +296,7 @@ async fn respond(
             .unwrap_or_else(PoisonError::into_inner)
             .created(ip, now);
     }
-    to_http(&outcome.response)
+    to_http(outcome.response)
 }
 
 struct AddressGate<'a> {
@@ -315,11 +315,12 @@ impl Gate for AddressGate<'_> {
     }
 }
 
-fn to_http(response: &Response) -> hyper::Response<Full<Bytes>> {
-    let mut http = hyper::Response::new(Full::new(Bytes::from(response.body.clone())));
+fn to_http(response: Response) -> hyper::Response<Full<Bytes>> {
+    let has_body = !response.body.is_empty();
+    let mut http = hyper::Response::new(Full::new(Bytes::from(response.body)));
     *http.status_mut() =
         hyper::StatusCode::from_u16(response.status).unwrap_or(hyper::StatusCode::OK);
-    if !response.body.is_empty() {
+    if has_body {
         http.headers_mut()
             .insert(CONTENT_TYPE, HeaderValue::from_static("application/json"));
     }
