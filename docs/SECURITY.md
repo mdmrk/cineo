@@ -256,7 +256,12 @@ Sync is off by default.
   (`behind_a_proxy_the_forwarded_address_is_limited`). A deleted space
   stays deleted (`a_deleted_space_is_gone_and_cannot_come_back`), and
   spaces without a write for 365 days are swept
-  (`idle_spaces_and_deletion_markers_are_swept`). The binary serves plain
+  (`idle_spaces_and_deletion_markers_are_swept`). The native host closes a
+  connection whose headers take more than 20 seconds
+  (`a_client_that_never_ends_its_headers_is_disconnected`), answers 408 to
+  a body that takes longer (`a_body_that_never_arrives_is_refused`), keeps
+  at most 512 connections open, and waits 100 ms after a failed `accept`
+  (`an_accept_error_pauses_before_the_next_try`). The binary serves plain
   HTTP and is meant to sit behind a TLS reverse proxy
   ([SYNC_SERVER.md](SYNC_SERVER.md)). The Cloudflare Worker host has the
   same checks; its rate limits are Cloudflare's approximate, per-location

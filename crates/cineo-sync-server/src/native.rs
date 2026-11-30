@@ -9,10 +9,11 @@ use cineo_core::sync::protocol::{MAX_BATCH_BYTES, WORK_BITS, WORK_HEADER};
 use http_body_util::{BodyExt as _, Full, Limited};
 use hyper::body::Incoming;
 use hyper::header::{AUTHORIZATION, CONTENT_LENGTH, CONTENT_TYPE, HeaderValue, RETRY_AFTER};
-use hyper_util::rt::TokioIo;
+use hyper_util::rt::{TokioIo, TokioTimer};
 use rusqlite::types::{ToSqlOutput, ValueRef};
 use rusqlite::{Connection, ToSql, params_from_iter};
 use tokio::net::TcpListener;
+use tokio::task::JoinSet;
 use tracing::{debug, warn};
 
 use crate::db::{Db, DbError, SqlValue, Statement};
@@ -20,6 +21,8 @@ use crate::handler::{self, Context, Gate, Method, Request, Response};
 use crate::limit::RateLimiter;
 
 const SWEEP_EVERY: Duration = Duration::from_secs(3600);
+const MAX_CONNECTIONS: usize = 512;
+const ACCEPT_PAUSE: Duration = Duration::from_millis(100);
 
 #[derive(Debug)]
 pub struct SqliteDb {
@@ -127,6 +130,7 @@ fn execute_batch(conn: &mut Connection, statements: &[Statement]) -> Result<Vec<
 pub struct ServeOptions {
     pub trust_forwarded_for: bool,
     pub clock: fn() -> u64,
+    pub read_timeout: Duration,
 }
 
 impl Default for ServeOptions {
@@ -134,6 +138,7 @@ impl Default for ServeOptions {
         Self {
             trust_forwarded_for: false,
             clock: system_ms,
+            read_timeout: Duration::from_secs(20),
         }
     }
 }
@@ -160,27 +165,43 @@ pub async fn serve(listener: TcpListener, db: Arc<SqliteDb>, options: ServeOptio
         limiter: Mutex::new(RateLimiter::default()),
         options,
     });
+    let mut connections = JoinSet::new();
     loop {
-        let (stream, peer) = match listener.accept().await {
-            Ok(conn) => conn,
-            Err(err) => {
-                warn!(%err, "accepting a sync connection failed");
-                continue;
-            }
+        let Some((stream, peer)) = accept_or_pause(listener.accept().await).await else {
+            continue;
         };
+        while connections.try_join_next().is_some() {}
+        if connections.len() >= MAX_CONNECTIONS {
+            debug!("too many sync connections; one was closed");
+            continue;
+        }
         let shared = Arc::clone(&shared);
-        tokio::spawn(async move {
+        connections.spawn(async move {
+            let read_timeout = shared.options.read_timeout;
             let service = hyper::service::service_fn(move |req| {
                 let shared = Arc::clone(&shared);
                 async move { Ok::<_, Infallible>(respond(&shared, req, peer).await) }
             });
             if let Err(err) = hyper::server::conn::http1::Builder::new()
+                .timer(TokioTimer::new())
+                .header_read_timeout(read_timeout)
                 .serve_connection(TokioIo::new(stream), service)
                 .await
             {
                 debug!(%err, "sync connection ended");
             }
         });
+    }
+}
+
+async fn accept_or_pause<T>(accepted: std::io::Result<T>) -> Option<T> {
+    match accepted {
+        Ok(conn) => Some(conn),
+        Err(err) => {
+            warn!(%err, "accepting a sync connection failed");
+            tokio::time::sleep(ACCEPT_PAUSE).await;
+            None
+        }
     }
 }
 
@@ -246,11 +267,11 @@ async fn respond(
     };
     let authorization = header(AUTHORIZATION.as_str());
     let work = header(WORK_HEADER);
-    let Ok(body) = Limited::new(req.into_body(), MAX_BATCH_BYTES)
-        .collect()
-        .await
-    else {
-        return to_http(&too_large);
+    let body = Limited::new(req.into_body(), MAX_BATCH_BYTES).collect();
+    let body = match tokio::time::timeout(shared.options.read_timeout, body).await {
+        Ok(Ok(body)) => body,
+        Ok(Err(_)) => return to_http(&too_large),
+        Err(_) => return to_http(&Response::error(408, "request timed out")),
     };
     let request = Request {
         method,
@@ -316,8 +337,62 @@ mod tests {
     use std::sync::{Arc, PoisonError};
     use std::time::Duration;
 
-    use super::SqliteDb;
+    use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
+    use tokio::net::{TcpListener, TcpStream};
+
+    use super::{ACCEPT_PAUSE, ServeOptions, SqliteDb, accept_or_pause, serve};
     use crate::db::{Db, SqlValue, Statement};
+
+    async fn start(read_timeout: Duration) -> Result<TcpStream, Box<dyn Error>> {
+        let listener = TcpListener::bind("127.0.0.1:0").await?;
+        let address = listener.local_addr()?;
+        let options = ServeOptions {
+            read_timeout,
+            ..ServeOptions::default()
+        };
+        tokio::spawn(serve(
+            listener,
+            Arc::new(SqliteDb::open_in_memory()?),
+            options,
+        ));
+        Ok(TcpStream::connect(address).await?)
+    }
+
+    #[tokio::test]
+    async fn an_accept_error_pauses_before_the_next_try() {
+        let started = std::time::Instant::now();
+        let accepted = accept_or_pause::<()>(Err(std::io::Error::other("no descriptors"))).await;
+        assert_eq!(accepted, None);
+        assert!(started.elapsed() >= ACCEPT_PAUSE);
+    }
+
+    #[tokio::test]
+    async fn a_client_that_never_ends_its_headers_is_disconnected() -> Result<(), Box<dyn Error>> {
+        let mut stream = start(Duration::from_millis(100)).await?;
+        stream
+            .write_all(b"GET /v1/info HTTP/1.1\r\nhost: sync\r\n")
+            .await?;
+        let mut answer = Vec::new();
+        let read = tokio::time::timeout(Duration::from_secs(5), stream.read_to_end(&mut answer));
+        assert!(read.await.is_ok(), "the connection stayed open");
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn a_body_that_never_arrives_is_refused() -> Result<(), Box<dyn Error>> {
+        let mut stream = start(Duration::from_millis(100)).await?;
+        stream
+            .write_all(b"POST /v1/records HTTP/1.1\r\nhost: sync\r\ncontent-length: 10\r\n\r\n{}")
+            .await?;
+        let mut answer = [0; 64];
+        let read = tokio::time::timeout(Duration::from_secs(5), stream.read(&mut answer)).await??;
+        assert!(
+            answer[..read].starts_with(b"HTTP/1.1 408"),
+            "{:?}",
+            String::from_utf8_lossy(&answer[..read])
+        );
+        Ok(())
+    }
 
     #[tokio::test]
     async fn a_query_waiting_for_the_database_leaves_the_runtime_free() -> Result<(), Box<dyn Error>>

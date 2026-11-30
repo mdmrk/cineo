@@ -44,6 +44,10 @@ space. Each client address may make 120 requests a minute and create 10
 spaces an hour. A space without a write for 365 days is deleted, checked
 every hour.
 
+A connection whose request headers take more than 20 seconds is closed, a
+request body that takes longer is refused with 408, and at most 512
+connections are open at once; further ones are closed as they arrive.
+
 ## Data and backups
 
 All data is in the `--database` file (SQLite in WAL mode, so also its
