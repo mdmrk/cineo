@@ -10,9 +10,11 @@ import android.os.Bundle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
+import androidx.core.util.Consumer
 import io.github.mdmrk.cineo.ui.ConnectingScreen
 import io.github.mdmrk.cineo.ui.P2pPrompt
 import androidx.activity.ComponentActivity
@@ -194,6 +196,11 @@ class MainActivity : ComponentActivity() {
                         val view by app.view.collectAsStateWithLifecycle()
                         val player = started.player
                         val images = remember(cineo) { Images(cineo) }
+                        DisposableEffect(images) {
+                            val trim = Consumer<Int> { images.trim(it) }
+                            addOnTrimMemoryListener(trim)
+                            onDispose { removeOnTrimMemoryListener(trim) }
+                        }
                         var page by rememberSaveable { mutableStateOf(Page.HOME) }
                         var remoteOpen by rememberSaveable { mutableStateOf(false) }
                         val sheet = rememberRemoteSheet(remoteOpen)

@@ -1,5 +1,6 @@
 package io.github.mdmrk.cineo.ui
 
+import android.content.ComponentCallbacks2
 import android.graphics.BitmapFactory
 import android.util.LruCache
 import androidx.compose.animation.core.RepeatMode
@@ -38,6 +39,12 @@ private const val MAX_CACHE_BYTES = 128L * 1024 * 1024
 
 internal fun cacheBytes(heapBytes: Long): Int = (heapBytes / 4).coerceIn(MIN_CACHE_BYTES, MAX_CACHE_BYTES).toInt()
 
+internal fun cacheAfterTrim(level: Int, maxBytes: Int): Int = when {
+    level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND -> 0
+    level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN -> maxBytes / 2
+    else -> maxBytes
+}
+
 internal class Decoded<T>(val image: T, val width: Int, val full: Boolean) {
     fun serves(wanted: Int) = full || width >= wanted
 }
@@ -58,6 +65,10 @@ class Images(private val cineo: Cineo) {
         val decoded = withContext(Dispatchers.Default) { decode(bytes, width) } ?: return null
         if (cache.get(url)?.serves(decoded.width) != true) cache.put(url, decoded)
         return decoded.image
+    }
+
+    fun trim(level: Int) {
+        cache.trimToSize(cacheAfterTrim(level, cache.maxSize()))
     }
 }
 
