@@ -626,7 +626,9 @@ fn volume_slider(
     now: f64,
     out: &mut Vec<PlayerCommand>,
 ) {
-    let response = ui.interact(rect, ui.scope_id().with("volume"), Sense::click_and_drag());
+    let response = ui
+        .interact(rect, ui.scope_id().with("volume"), Sense::click_and_drag())
+        .on_hover_cursor(CursorIcon::PointingHand);
     if let Some(pos) = response.interact_pointer_pos()
         && (response.dragged() || response.clicked())
     {
