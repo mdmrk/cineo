@@ -294,6 +294,67 @@ fn the_next_episode_counts_down_only_with_binge_watching_and_its_stream() {
 }
 
 #[test]
+fn the_next_episode_card_keeps_the_show_background_behind_its_thumbnail() {
+    let mut state = series_playing(true);
+    update(&mut state, episode_progress(60_000));
+    let next = state.playing.as_ref().and_then(|p| p.next.as_ref()).unwrap();
+    assert_eq!(next.image, None);
+    assert_eq!(
+        next.background.as_ref().map(url::Url::as_str),
+        Some("https://images.example/b/10.jpg")
+    );
+}
+
+#[test]
+fn a_series_sent_from_the_phone_binges_into_the_next_episode() {
+    let phone = series_playing(true);
+    let sent = cineo_core::app::sent_play(&phone, 0, 1).unwrap();
+    let (mut computer, _) = restored();
+    let effects = update(&mut computer, Action::PlaySent(Box::new(sent)));
+    assert!(play_effect(&effects).is_some(), "{effects:?}");
+    let Some(Effect::FetchMeta { addon, path }) = effects
+        .iter()
+        .find(|e| matches!(e, Effect::FetchMeta { .. }))
+        .cloned()
+    else {
+        panic!("the computer asks for the show's episodes: {effects:?}");
+    };
+    let meta = parse_meta_response(&fixture("basic/meta-series.json"))
+        .unwrap()
+        .value;
+    update(
+        &mut computer,
+        Action::MetaLoaded {
+            addon,
+            path,
+            result: Ok(Box::new(meta)),
+        },
+    );
+    let effects = update(&mut computer, episode_progress(60_000));
+    let Some(Effect::FetchStreams { addon, path }) = effects
+        .iter()
+        .find(|e| matches!(e, Effect::FetchStreams { .. }))
+        .cloned()
+    else {
+        panic!("{effects:?}");
+    };
+    assert_eq!(path.id, "tt0000010:1:2");
+    update(
+        &mut computer,
+        Action::StreamsLoaded {
+            addon,
+            path,
+            result: Ok(binge_streams("e2")),
+        },
+    );
+    assert!(computer.counts_down_to_next());
+    update(&mut computer, episode_progress(990_000));
+    let effects = update(&mut computer, Action::PlaybackEnded);
+    let play = play_effect(&effects).expect("the next episode plays");
+    assert_eq!(play.url.as_str(), "https://media.example/e2-1080.mp4");
+}
+
+#[test]
 fn a_stream_that_ends_early_does_not_binge_into_the_next_episode() {
     let mut state = series_playing(true);
     let effects = update(&mut state, episode_progress(20_000));

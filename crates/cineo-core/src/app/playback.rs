@@ -320,6 +320,9 @@ pub(super) fn play_sent(state: &mut State, sent: SentPlay) -> Vec<Effect> {
     }
     preview.logo = saved.logo;
     preview.background = saved.background;
+    let meta_request = plan::meta_candidates(&state.addons, &content_type, &meta_id)
+        .into_iter()
+        .next();
     let start = Start {
         title: Some(saved.title),
         content_type,
@@ -331,7 +334,12 @@ pub(super) fn play_sent(state: &mut State, sent: SentPlay) -> Vec<Effect> {
         addon: saved.addon,
         stream: saved.stream,
     };
-    start_stream(state, start, url, torrent)
+    let mut effects = start_stream(state, start, url, torrent);
+    if let Some(playing) = state.playing.as_mut() {
+        playing.meta_request.clone_from(&meta_request);
+    }
+    effects.extend(meta_request.map(|(addon, path)| Effect::FetchMeta { addon, path }));
+    effects
 }
 
 pub(super) fn resume(state: &mut State, meta_id: &str) -> Vec<Effect> {
@@ -414,10 +422,8 @@ pub(super) fn check_next(state: &mut State, now_ms: u64) -> Vec<Effect> {
         .collect();
     playing.next = Some(NextVideo {
         title: episode_title(&video),
-        image: video
-            .thumbnail
-            .clone()
-            .or_else(|| meta.preview.background.clone()),
+        image: video.thumbnail.clone(),
+        background: meta.preview.background.clone(),
         video,
         path,
         stream: None,

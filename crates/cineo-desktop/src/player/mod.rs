@@ -170,6 +170,7 @@ pub struct Playback<'a> {
 pub struct NextUp<'a> {
     pub title: &'a str,
     pub image: Option<&'a str>,
+    pub background: Option<&'a str>,
     pub auto: bool,
 }
 

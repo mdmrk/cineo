@@ -191,6 +191,12 @@ The full evidence for the rows above whose notes do not fit in the table.
   next episode's stream found
   (`the_next_episode_counts_down_only_with_binge_watching_and_its_stream`,
   `the_next_episode_card_plays_it_on_its_own_only_when_asked_to`).
+- A series sent from the phone with the remote control fetches its episodes
+  on the computer and binges like one started there
+  (`a_series_sent_from_the_phone_binges_into_the_next_episode`).
+- The next-episode card shows the show's background, with the episode
+  thumbnail over it when the addon gives one and it loads
+  (`the_next_episode_card_keeps_the_show_background_behind_its_thumbnail`).
 - Next to play/pause, a next-episode button shows only when there is a next
   episode and plays it
   (`the_next_button_shows_only_when_something_plays_next`).

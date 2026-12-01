@@ -360,7 +360,7 @@ pub(super) fn next_popup(
         .show(ui.ctx(), |ui| {
             let radius = CornerRadius::same(theme::RADIUS);
             ui.painter().rect_filled(card, radius, theme::PANEL);
-            if let Some(image) = next.image {
+            for image in [next.background, next.image].into_iter().flatten() {
                 paint_cover(ui, image, card, radius, Color32::WHITE, 0.5, true);
             }
             ui.painter()

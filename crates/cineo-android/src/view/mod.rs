@@ -96,6 +96,7 @@ pub struct PlaybackView {
 pub struct NextView {
     pub title: String,
     pub image: Option<String>,
+    pub background: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
@@ -276,6 +277,7 @@ pub(crate) fn view(state: &State, playing: Option<&ArtView>, filter: &StreamFilt
                 .map(|n| NextView {
                     title: n.title.clone(),
                     image: n.image.as_ref().map(ToString::to_string),
+                    background: n.background.as_ref().map(ToString::to_string),
                 }),
             auto_next: state.counts_down_to_next(),
             next_notice_s: next_notice_s(state.settings.next_video_notice),

@@ -131,6 +131,7 @@ fn next_harness(next: bool, auto: bool) -> Harness<'static, (Status, Controls, S
                     next: next.then_some(NextUp {
                         title: "Episode 2",
                         image: None,
+                        background: None,
                         auto,
                     }),
                     torrent: None,

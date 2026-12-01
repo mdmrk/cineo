@@ -208,6 +208,7 @@ pub struct NextVideo {
     pub video: Video,
     pub title: String,
     pub image: Option<Url>,
+    pub background: Option<Url>,
     pub path: Option<ResourcePath>,
     pub stream: Option<Stream>,
 }

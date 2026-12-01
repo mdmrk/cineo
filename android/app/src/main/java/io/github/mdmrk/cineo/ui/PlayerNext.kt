@@ -64,6 +64,7 @@ internal fun NextEpisode(
             .background(Brand.Panel)
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
     ) {
+        NetImage(images, next.background, 280.dp, Modifier.fillMaxSize())
         NetImage(images, next.image, 280.dp, Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f)))
         IconButton(onClick = { dismissed = true }, modifier = Modifier.align(Alignment.TopEnd)) {
