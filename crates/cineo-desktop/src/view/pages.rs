@@ -4,8 +4,8 @@ use super::cards::{
 };
 use super::icons::{Icon, append_icon, paint_icon};
 use super::widgets::{
-    clear_button, empty, faint, gradient, icon_button, loading_screen, page_title, paint_spinner,
-    primary, section,
+    clear_button, column_span, empty, faint, gradient, icon_button, loading_screen, page_title,
+    paint_spinner, primary, section,
 };
 use super::{Page, SEARCH_DEBOUNCE, ViewState, go, open_detail, problem_text};
 use crate::i18n::{Text, pt, t};
@@ -21,10 +21,6 @@ use eframe::egui::{
 use std::time::Duration;
 
 pub(super) fn board_page(ui: &mut Ui, state: &State, view: &mut ViewState, out: &mut Vec<Action>) {
-    if let Some(item) = featured(&state.board) {
-        featured_banner(ui, item, out);
-        ui.add_space(theme::SECTION_GAP);
-    }
     let resume = continue_watching(&state.library, state.settings.watched_at);
     if !resume.is_empty() {
         section(ui, &t!("Continue watching"), |_| {});
@@ -50,24 +46,48 @@ pub(super) fn board_page(ui: &mut Ui, state: &State, view: &mut ViewState, out: 
     }
 }
 
-const BANNER_PAD: f32 = 24.0;
-const BANNER_LOGO: Vec2 = vec2(260.0, 88.0);
+const BANNER_LOGO: Vec2 = vec2(340.0, 120.0);
+const BANNER_TURN: f64 = 8.0;
+const BANNER_OVERLAP: f32 = 24.0;
 
-fn featured_banner(ui: &mut Ui, item: &MetaPreview, out: &mut Vec<Action>) {
+#[derive(Clone, Copy, Default)]
+struct Carousel {
+    index: usize,
+    since: f64,
+}
+
+pub(super) fn featured_banner(ui: &mut Ui, state: &State, out: &mut Vec<Action>) -> bool {
+    let items = featured(&state.board);
+    if items.is_empty() {
+        return false;
+    }
     let width = ui.available_width();
-    let height = (width * 0.4).clamp(260.0, 420.0);
+    let height = (width * 0.42).clamp(320.0, 560.0);
     let (rect, response) = ui.allocate_exact_size(vec2(width, height), Sense::click());
+    let id = response.id.with("carousel");
+    let now = ui.input(|i| i.time);
+    let mut carousel = ui.data(|d| d.get_temp::<Carousel>(id)).unwrap_or(Carousel {
+        index: 0,
+        since: now,
+    });
+    carousel.index %= items.len();
+    if response.contains_pointer() || items.len() == 1 {
+        carousel.since = now;
+    } else if now - carousel.since >= BANNER_TURN {
+        carousel.index = (carousel.index + 1) % items.len();
+        carousel.since = now;
+    }
+    let item = items[carousel.index];
     response.widget_info(|| WidgetInfo::labeled(Role::Button, true, &item.name));
     let mut open = response.clicked();
+    let content = column_span(rect);
     if ui.is_rect_visible(rect) {
-        let radius = CornerRadius::same(theme::RADIUS);
-        ui.painter().rect_filled(rect, radius, theme::PANEL);
         if let Some(background) = &item.background {
             paint_cover(
                 ui,
                 background.as_str(),
                 rect,
-                radius,
+                CornerRadius::ZERO,
                 theme::BACKDROP_TINT,
                 0.25,
                 true,
@@ -75,20 +95,23 @@ fn featured_banner(ui: &mut Ui, item: &MetaPreview, out: &mut Vec<Action>) {
         }
         gradient(
             ui,
-            Rect::from_min_max(pos2(rect.min.x, rect.center().y), rect.max),
+            Rect::from_min_max(pos2(rect.min.x, rect.min.y + rect.height() * 0.3), rect.max),
             Color32::TRANSPARENT,
             theme::BG,
             false,
         );
         gradient(
             ui,
-            Rect::from_min_size(rect.min, vec2(rect.width() * 0.6, rect.height())),
-            theme::BG.gamma_multiply(0.85),
+            Rect::from_min_max(
+                rect.min,
+                pos2(content.min + content.span() * 0.65, rect.max.y),
+            ),
+            theme::BG.gamma_multiply(0.9),
             Color32::TRANSPARENT,
             true,
         );
-        let left = rect.min.x + BANNER_PAD;
-        let text_width = (rect.width() * 0.6 - BANNER_PAD).max(1.0);
+        let left = content.min;
+        let text_width = (content.span() * 0.5).max(1.0);
         let label = t!("Details");
         let mut job = LayoutJob::default();
         append_icon(&mut job, Icon::Named("info-circle"), 16.0, theme::BG);
@@ -98,10 +121,9 @@ fn featured_banner(ui: &mut Ui, item: &MetaPreview, out: &mut Vec<Action>) {
             TextFormat::simple(theme::strong(), theme::BG),
         );
         let galley = ui.painter().layout_job(job);
-        let button = Rect::from_min_size(
-            pos2(left, rect.max.y - BANNER_PAD - 32.0),
-            vec2(galley.size().x + 28.0, 32.0),
-        );
+        let base = rect.max.y - BANNER_OVERLAP - theme::SECTION_GAP;
+        let button =
+            Rect::from_min_size(pos2(left, base - 36.0), vec2(galley.size().x + 32.0, 36.0));
         let details = ui
             .interact(button, response.id.with("details"), Sense::click())
             .on_hover_cursor(egui::CursorIcon::PointingHand);
@@ -111,24 +133,37 @@ fn featured_banner(ui: &mut Ui, item: &MetaPreview, out: &mut Vec<Action>) {
         } else {
             theme::TEXT_BRIGHT
         };
+        let radius = CornerRadius::same(theme::RADIUS);
         let painter = ui.painter();
         painter.rect_filled(button, radius, fill);
         painter.galley(button.center() - galley.size() / 2.0, galley, theme::BG);
         open |= details.clicked();
-        let mut bottom = button.min.y - 12.0;
-        if let Some(facts) = banner_facts(item) {
-            let mut facts = facts;
+        let mut bottom = button.min.y - 16.0;
+        if let Some(description) = &item.description {
+            let mut job = LayoutJob::simple(
+                description.clone(),
+                theme::reading(),
+                theme::TEXT,
+                text_width,
+            );
+            job.wrap.max_rows = 2;
+            let galley = painter.layout_job(job);
+            bottom -= galley.size().y;
+            painter.galley(pos2(left, bottom), galley, theme::TEXT);
+            bottom -= 10.0;
+        }
+        if let Some(mut facts) = banner_facts(item) {
             facts.wrap.max_width = text_width;
             facts.wrap.max_rows = 1;
             let galley = painter.layout_job(facts);
             bottom -= galley.size().y;
             painter.galley(pos2(left, bottom), galley, theme::TEXT);
-            bottom -= 10.0;
+            bottom -= 12.0;
         }
         if !banner_logo(ui, item, pos2(left, bottom)) {
             let mut job = LayoutJob::simple(
                 item.name.clone(),
-                theme::title(),
+                FontId::new(40.0, theme::strong_family()),
                 theme::TEXT_BRIGHT,
                 text_width,
             );
@@ -138,11 +173,67 @@ fn featured_banner(ui: &mut Ui, item: &MetaPreview, out: &mut Vec<Action>) {
             ui.painter()
                 .galley(pos2(left, top), galley, theme::TEXT_BRIGHT);
         }
+        if items.len() > 1 {
+            let dots = banner_dots(ui, &items, carousel.index, (content.max, base - 18.0), id);
+            if let Some(picked) = dots {
+                carousel = Carousel {
+                    index: picked,
+                    since: now,
+                };
+            }
+        }
+    }
+    ui.data_mut(|d| d.insert_temp(id, carousel));
+    if items.len() > 1 {
+        let left = BANNER_TURN - (now - carousel.since);
+        ui.ctx()
+            .request_repaint_after(Duration::from_secs_f64(left.max(0.1)));
     }
     if open {
         out.push(open_detail(item));
     }
     response.on_hover_cursor(egui::CursorIcon::PointingHand);
+    ui.add_space(-BANNER_OVERLAP);
+    true
+}
+
+fn banner_dots(
+    ui: &Ui,
+    items: &[&MetaPreview],
+    current: usize,
+    (right, center_y): (f32, f32),
+    id: egui::Id,
+) -> Option<usize> {
+    const DOT: Vec2 = vec2(28.0, 4.0);
+    const HIT: Vec2 = vec2(28.0, 20.0);
+    const SPACING: f32 = 6.0;
+    let count = items.len() as f32;
+    let start = right - count * DOT.x - (count - 1.0) * SPACING;
+    let mut picked = None;
+    for (index, item) in items.iter().enumerate() {
+        let x = start + index as f32 * (DOT.x + SPACING);
+        let hit = Rect::from_min_size(pos2(x, center_y - HIT.y / 2.0), HIT);
+        let dot = ui
+            .interact(hit, id.with(index), Sense::click())
+            .on_hover_cursor(egui::CursorIcon::PointingHand);
+        dot.widget_info(|| WidgetInfo::selected(Role::Button, true, index == current, &item.name));
+        let color = if index == current {
+            theme::TEXT_BRIGHT
+        } else if dot.hovered() {
+            theme::TEXT
+        } else {
+            theme::TEXT_FAINT
+        };
+        ui.painter().rect_filled(
+            Rect::from_center_size(hit.center(), DOT),
+            CornerRadius::same(2),
+            color,
+        );
+        if dot.clicked() {
+            picked = Some(index);
+        }
+    }
+    picked
 }
 
 fn banner_logo(ui: &Ui, item: &MetaPreview, bottom_left: egui::Pos2) -> bool {

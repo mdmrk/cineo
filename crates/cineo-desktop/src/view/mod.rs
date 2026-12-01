@@ -1,6 +1,6 @@
 use self::addons::addons_page;
 use self::detail::{detail_page, source_name};
-use self::pages::{board_page, catalog_page, library_page, search_page};
+use self::pages::{board_page, catalog_page, featured_banner, library_page, search_page};
 use self::sidebar::sidebar;
 use self::widgets::column;
 use crate::i18n::{self, Locale, Text, pt, t};
@@ -268,7 +268,11 @@ pub fn show(ui: &mut Ui, state: &State, view: &mut ViewState) -> Vec<Action> {
                             &mut out,
                         );
                     } else {
-                        ui.add_space(theme::PAGE_MARGIN);
+                        let banner =
+                            view.page == Page::Board && featured_banner(ui, state, &mut out);
+                        if !banner {
+                            ui.add_space(theme::PAGE_MARGIN);
+                        }
                         column(ui, |ui| match view.page {
                             Page::Board => board_page(ui, state, view, &mut out),
                             Page::Catalog => catalog_page(ui, state, view, &mut out),

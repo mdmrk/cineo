@@ -4,8 +4,8 @@ use crate::i18n::{pt, t};
 use crate::{brand, theme};
 use eframe::egui::{
     self, Align, Button, Color32, CornerRadius, FontId, Frame, Label, Layout, Margin, Mesh, Modal,
-    Pos2, Rect, Response, RichText, Role, Sense, Spinner, Stroke, TextFormat, Ui, UiBuilder, Vec2,
-    WidgetInfo, pos2, text::LayoutJob, vec2,
+    Pos2, Rangef, Rect, Response, RichText, Role, Sense, Spinner, Stroke, TextFormat, Ui,
+    UiBuilder, Vec2, WidgetInfo, pos2, text::LayoutJob, vec2,
 };
 
 pub(crate) fn dialog(
@@ -61,18 +61,19 @@ pub(crate) fn compact(ctx: &egui::Context) -> bool {
 
 pub(super) fn column<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
     let available = ui.available_rect_before_wrap();
-    let margin = theme::PAGE_MARGIN;
-    let width = (available.width() - 2.0 * margin).clamp(0.0, theme::CONTENT_MAX_WIDTH);
-    let left = available.min.x + (available.width() - width) / 2.0;
-    let rect = Rect::from_min_max(
-        pos2(left, available.min.y),
-        pos2(left + width, available.max.y),
-    );
+    let span = column_span(available);
+    let rect = Rect::from_x_y_ranges(span, available.y_range());
     ui.scope_builder(UiBuilder::new().max_rect(rect), |ui| {
-        ui.set_width(width);
+        ui.set_width(span.span());
         add(ui)
     })
     .inner
+}
+
+pub(super) fn column_span(available: Rect) -> Rangef {
+    let width = (available.width() - 2.0 * theme::PAGE_MARGIN).clamp(0.0, theme::CONTENT_MAX_WIDTH);
+    let left = available.min.x + (available.width() - width) / 2.0;
+    Rangef::new(left, left + width)
 }
 
 pub(crate) fn page_title(ui: &mut Ui, text: &str, dek: Option<&str>) {
