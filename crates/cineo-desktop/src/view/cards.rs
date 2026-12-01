@@ -103,7 +103,8 @@ pub(super) fn poster_strip(
     );
     let max_offset = (output.content_size.x - inner.width()).max(0.0);
     let offset = output.state.clamped_offset().x;
-    let hovered = ui.rect_contains_pointer(inner);
+    let visible = inner.intersect(ui.clip_rect());
+    let hovered = visible.height() >= PAGER.y && ui.rect_contains_pointer(visible);
     let shown = ui
         .ctx()
         .animate_bool_with_time(id.with("arrows"), hovered, theme::ANIM);
@@ -111,7 +112,7 @@ pub(super) fn poster_strip(
         return;
     }
     let page = inner.width() * 0.85;
-    let y = inner.center().y;
+    let y = visible.center().y;
     if offset > 1.0 && pager(ui, id, pos2(inner.min.x + 22.0, y), false, shown).clicked() {
         ui.data_mut(|d| d.insert_temp(id, page));
     }
@@ -122,8 +123,10 @@ pub(super) fn poster_strip(
     }
 }
 
+const PAGER: Vec2 = vec2(34.0, 56.0);
+
 fn pager(ui: &Ui, strip: egui::Id, center: Pos2, right: bool, opacity: f32) -> Response {
-    let rect = Rect::from_center_size(center, vec2(34.0, 56.0));
+    let rect = Rect::from_center_size(center, PAGER);
     let label = if right {
         t!("Scroll right")
     } else {
