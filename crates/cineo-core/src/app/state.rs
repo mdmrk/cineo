@@ -127,6 +127,20 @@ pub struct SubtitleGroup {
     pub subtitles: Loadable<Vec<Subtitle>>,
 }
 
+pub fn discover_genres(state: &State) -> Option<(&[String], bool)> {
+    let target = state.discover.target.as_ref()?;
+    let genre = state
+        .addons
+        .iter()
+        .find(|a| a.transport == target.addon)?
+        .manifest
+        .catalog(&target.path.content_type, &target.path.id)?
+        .extra
+        .iter()
+        .find(|e| e.name == "genre" && !e.options.is_empty())?;
+    Some((&genre.options, genre.is_required))
+}
+
 pub fn featured(board: &[Row]) -> Option<&MetaPreview> {
     board
         .iter()

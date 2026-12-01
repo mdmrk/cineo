@@ -309,7 +309,6 @@ fn the_interface_scale_sets_the_zoom_and_keys_do_not_change_it() {
 fn the_start_page_setting_picks_the_first_page() {
     assert_eq!(Page::from(StartPage::Home), Page::Board);
     assert_eq!(Page::from(StartPage::Library), Page::Library);
-    assert_eq!(Page::from(StartPage::Discover), Page::Discover);
 }
 
 #[test]

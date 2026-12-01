@@ -434,7 +434,7 @@ and result in the PR.
 | 7   | Seek to ~10 minutes, wait 10 s, press Back                                         | Board shows "Continue watching" with a progress bar                                          |
 | 8   | Quit Cineo, start it again with the same `--data-dir`                              | Addons (in order) and Continue watching are back                                             |
 | 9   | Open the item from Continue watching → Play                                        | Playback resumes at ~10 minutes                                                              |
-| 10  | Discover → pick "Popular — Cinemeta", a genre, "Load more"                         | Items change with the genre; more items append                                               |
+| 10  | Home → "See all" on "Popular Movies", pick a genre, scroll down                    | Items change with the genre; more items append                                               |
 | 11  | Open a series → choose a season → an episode                                       | Episode list for that season; streams load for the episode                                   |
 | 12  | Torrent streams                                                                    | See [Torrents](#torrents)                                                                    |
 | 13  | Library → Remove the item                                                          | It disappears, and stays gone after a restart                                                |

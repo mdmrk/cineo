@@ -41,6 +41,7 @@ impl Shell {
         match msg {
             Msg::Action(action) => self.dispatch(action),
             Msg::OpenDetail { content_type, id } => self.open_detail(content_type, id),
+            Msg::OpenCatalog(key) => self.open_catalog(&key),
             Msg::Notice(notice) => self.state.notice = Some(notice),
             Msg::LoadSubtitle(url) => self.load_subtitle(url),
             Msg::SubtitleFetched { url, result } => self.subtitle_fetched(&url, result),
@@ -98,6 +99,24 @@ impl Shell {
             content_type,
             id,
             preview,
+        });
+    }
+
+    fn open_catalog(&mut self, key: &str) {
+        let Some(target) = self
+            .state
+            .board
+            .iter()
+            .map(|row| &row.target)
+            .find(|target| crate::view::key(target) == key)
+            .cloned()
+        else {
+            warn!("no row has that key");
+            return;
+        };
+        self.dispatch(Action::OpenDiscover {
+            addon: target.addon,
+            path: target.path,
         });
     }
 

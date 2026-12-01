@@ -31,7 +31,7 @@ pub(super) fn catalog_row(
                 addon: row.target.addon.clone(),
                 path: row.target.path.clone(),
             });
-            view.page = Page::Discover;
+            view.page = Page::Catalog;
         }
         ui.label(faint(&row.target.addon_name));
     });

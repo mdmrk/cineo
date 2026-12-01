@@ -356,4 +356,6 @@
     <string name="remote_bar_loading">Wird auf %1$s geladen…</string>
     <string name="directed_by">Regie</string>
     <string name="cast">Besetzung</string>
+    <string name="see_all">Alle anzeigen</string>
+    <string name="all_genres">Alle Genres</string>
 </resources>

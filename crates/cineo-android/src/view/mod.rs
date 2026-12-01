@@ -4,7 +4,7 @@ use cineo_core::addon::{AddonDescriptor, MetaPreview, PosterShape, SourceKind, T
 use cineo_core::app::{
     AddonList, CatalogTarget, HideControls, InstalledAddon, LibraryItem, Loadable, NextVideoNotice,
     Notice, PlayRequest, PlaybackFailure, Problem, Row, State, TorrentStatus, continue_watching,
-    featured, release_page,
+    discover_genres, featured, release_page,
 };
 
 mod detail;
@@ -34,6 +34,7 @@ pub struct AppView {
     pub install: Option<InstallView>,
     pub board: Vec<RowView>,
     pub featured: Option<PosterView>,
+    pub catalog: Option<CatalogView>,
     pub search_query: String,
     pub search: Vec<RowView>,
     pub continue_watching: Vec<LibraryItemView>,
@@ -257,6 +258,7 @@ pub(crate) fn view(state: &State, playing: Option<&ArtView>, filter: &StreamFilt
         install: None,
         board: Vec::new(),
         featured: None,
+        catalog: None,
         search_query: String::new(),
         search: Vec::new(),
         continue_watching: Vec::new(),
@@ -341,6 +343,7 @@ fn fill_browsing(view: &mut AppView, state: &State, filter: &StreamFilterView) {
     });
     view.board = state.board.iter().map(row).collect();
     view.featured = featured(&state.board).map(poster);
+    view.catalog = catalog(state);
     view.search_query.clone_from(&state.search_query);
     view.search = state.search.iter().map(row).collect();
     view.continue_watching = continue_watching(&state.library, state.settings.watched_at)
@@ -437,7 +440,40 @@ fn listed_addon(addon: &AddonDescriptor, installed: &[TransportUrl]) -> ListedAd
     }
 }
 
-fn key(target: &CatalogTarget) -> String {
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct CatalogView {
+    pub addon_name: String,
+    pub name: String,
+    pub content_type: String,
+    pub genres: Vec<String>,
+    pub genre: Option<String>,
+    pub genre_required: bool,
+    pub items: Vec<PosterView>,
+    pub loading: bool,
+    pub more: bool,
+    pub problem: Option<ProblemView>,
+}
+
+fn catalog(state: &State) -> Option<CatalogView> {
+    let discover = &state.discover;
+    let target = discover.target.as_ref()?;
+    let (genres, genre_required) =
+        discover_genres(state).map_or((Vec::new(), false), |(o, r)| (o.to_vec(), r));
+    Some(CatalogView {
+        addon_name: target.addon_name.clone(),
+        name: target.name.clone(),
+        content_type: target.path.content_type.to_string(),
+        genres,
+        genre: discover.genre.clone(),
+        genre_required,
+        items: discover.items.iter().map(poster).collect(),
+        loading: discover.pending.is_some(),
+        more: discover.next_skip.is_some(),
+        problem: discover.error.as_ref().map(problem_view),
+    })
+}
+
+pub(crate) fn key(target: &CatalogTarget) -> String {
     format!("{} {}", target.addon, target.path.to_url_path())
 }
 

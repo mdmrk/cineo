@@ -4,15 +4,15 @@ use super::cards::{
 };
 use super::icons::{Icon, append_icon, paint_icon};
 use super::widgets::{
-    chip, clear_button, empty, faint, gradient, loading_screen, page_title, paint_spinner, primary,
-    section,
+    clear_button, empty, faint, gradient, icon_button, loading_screen, page_title, paint_spinner,
+    primary, section,
 };
 use super::{Page, SEARCH_DEBOUNCE, ViewState, go, open_detail, problem_text};
 use crate::i18n::{Text, pt, t};
 use crate::theme;
 use cineo_core::addon::{ContentType, MetaPreview};
 use cineo_core::app::{
-    Action, CatalogTarget, LibraryItem, State, board_targets, continue_watching, featured,
+    Action, CatalogTarget, LibraryItem, State, continue_watching, discover_genres, featured,
 };
 use eframe::egui::{
     self, Color32, ComboBox, CornerRadius, FontId, Key, Margin, Rect, RichText, Role, Sense,
@@ -203,34 +203,23 @@ fn banner_facts(item: &MetaPreview) -> Option<LayoutJob> {
     (!job.text.is_empty()).then_some(job)
 }
 
-pub(super) fn discover_page(ui: &mut Ui, state: &State, out: &mut Vec<Action>) {
-    let targets = board_targets(&state.addons);
+pub(super) fn catalog_page(
+    ui: &mut Ui,
+    state: &State,
+    view: &mut ViewState,
+    out: &mut Vec<Action>,
+) {
     let discover = &state.discover;
-    page_title(ui, &t!("Discover"), None);
-    if targets.is_empty() {
-        empty(ui, &t!("No installed addon has a browsable catalog."));
-        return;
+    let (back, _) = ui.allocate_exact_size(vec2(76.0, 30.0), Sense::hover());
+    if icon_button(ui, back, Icon::ArrowLeft, &t!("Back")).clicked() {
+        view.page = Page::Board;
     }
-    let several_addons = targets.iter().any(|t| t.addon != targets[0].addon);
-    ui.horizontal_wrapped(|ui| {
-        ui.spacing_mut().item_spacing = Vec2::splat(6.0);
-        for target in &targets {
-            let selected = discover.target.as_ref() == Some(target);
-            let label = if several_addons {
-                target_label(target)
-            } else {
-                catalog_title(target)
-            };
-            if chip(ui, &label, selected).clicked() && !selected {
-                out.push(Action::OpenDiscover {
-                    addon: target.addon.clone(),
-                    path: target.path.clone(),
-                });
-            }
-        }
-    });
-    if let Some((options, required)) = genre_options(state) {
-        ui.add_space(4.0);
+    ui.add_space(theme::GAP);
+    let Some(target) = &discover.target else {
+        return;
+    };
+    page_title(ui, &catalog_title(target), Some(&target.addon_name));
+    if let Some((options, required)) = discover_genres(state) {
         ui.horizontal(|ui| {
             let all = t!("All genres");
             let current = discover.genre.as_deref().unwrap_or(&all);
@@ -265,8 +254,8 @@ pub(super) fn discover_page(ui: &mut Ui, state: &State, out: &mut Vec<Action>) {
                 .response
                 .on_hover_cursor(egui::CursorIcon::PointingHand);
         });
+        ui.add_space(theme::GAP);
     }
-    ui.add_space(theme::GAP);
     if let Some(error) = &discover.error {
         ui.label(RichText::new(problem_text(error)).color(theme::DANGER));
     }
@@ -415,22 +404,4 @@ pub(super) fn catalog_title(target: &CatalogTarget) -> Text {
         other => other.to_owned().into(),
     };
     t!("{name} {kind}", name = target.name.as_str(), kind = kind)
-}
-
-fn target_label(target: &CatalogTarget) -> Text {
-    format!("{} — {}", catalog_title(target), target.addon_name).into()
-}
-
-fn genre_options(state: &State) -> Option<(&[String], bool)> {
-    let target = state.discover.target.as_ref()?;
-    let genre = state
-        .addons
-        .iter()
-        .find(|a| a.transport == target.addon)?
-        .manifest
-        .catalog(&target.path.content_type, &target.path.id)?
-        .extra
-        .iter()
-        .find(|e| e.name == "genre" && !e.options.is_empty())?;
-    Some((&genre.options, genre.is_required))
 }

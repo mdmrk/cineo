@@ -37,15 +37,18 @@ private fun sourceName(kind: SourceKind): String = stringResource(
 )
 
 @Composable
-fun catalogTitle(row: RowView): String {
-    val kind = when (row.contentType) {
+fun catalogTitle(row: RowView): String = catalogTitle(row.name, row.contentType)
+
+@Composable
+fun catalogTitle(name: String, contentType: String): String {
+    val kind = when (contentType) {
         "movie" -> stringResource(R.string.type_movie)
         "series" -> stringResource(R.string.type_series)
         "channel" -> stringResource(R.string.type_channel)
         "tv" -> stringResource(R.string.type_tv)
-        else -> row.contentType
+        else -> contentType
     }
-    return stringResource(R.string.catalog_title, row.name, kind)
+    return stringResource(R.string.catalog_title, name, kind)
 }
 
 @Composable

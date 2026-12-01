@@ -15,6 +15,47 @@ fn the_app_reports_the_workspace_version() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn see_all_opens_a_row_as_a_catalog_with_its_genres() {
+    let server = MockServer::start().await;
+    serve_manifest(&server).await;
+    serve(
+        &server,
+        "/cfg/catalog/movie/top.json",
+        fixture("addons/basic/catalog-movie-top.json"),
+    )
+    .await;
+    let manifest = format!("{}/cfg/manifest.json", server.uri());
+    let dir = local_data_dir();
+
+    tokio::task::block_in_place(|| {
+        let (cineo, views) = start(dir.path());
+        cineo.install_addon(manifest);
+        let board = wait_for(&views, |v| {
+            !v.board.is_empty() && v.board.iter().all(|r| r.items != RowItems::Loading)
+        });
+        assert_eq!(board.catalog, None);
+
+        cineo.open_catalog(board.board[0].key.clone());
+        let opened = wait_for(&views, |v| v.catalog.as_ref().is_some_and(|c| !c.loading));
+        let catalog = opened.catalog.unwrap();
+        assert_eq!(catalog.name, "Top Movies");
+        assert_eq!(catalog.content_type, "movie");
+        assert_eq!(catalog.genres, ["Action", "Comedy", "Drama"]);
+        assert!(!catalog.genre_required);
+        assert_eq!(catalog.genre, None);
+        assert_eq!(catalog.items[0].id, "tt0000001");
+
+        cineo.set_catalog_genre(Some("Drama".into()));
+        let filtered = wait_for(&views, |v| {
+            v.catalog
+                .as_ref()
+                .is_some_and(|c| c.genre.as_deref() == Some("Drama"))
+        });
+        assert!(filtered.catalog.unwrap().items.is_empty());
+    });
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn an_installed_addon_fills_the_board_and_is_back_after_a_restart() {
     let server = MockServer::start().await;
     serve_manifest(&server).await;

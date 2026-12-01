@@ -354,4 +354,6 @@
     <string name="remote_bar_loading">%1$s에서 불러오는 중…</string>
     <string name="directed_by">감독</string>
     <string name="cast">출연</string>
+    <string name="see_all">모두 보기</string>
+    <string name="all_genres">모든 장르</string>
 </resources>

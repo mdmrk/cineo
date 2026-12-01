@@ -358,4 +358,6 @@
     <string name="remote_bar_loading">Cargando en %1$s…</string>
     <string name="directed_by">Dirigida por</string>
     <string name="cast">Reparto</string>
+    <string name="see_all">Ver todo</string>
+    <string name="all_genres">Todos los géneros</string>
 </resources>

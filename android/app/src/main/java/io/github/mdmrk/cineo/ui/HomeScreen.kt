@@ -51,6 +51,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -77,6 +78,7 @@ fun HomeScreen(
     onOpen: (PosterView) -> Unit,
     onOpenAddons: () -> Unit,
     library: LibraryActions,
+    onSeeAll: (RowView) -> Unit,
     padding: PaddingValues,
 ) {
     val featured = view?.featured
@@ -107,7 +109,7 @@ fun HomeScreen(
                     }
                 }
             }
-            else -> items(view.board, key = { it.key }, contentType = { "catalog" }) { row -> CatalogRow(row, images, onOpen) }
+            else -> items(view.board, key = { it.key }, contentType = { "catalog" }) { row -> CatalogRow(row, images, onOpen, onSeeAll) }
         }
     }
 }
@@ -184,9 +186,13 @@ fun FactRow(parts: List<@Composable () -> Unit>, style: androidx.compose.ui.text
 }
 
 @Composable
-fun CatalogRow(row: RowView, images: Images, onOpen: (PosterView) -> Unit) {
+fun CatalogRow(row: RowView, images: Images, onOpen: (PosterView) -> Unit, onSeeAll: ((RowView) -> Unit)? = null) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        SectionHeader(catalogTitle(row), trailing = row.addonName)
+        SectionHeader(
+            catalogTitle(row),
+            trailing = row.addonName,
+            action = onSeeAll?.let { open -> { SeeAll { open(row) } } },
+        )
         when (val items = row.items) {
             is RowItems.Loading -> PlaceholderStrip()
             is RowItems.Failed -> ErrorText(problemText(items.problem))
@@ -198,6 +204,20 @@ fun CatalogRow(row: RowView, images: Images, onOpen: (PosterView) -> Unit) {
             }
         }
     }
+}
+
+@Composable
+private fun SeeAll(onClick: () -> Unit) {
+    Text(
+        stringResource(R.string.see_all),
+        style = MaterialTheme.typography.labelLarge,
+        color = Brand.TextDim,
+        modifier = Modifier
+            .padding(start = 4.dp)
+            .clip(Brand.Shape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+    )
 }
 
 @Composable
@@ -220,16 +240,19 @@ private fun PlaceholderStrip() {
 }
 
 @Composable
-private fun PosterCard(item: PosterView, images: Images, onOpen: (PosterView) -> Unit) {
+fun PosterCard(item: PosterView, images: Images, onOpen: (PosterView) -> Unit, width: Dp? = null) {
     val ratio = when (item.shape) {
         PosterShape.POSTER -> 2f / 3f
         PosterShape.SQUARE -> 1f
         PosterShape.LANDSCAPE -> 16f / 9f
     }
-    val width = if (ratio > 1f) CardWidth * 1.8f else CardWidth
+    val shown = width ?: if (ratio > 1f) CardWidth * 1.8f else CardWidth
     val interaction = remember { MutableInteractionSource() }
-    Column(Modifier.width(width).pressable(interaction) { onOpen(item) }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Artwork(item.name, item.poster, images, width, Modifier.aspectRatio(ratio))
+    Column(
+        (if (width == null) Modifier.width(shown) else Modifier.fillMaxWidth()).pressable(interaction) { onOpen(item) },
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Artwork(item.name, item.poster, images, shown, Modifier.aspectRatio(ratio))
         Text(
             item.name,
             style = MaterialTheme.typography.bodySmall,

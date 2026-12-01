@@ -354,4 +354,6 @@
     <string name="remote_bar_loading">%1$s で読み込み中…</string>
     <string name="directed_by">監督</string>
     <string name="cast">キャスト</string>
+    <string name="see_all">すべて表示</string>
+    <string name="all_genres">すべてのジャンル</string>
 </resources>

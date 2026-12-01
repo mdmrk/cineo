@@ -312,6 +312,7 @@ enum Msg {
         content_type: String,
         id: String,
     },
+    OpenCatalog(String),
     Notice(Notice),
     LoadSubtitle(Url),
     SubtitleFetched {
@@ -569,6 +570,18 @@ impl Cineo {
 
     pub fn open_detail(&self, content_type: String, id: String) {
         self.post(Msg::OpenDetail { content_type, id });
+    }
+
+    pub fn open_catalog(&self, key: String) {
+        self.post(Msg::OpenCatalog(key));
+    }
+
+    pub fn load_more_catalog(&self) {
+        self.send(Action::LoadMoreDiscover);
+    }
+
+    pub fn set_catalog_genre(&self, genre: Option<String>) {
+        self.send(Action::SetDiscoverGenre(genre));
     }
 
     pub fn close_detail(&self) {

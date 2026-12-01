@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cineo\n"
 "Report-Msgid-Bugs-To: https://github.com/mdmrk/cineo/issues\n"
-"POT-Creation-Date: 2026-12-01 16:25+0100\n"
+"POT-Creation-Date: 2026-12-01 16:35+0100\n"
 "PO-Revision-Date: 2026-11-12 00:00+0000\n"
 "Last-Translator: Cineo contributors\n"
 "Language-Team: Cineo contributors\n"
@@ -214,6 +214,7 @@ msgstr "Vietnamien"
 
 #: crates/cineo-desktop/src/player/bars.rs:47
 #: crates/cineo-desktop/src/view/detail.rs:69
+#: crates/cineo-desktop/src/view/pages.rs:218
 msgid "Back"
 msgstr "Retour"
 
@@ -283,7 +284,7 @@ msgid "Next episode in {seconds} s"
 msgstr "Épisode suivant dans {seconds} s"
 
 #: crates/cineo-desktop/src/player/bars.rs:431
-#: crates/cineo-desktop/src/view/mod.rs:378
+#: crates/cineo-desktop/src/view/mod.rs:360
 msgid "Dismiss"
 msgstr "Fermer"
 
@@ -479,7 +480,7 @@ msgid "About"
 msgstr "À propos"
 
 #: crates/cineo-desktop/src/settings/mod.rs:138
-#: crates/cineo-desktop/src/view/mod.rs:60
+#: crates/cineo-desktop/src/view/mod.rs:58
 msgid "Settings"
 msgstr "Réglages"
 
@@ -707,7 +708,7 @@ msgid "Reset…"
 msgstr "Réinitialiser…"
 
 #: crates/cineo-desktop/src/settings/mod.rs:481
-#: crates/cineo-desktop/src/view/sidebar.rs:82
+#: crates/cineo-desktop/src/view/sidebar.rs:84
 #, rust-format
 msgid "Cineo v{version}"
 msgstr "Cineo v{version}"
@@ -734,7 +735,7 @@ msgid "Show and play torrent streams"
 msgstr "Afficher et lire les flux torrent"
 
 #: crates/cineo-desktop/src/settings/mod.rs:529
-#: crates/cineo-desktop/src/view/mod.rs:497
+#: crates/cineo-desktop/src/view/mod.rs:479
 msgid ""
 "Torrent streams come from other people's computers. While one plays, your IP "
 "address is visible to the peers and trackers it connects to, and Cineo "
@@ -1369,7 +1370,7 @@ msgid "Configure"
 msgstr "Configurer"
 
 #: crates/cineo-desktop/src/view/addons.rs:42
-#: crates/cineo-desktop/src/view/mod.rs:59
+#: crates/cineo-desktop/src/view/mod.rs:57
 msgid "Addons"
 msgstr "Extensions"
 
@@ -1386,7 +1387,7 @@ msgstr "Installer une extension"
 #: crates/cineo-desktop/src/view/addons.rs:64
 #: crates/cineo-desktop/src/view/addons.rs:250
 #: crates/cineo-desktop/src/view/addons.rs:309
-#: crates/cineo-desktop/src/view/mod.rs:483
+#: crates/cineo-desktop/src/view/mod.rs:465
 msgid "Install"
 msgstr "Installer"
 
@@ -1646,50 +1647,45 @@ msgstr "Archive"
 msgid "Usenet"
 msgstr "Usenet"
 
-#: crates/cineo-desktop/src/view/mod.rs:55
+#: crates/cineo-desktop/src/view/mod.rs:54
 #: crates/cineo-desktop/src/view/pages.rs:39
 msgid "Home"
 msgstr "Accueil"
 
-#: crates/cineo-desktop/src/view/mod.rs:56
-#: crates/cineo-desktop/src/view/pages.rs:209
-msgid "Discover"
-msgstr "Découvrir"
-
-#: crates/cineo-desktop/src/view/mod.rs:57
-#: crates/cineo-desktop/src/view/pages.rs:293
+#: crates/cineo-desktop/src/view/mod.rs:55
+#: crates/cineo-desktop/src/view/pages.rs:283
 msgctxt "page-search"
 msgid "Search"
 msgstr "Recherche"
 
-#: crates/cineo-desktop/src/view/mod.rs:58
-#: crates/cineo-desktop/src/view/pages.rs:366
+#: crates/cineo-desktop/src/view/mod.rs:56
+#: crates/cineo-desktop/src/view/pages.rs:356
 msgid "Library"
 msgstr "Bibliothèque"
 
-#: crates/cineo-desktop/src/view/mod.rs:475
+#: crates/cineo-desktop/src/view/mod.rs:457
 msgid "Install this addon?"
 msgstr "Installer cette extension ?"
 
-#: crates/cineo-desktop/src/view/mod.rs:476
+#: crates/cineo-desktop/src/view/mod.rs:458
 msgid "A link asks to install the addon below. Only install addons you trust."
 msgstr ""
 "Un lien demande à installer l'extension ci-dessous. N'installez que des "
 "extensions en qui vous avez confiance."
 
-#: crates/cineo-desktop/src/view/mod.rs:495
+#: crates/cineo-desktop/src/view/mod.rs:477
 msgid "Peer-to-peer streaming"
 msgstr "Streaming pair à pair"
 
-#: crates/cineo-desktop/src/view/mod.rs:506
+#: crates/cineo-desktop/src/view/mod.rs:488
 msgid "Accept and play"
 msgstr "Accepter et lire"
 
-#: crates/cineo-desktop/src/view/mod.rs:518
+#: crates/cineo-desktop/src/view/mod.rs:500
 msgid "This addon is already installed"
 msgstr "Cette extension est déjà installée"
 
-#: crates/cineo-desktop/src/view/mod.rs:520
+#: crates/cineo-desktop/src/view/mod.rs:502
 msgid ""
 "This addon must be configured before it can be installed. Configure it, then "
 "install the link it gives you."
@@ -1697,67 +1693,67 @@ msgstr ""
 "Cette extension doit être configurée avant d'être installée. Configurez-la, "
 "puis installez le lien qu'elle vous donne."
 
-#: crates/cineo-desktop/src/view/mod.rs:523
+#: crates/cineo-desktop/src/view/mod.rs:505
 #, rust-format
 msgid "Invalid addon URL: {detail}"
 msgstr "URL d'extension non valide : {detail}"
 
-#: crates/cineo-desktop/src/view/mod.rs:525
+#: crates/cineo-desktop/src/view/mod.rs:507
 msgid "No installed addon provides details for this item"
 msgstr "Aucune extension installée ne fournit de détails pour cet élément"
 
-#: crates/cineo-desktop/src/view/mod.rs:526
+#: crates/cineo-desktop/src/view/mod.rs:508
 msgid "This catalog does not support that filter"
 msgstr "Ce catalogue ne prend pas en charge ce filtre"
 
-#: crates/cineo-desktop/src/view/mod.rs:535
+#: crates/cineo-desktop/src/view/mod.rs:517
 #, rust-format
 msgid "An addon could not be loaded: {detail}"
 msgstr "Une extension n'a pas pu être chargée : {detail}"
 
-#: crates/cineo-desktop/src/view/mod.rs:541
+#: crates/cineo-desktop/src/view/mod.rs:523
 #, rust-format
 msgid "Unsupported stream scheme `{scheme}`"
 msgstr "Schéma de flux non pris en charge `{scheme}`"
 
-#: crates/cineo-desktop/src/view/mod.rs:545
+#: crates/cineo-desktop/src/view/mod.rs:527
 msgid "Torrent streams are turned off in Settings"
 msgstr "Les flux torrent sont désactivés dans les Réglages"
 
-#: crates/cineo-desktop/src/view/mod.rs:548
+#: crates/cineo-desktop/src/view/mod.rs:530
 #, rust-format
 msgid "{kind} streams are not supported yet"
 msgstr "Les flux {kind} ne sont pas encore pris en charge"
 
-#: crates/cineo-desktop/src/view/mod.rs:560
+#: crates/cineo-desktop/src/view/mod.rs:542
 #, rust-format
 msgid "The torrent could not be played: {detail}"
 msgstr "Le torrent n'a pas pu être lu : {detail}"
 
-#: crates/cineo-desktop/src/view/mod.rs:567
+#: crates/cineo-desktop/src/view/mod.rs:549
 #, rust-format
 msgid "The last stream could not be played, pick another one. {reason}"
 msgstr "Le dernier flux n'a pas pu être lu, choisissez-en un autre. {reason}"
 
-#: crates/cineo-desktop/src/view/mod.rs:574
+#: crates/cineo-desktop/src/view/mod.rs:556
 msgid "The torrent engine returned an unexpected address"
 msgstr "Le moteur torrent a renvoyé une adresse inattendue"
 
-#: crates/cineo-desktop/src/view/mod.rs:576
+#: crates/cineo-desktop/src/view/mod.rs:558
 #, rust-format
 msgid "Could not load the subtitle: {detail}"
 msgstr "Impossible de charger le sous-titre : {detail}"
 
-#: crates/cineo-desktop/src/view/mod.rs:580
+#: crates/cineo-desktop/src/view/mod.rs:562
 #, rust-format
 msgid "Could not save changes: {detail}"
 msgstr "Impossible d'enregistrer les modifications : {detail}"
 
-#: crates/cineo-desktop/src/view/mod.rs:582
+#: crates/cineo-desktop/src/view/mod.rs:564
 msgid "Changes can no longer be saved"
 msgstr "Les modifications ne peuvent plus être enregistrées"
 
-#: crates/cineo-desktop/src/view/mod.rs:583
+#: crates/cineo-desktop/src/view/mod.rs:565
 msgid "That link cannot be opened by Cineo"
 msgstr "Ce lien ne peut pas être ouvert par Cineo"
 
@@ -1777,135 +1773,131 @@ msgstr ""
 msgid "Open Addons"
 msgstr "Ouvrir les extensions"
 
-#: crates/cineo-desktop/src/view/pages.rs:211
-msgid "No installed addon has a browsable catalog."
-msgstr "Aucune extension installée n'a de catalogue à parcourir."
-
-#: crates/cineo-desktop/src/view/pages.rs:235
+#: crates/cineo-desktop/src/view/pages.rs:225
 msgid "All genres"
 msgstr "Tous les genres"
 
-#: crates/cineo-desktop/src/view/pages.rs:298
+#: crates/cineo-desktop/src/view/pages.rs:288
 msgid "Search movies and series"
 msgstr "Rechercher des films et des séries"
 
-#: crates/cineo-desktop/src/view/pages.rs:353
+#: crates/cineo-desktop/src/view/pages.rs:343
 msgid "Results come from every installed addon that supports search."
 msgstr ""
 "Les résultats viennent de chaque extension installée qui prend en charge la "
 "recherche."
 
-#: crates/cineo-desktop/src/view/pages.rs:358
+#: crates/cineo-desktop/src/view/pages.rs:348
 msgid "No installed addon supports search."
 msgstr "Aucune extension installée ne prend en charge la recherche."
 
-#: crates/cineo-desktop/src/view/pages.rs:373
+#: crates/cineo-desktop/src/view/pages.rs:363
 msgid "Favourites"
 msgstr "Favoris"
 
-#: crates/cineo-desktop/src/view/pages.rs:374
-#: crates/cineo-desktop/src/view/pages.rs:381
+#: crates/cineo-desktop/src/view/pages.rs:364
+#: crates/cineo-desktop/src/view/pages.rs:371
 #, rust-format
 msgid "Titles: {count}"
 msgstr "Titres : {count}"
 
-#: crates/cineo-desktop/src/view/pages.rs:379
+#: crates/cineo-desktop/src/view/pages.rs:369
 msgid "Recently played"
 msgstr "Lus récemment"
 
-#: crates/cineo-desktop/src/view/pages.rs:385
+#: crates/cineo-desktop/src/view/pages.rs:375
 msgid "Anything you play shows up here."
 msgstr "Tout ce que vous lisez apparaît ici."
 
-#: crates/cineo-desktop/src/view/pages.rs:411
+#: crates/cineo-desktop/src/view/pages.rs:401
 msgid "Movies"
 msgstr "Films"
 
-#: crates/cineo-desktop/src/view/pages.rs:412
+#: crates/cineo-desktop/src/view/pages.rs:402
 msgid "Series"
 msgstr "Séries"
 
-#: crates/cineo-desktop/src/view/pages.rs:413
+#: crates/cineo-desktop/src/view/pages.rs:403
 msgid "Channels"
 msgstr "Chaînes"
 
-#: crates/cineo-desktop/src/view/pages.rs:414
+#: crates/cineo-desktop/src/view/pages.rs:404
 msgid "TV"
 msgstr "TV"
 
-#: crates/cineo-desktop/src/view/pages.rs:417
+#: crates/cineo-desktop/src/view/pages.rs:407
 #, rust-format
 msgid "{name} {kind}"
 msgstr "{name} {kind}"
 
-#: crates/cineo-desktop/src/view/sidebar.rs:74
+#: crates/cineo-desktop/src/view/sidebar.rs:76
 msgid "Loading addons…"
 msgstr "Chargement des extensions…"
 
-#: crates/cineo-desktop/src/view/sidebar.rs:114
+#: crates/cineo-desktop/src/view/sidebar.rs:116
 msgid "The download failed. Check the connection and try again."
 msgstr "Le téléchargement a échoué. Vérifiez la connexion et réessayez."
 
-#: crates/cineo-desktop/src/view/sidebar.rs:116
+#: crates/cineo-desktop/src/view/sidebar.rs:118
 msgid "The release's signature did not verify, so nothing was installed."
 msgstr "La signature de la version n'est pas valide, rien n'a été installé."
 
-#: crates/cineo-desktop/src/view/sidebar.rs:119
+#: crates/cineo-desktop/src/view/sidebar.rs:121
 msgid "A downloaded file did not match its checksum, so nothing was installed."
 msgstr ""
 "Un fichier téléchargé ne correspond pas à sa somme de contrôle, rien n'a été "
 "installé."
 
-#: crates/cineo-desktop/src/view/sidebar.rs:121
+#: crates/cineo-desktop/src/view/sidebar.rs:123
 msgid "Cineo could not replace its executable."
 msgstr "Cineo n'a pas pu remplacer son exécutable."
 
-#: crates/cineo-desktop/src/view/sidebar.rs:127
+#: crates/cineo-desktop/src/view/sidebar.rs:129
 msgid "Cineo keeps working while it downloads."
 msgstr "Cineo continue de fonctionner pendant le téléchargement."
 
-#: crates/cineo-desktop/src/view/sidebar.rs:155
+#: crates/cineo-desktop/src/view/sidebar.rs:157
 #, rust-format
 msgid "Update to v{version}"
 msgstr "Mettre à jour vers v{version}"
 
-#: crates/cineo-desktop/src/view/sidebar.rs:156
+#: crates/cineo-desktop/src/view/sidebar.rs:158
 msgid "Download and check it; it runs after a restart."
 msgstr "Téléchargée et vérifiée ; active après un redémarrage."
 
-#: crates/cineo-desktop/src/view/sidebar.rs:161
+#: crates/cineo-desktop/src/view/sidebar.rs:163
 #, rust-format
 msgid "Downloading v{version}…"
 msgstr "Téléchargement de v{version}…"
 
-#: crates/cineo-desktop/src/view/sidebar.rs:164
+#: crates/cineo-desktop/src/view/sidebar.rs:166
 #, rust-format
 msgid "Downloading v{version}… {percent}%"
 msgstr "Téléchargement de v{version}… {percent} %"
 
-#: crates/cineo-desktop/src/view/sidebar.rs:174
+#: crates/cineo-desktop/src/view/sidebar.rs:176
 msgid "Restart to update"
 msgstr "Redémarrer pour mettre à jour"
 
-#: crates/cineo-desktop/src/view/sidebar.rs:175
+#: crates/cineo-desktop/src/view/sidebar.rs:177
 #, rust-format
 msgid "Cineo closes and starts v{version}."
 msgstr "Cineo se ferme et lance v{version}."
 
-#: crates/cineo-desktop/src/view/sidebar.rs:179
+#: crates/cineo-desktop/src/view/sidebar.rs:181
 msgid "Update failed, try again"
 msgstr "Échec de la mise à jour, réessayer"
 
-#: crates/cineo-desktop/src/view/sidebar.rs:186
+#: crates/cineo-desktop/src/view/sidebar.rs:188
 #, rust-format
 msgid "v{version} available"
 msgstr "v{version} disponible"
 
-#: crates/cineo-desktop/src/view/sidebar.rs:187
+#: crates/cineo-desktop/src/view/sidebar.rs:189
 msgid "Open the release page to download it."
 msgstr "Ouvrez la page de la version pour la télécharger."
 
-#: crates/cineo-desktop/src/view/sidebar.rs:205
+#: crates/cineo-desktop/src/view/sidebar.rs:207
 #, rust-format
 msgid "{percent}%"
 msgstr "{percent} %"
@@ -1918,6 +1910,12 @@ msgstr "Annuler"
 msgctxt "clear-field"
 msgid "Clear"
 msgstr "Effacer"
+
+#~ msgid "Discover"
+#~ msgstr "Découvrir"
+
+#~ msgid "No installed addon has a browsable catalog."
+#~ msgstr "Aucune extension installée n'a de catalogue à parcourir."
 
 #~ msgid ""
 #~ "In Cineo on your phone, open Settings → Remote control and scan this QR "

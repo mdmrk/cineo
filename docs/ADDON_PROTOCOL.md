@@ -255,7 +255,10 @@ From the SDK's `deep-links.md` (VERIFIED-DOC):
 - Cineo accepts the same forms under `cineo://`. The scheme is matched
   case-insensitively, a trailing `/` is allowed, and `stremio:///` alone is
   the board. The Discover addon segment must be a percent-encoded manifest
-  URL (`links_parse_into_routes_and_anything_else_is_rejected`).
+  URL (`links_parse_into_routes_and_anything_else_is_rejected`). Cineo has
+  no Discover page: a Discover link with a catalog opens that catalog's
+  page, the same one "See all" opens, and `stremio:///discover` alone opens
+  the board.
 
 ## Caching
 

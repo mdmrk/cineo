@@ -6,7 +6,6 @@ use eframe::egui::{
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Icon {
     Home,
-    Compass,
     Search,
     Library,
     Addons,
@@ -25,9 +24,8 @@ pub(crate) enum Icon {
 
 impl Icon {
     #[cfg(test)]
-    pub(super) const ALL: [Self; 15] = [
+    pub(super) const ALL: [Self; 14] = [
         Self::Home,
-        Self::Compass,
         Self::Search,
         Self::Library,
         Self::Addons,
@@ -46,7 +44,6 @@ impl Icon {
     pub(super) fn name(self) -> &'static str {
         match self {
             Self::Home => "home",
-            Self::Compass => "compass",
             Self::Search => "search",
             Self::Library => "books",
             Self::Addons => "puzzle",

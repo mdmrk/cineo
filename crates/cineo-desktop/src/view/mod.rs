@@ -1,6 +1,6 @@
 use self::addons::addons_page;
 use self::detail::{detail_page, source_name};
-use self::pages::{board_page, discover_page, library_page, search_page};
+use self::pages::{board_page, catalog_page, library_page, search_page};
 use self::sidebar::sidebar;
 use self::widgets::column;
 use crate::i18n::{self, Locale, Text, pt, t};
@@ -9,7 +9,7 @@ use crate::theme;
 use cineo_core::addon::{MetaPreview, ResourcePath, Stream, TransportUrl};
 use cineo_core::app::{
     Action, InterfaceScale, Notice, PlaybackFailure, Problem, Resolution, Route, StartPage, State,
-    StreamFacts as Facts, StreamSort, board_targets, continue_watching, stream_matcher,
+    StreamFacts as Facts, StreamSort, continue_watching, stream_matcher,
 };
 use eframe::egui::{self, Frame, Key, Margin, Modifiers, ScrollArea, Sense, Stroke, Ui, vec2};
 
@@ -33,7 +33,7 @@ pub(crate) use self::widgets::{
 pub enum Page {
     #[default]
     Board,
-    Discover,
+    Catalog,
     Search,
     Library,
     Addons,
@@ -41,9 +41,8 @@ pub enum Page {
 }
 
 impl Page {
-    const ALL: [Self; 6] = [
+    const ALL: [Self; 5] = [
         Self::Board,
-        Self::Discover,
         Self::Search,
         Self::Library,
         Self::Addons,
@@ -52,8 +51,7 @@ impl Page {
 
     pub(crate) fn label(self) -> Text {
         match self {
-            Self::Board => t!("Home"),
-            Self::Discover => t!("Discover"),
+            Self::Board | Self::Catalog => t!("Home"),
             Self::Search => pt!("page-search", "Search"),
             Self::Library => t!("Library"),
             Self::Addons => t!("Addons"),
@@ -63,8 +61,7 @@ impl Page {
 
     fn icon(self) -> Icon {
         match self {
-            Self::Board => Icon::Home,
-            Self::Discover => Icon::Compass,
+            Self::Board | Self::Catalog => Icon::Home,
             Self::Search => Icon::Search,
             Self::Library => Icon::Library,
             Self::Addons => Icon::Addons,
@@ -77,7 +74,6 @@ impl From<StartPage> for Page {
     fn from(page: StartPage) -> Self {
         match page {
             StartPage::Home => Self::Board,
-            StartPage::Discover => Self::Discover,
             StartPage::Library => Self::Library,
         }
     }
@@ -275,7 +271,7 @@ pub fn show(ui: &mut Ui, state: &State, view: &mut ViewState) -> Vec<Action> {
                         ui.add_space(theme::PAGE_MARGIN);
                         column(ui, |ui| match view.page {
                             Page::Board => board_page(ui, state, view, &mut out),
-                            Page::Discover => discover_page(ui, state, &mut out),
+                            Page::Catalog => catalog_page(ui, state, view, &mut out),
                             Page::Search => search_page(ui, state, view, &mut out),
                             Page::Library => library_page(ui, state, &mut out),
                             Page::Addons => addons_page(ui, state, view, &mut out),
@@ -305,15 +301,6 @@ fn go(page: Page, state: &State, view: &mut ViewState, out: &mut Vec<Action>) {
         out.push(Action::CloseDetail);
         view.leave_detail();
     }
-    if page == Page::Discover
-        && state.discover.target.is_none()
-        && let Some(first) = board_targets(&state.addons).into_iter().next()
-    {
-        out.push(Action::OpenDiscover {
-            addon: first.addon,
-            path: first.path,
-        });
-    }
     if page == Page::Addons {
         out.push(Action::LoadAddonLists);
     }
@@ -330,19 +317,12 @@ fn shortcuts(ui: &Ui, state: &State, view: &mut ViewState, out: &mut Vec<Action>
     let (search, page, back) = ui.input_mut(|i| {
         let search = i.consume_key(Modifiers::COMMAND, Key::F)
             || (!typing && i.consume_key(Modifiers::NONE, Key::Slash));
-        let keys = [
-            Key::Num1,
-            Key::Num2,
-            Key::Num3,
-            Key::Num4,
-            Key::Num5,
-            Key::Num6,
-        ];
+        let keys = [Key::Num1, Key::Num2, Key::Num3, Key::Num4, Key::Num5];
         let page = keys
             .iter()
             .position(|key| i.consume_key(Modifiers::COMMAND, *key))
             .map(|index| Page::ALL[index]);
-        let back = in_detail
+        let back = (in_detail || view.page == Page::Catalog)
             && !modal
             && (i.consume_key(Modifiers::ALT, Key::ArrowLeft)
                 || i.pointer.button_pressed(egui::PointerButton::Extra1)
@@ -356,9 +336,11 @@ fn shortcuts(ui: &Ui, state: &State, view: &mut ViewState, out: &mut Vec<Action>
         go(Page::Search, state, view, out);
     } else if let Some(page) = page {
         go(page, state, view, out);
-    } else if back {
+    } else if back && in_detail {
         out.push(Action::CloseDetail);
         view.leave_detail();
+    } else if back {
+        view.page = Page::Board;
     }
 }
 
@@ -440,8 +422,8 @@ pub fn follow_link(route: Route, state: &State, view: &mut ViewState) -> Vec<Act
     let mut out = Vec::new();
     let page = match &route {
         Route::InstallAddon(_) => Some(Page::Addons),
-        Route::Board => Some(Page::Board),
-        Route::Discover(_) => Some(Page::Discover),
+        Route::Board | Route::Discover(None) => Some(Page::Board),
+        Route::Discover(Some(_)) => Some(Page::Catalog),
         Route::Library => Some(Page::Library),
         Route::Search(query) => {
             view.search_input.clone_from(query);

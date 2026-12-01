@@ -358,4 +358,6 @@
     <string name="remote_bar_loading">Chargement sur %1$s…</string>
     <string name="directed_by">Réalisé par</string>
     <string name="cast">Distribution</string>
+    <string name="see_all">Tout voir</string>
+    <string name="all_genres">Tous les genres</string>
 </resources>

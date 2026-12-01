@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cineo\n"
 "Report-Msgid-Bugs-To: https://github.com/mdmrk/cineo/issues\n"
-"POT-Creation-Date: 2026-12-01 16:25+0100\n"
+"POT-Creation-Date: 2026-12-01 16:35+0100\n"
 "PO-Revision-Date: 2026-11-28 00:00+0000\n"
 "Last-Translator: Cineo contributors\n"
 "Language-Team: Cineo contributors\n"
@@ -212,6 +212,7 @@ msgstr "베트남어"
 
 #: crates/cineo-desktop/src/player/bars.rs:47
 #: crates/cineo-desktop/src/view/detail.rs:69
+#: crates/cineo-desktop/src/view/pages.rs:218
 msgid "Back"
 msgstr "뒤로"
 
@@ -281,7 +282,7 @@ msgid "Next episode in {seconds} s"
 msgstr "{seconds}초 후 다음 에피소드"
 
 #: crates/cineo-desktop/src/player/bars.rs:431
-#: crates/cineo-desktop/src/view/mod.rs:378
+#: crates/cineo-desktop/src/view/mod.rs:360
 msgid "Dismiss"
 msgstr "닫기"
 
@@ -477,7 +478,7 @@ msgid "About"
 msgstr "정보"
 
 #: crates/cineo-desktop/src/settings/mod.rs:138
-#: crates/cineo-desktop/src/view/mod.rs:60
+#: crates/cineo-desktop/src/view/mod.rs:58
 msgid "Settings"
 msgstr "설정"
 
@@ -705,7 +706,7 @@ msgid "Reset…"
 msgstr "초기화…"
 
 #: crates/cineo-desktop/src/settings/mod.rs:481
-#: crates/cineo-desktop/src/view/sidebar.rs:82
+#: crates/cineo-desktop/src/view/sidebar.rs:84
 #, rust-format
 msgid "Cineo v{version}"
 msgstr "Cineo v{version}"
@@ -731,7 +732,7 @@ msgid "Show and play torrent streams"
 msgstr "토렌트 스트림 표시 및 재생"
 
 #: crates/cineo-desktop/src/settings/mod.rs:529
-#: crates/cineo-desktop/src/view/mod.rs:497
+#: crates/cineo-desktop/src/view/mod.rs:479
 msgid ""
 "Torrent streams come from other people's computers. While one plays, your IP "
 "address is visible to the peers and trackers it connects to, and Cineo "
@@ -1352,7 +1353,7 @@ msgid "Configure"
 msgstr "구성"
 
 #: crates/cineo-desktop/src/view/addons.rs:42
-#: crates/cineo-desktop/src/view/mod.rs:59
+#: crates/cineo-desktop/src/view/mod.rs:57
 msgid "Addons"
 msgstr "애드온"
 
@@ -1368,7 +1369,7 @@ msgstr "애드온 설치"
 #: crates/cineo-desktop/src/view/addons.rs:64
 #: crates/cineo-desktop/src/view/addons.rs:250
 #: crates/cineo-desktop/src/view/addons.rs:309
-#: crates/cineo-desktop/src/view/mod.rs:483
+#: crates/cineo-desktop/src/view/mod.rs:465
 msgid "Install"
 msgstr "설치"
 
@@ -1625,48 +1626,43 @@ msgstr "아카이브"
 msgid "Usenet"
 msgstr "Usenet"
 
-#: crates/cineo-desktop/src/view/mod.rs:55
+#: crates/cineo-desktop/src/view/mod.rs:54
 #: crates/cineo-desktop/src/view/pages.rs:39
 msgid "Home"
 msgstr "홈"
 
-#: crates/cineo-desktop/src/view/mod.rs:56
-#: crates/cineo-desktop/src/view/pages.rs:209
-msgid "Discover"
-msgstr "둘러보기"
-
-#: crates/cineo-desktop/src/view/mod.rs:57
-#: crates/cineo-desktop/src/view/pages.rs:293
+#: crates/cineo-desktop/src/view/mod.rs:55
+#: crates/cineo-desktop/src/view/pages.rs:283
 msgctxt "page-search"
 msgid "Search"
 msgstr "검색"
 
-#: crates/cineo-desktop/src/view/mod.rs:58
-#: crates/cineo-desktop/src/view/pages.rs:366
+#: crates/cineo-desktop/src/view/mod.rs:56
+#: crates/cineo-desktop/src/view/pages.rs:356
 msgid "Library"
 msgstr "라이브러리"
 
-#: crates/cineo-desktop/src/view/mod.rs:475
+#: crates/cineo-desktop/src/view/mod.rs:457
 msgid "Install this addon?"
 msgstr "이 애드온을 설치할까요?"
 
-#: crates/cineo-desktop/src/view/mod.rs:476
+#: crates/cineo-desktop/src/view/mod.rs:458
 msgid "A link asks to install the addon below. Only install addons you trust."
 msgstr "링크가 아래 애드온의 설치를 요청합니다. 신뢰하는 애드온만 설치하세요."
 
-#: crates/cineo-desktop/src/view/mod.rs:495
+#: crates/cineo-desktop/src/view/mod.rs:477
 msgid "Peer-to-peer streaming"
 msgstr "P2P 스트리밍"
 
-#: crates/cineo-desktop/src/view/mod.rs:506
+#: crates/cineo-desktop/src/view/mod.rs:488
 msgid "Accept and play"
 msgstr "동의하고 재생"
 
-#: crates/cineo-desktop/src/view/mod.rs:518
+#: crates/cineo-desktop/src/view/mod.rs:500
 msgid "This addon is already installed"
 msgstr "이 애드온은 이미 설치되어 있습니다"
 
-#: crates/cineo-desktop/src/view/mod.rs:520
+#: crates/cineo-desktop/src/view/mod.rs:502
 msgid ""
 "This addon must be configured before it can be installed. Configure it, then "
 "install the link it gives you."
@@ -1674,67 +1670,67 @@ msgstr ""
 "이 애드온은 설치하기 전에 구성해야 합니다. 구성한 다음 제공되는 링크를 설치하"
 "세요."
 
-#: crates/cineo-desktop/src/view/mod.rs:523
+#: crates/cineo-desktop/src/view/mod.rs:505
 #, rust-format
 msgid "Invalid addon URL: {detail}"
 msgstr "잘못된 애드온 URL: {detail}"
 
-#: crates/cineo-desktop/src/view/mod.rs:525
+#: crates/cineo-desktop/src/view/mod.rs:507
 msgid "No installed addon provides details for this item"
 msgstr "이 항목의 상세 정보를 제공하는 설치된 애드온이 없습니다"
 
-#: crates/cineo-desktop/src/view/mod.rs:526
+#: crates/cineo-desktop/src/view/mod.rs:508
 msgid "This catalog does not support that filter"
 msgstr "이 카탈로그는 해당 필터를 지원하지 않습니다"
 
-#: crates/cineo-desktop/src/view/mod.rs:535
+#: crates/cineo-desktop/src/view/mod.rs:517
 #, rust-format
 msgid "An addon could not be loaded: {detail}"
 msgstr "애드온을 불러올 수 없습니다: {detail}"
 
-#: crates/cineo-desktop/src/view/mod.rs:541
+#: crates/cineo-desktop/src/view/mod.rs:523
 #, rust-format
 msgid "Unsupported stream scheme `{scheme}`"
 msgstr "지원하지 않는 스트림 스킴 `{scheme}`"
 
-#: crates/cineo-desktop/src/view/mod.rs:545
+#: crates/cineo-desktop/src/view/mod.rs:527
 msgid "Torrent streams are turned off in Settings"
 msgstr "설정에서 토렌트 스트림이 꺼져 있습니다"
 
-#: crates/cineo-desktop/src/view/mod.rs:548
+#: crates/cineo-desktop/src/view/mod.rs:530
 #, rust-format
 msgid "{kind} streams are not supported yet"
 msgstr "{kind} 스트림은 아직 지원되지 않습니다"
 
-#: crates/cineo-desktop/src/view/mod.rs:560
+#: crates/cineo-desktop/src/view/mod.rs:542
 #, rust-format
 msgid "The torrent could not be played: {detail}"
 msgstr "토렌트를 재생할 수 없습니다: {detail}"
 
-#: crates/cineo-desktop/src/view/mod.rs:567
+#: crates/cineo-desktop/src/view/mod.rs:549
 #, rust-format
 msgid "The last stream could not be played, pick another one. {reason}"
 msgstr "마지막 스트림을 재생할 수 없습니다. 다른 스트림을 고르세요. {reason}"
 
-#: crates/cineo-desktop/src/view/mod.rs:574
+#: crates/cineo-desktop/src/view/mod.rs:556
 msgid "The torrent engine returned an unexpected address"
 msgstr "토렌트 엔진이 예상하지 못한 주소를 반환했습니다"
 
-#: crates/cineo-desktop/src/view/mod.rs:576
+#: crates/cineo-desktop/src/view/mod.rs:558
 #, rust-format
 msgid "Could not load the subtitle: {detail}"
 msgstr "자막을 불러올 수 없습니다: {detail}"
 
-#: crates/cineo-desktop/src/view/mod.rs:580
+#: crates/cineo-desktop/src/view/mod.rs:562
 #, rust-format
 msgid "Could not save changes: {detail}"
 msgstr "변경 사항을 저장할 수 없습니다: {detail}"
 
-#: crates/cineo-desktop/src/view/mod.rs:582
+#: crates/cineo-desktop/src/view/mod.rs:564
 msgid "Changes can no longer be saved"
 msgstr "더 이상 변경 사항을 저장할 수 없습니다"
 
-#: crates/cineo-desktop/src/view/mod.rs:583
+#: crates/cineo-desktop/src/view/mod.rs:565
 msgid "That link cannot be opened by Cineo"
 msgstr "Cineo에서 열 수 없는 링크입니다"
 
@@ -1754,131 +1750,127 @@ msgstr ""
 msgid "Open Addons"
 msgstr "애드온 열기"
 
-#: crates/cineo-desktop/src/view/pages.rs:211
-msgid "No installed addon has a browsable catalog."
-msgstr "탐색 가능한 카탈로그가 있는 설치된 애드온이 없습니다."
-
-#: crates/cineo-desktop/src/view/pages.rs:235
+#: crates/cineo-desktop/src/view/pages.rs:225
 msgid "All genres"
 msgstr "모든 장르"
 
-#: crates/cineo-desktop/src/view/pages.rs:298
+#: crates/cineo-desktop/src/view/pages.rs:288
 msgid "Search movies and series"
 msgstr "영화 및 시리즈 검색"
 
-#: crates/cineo-desktop/src/view/pages.rs:353
+#: crates/cineo-desktop/src/view/pages.rs:343
 msgid "Results come from every installed addon that supports search."
 msgstr "검색을 지원하는 모든 설치된 애드온에서 결과를 가져옵니다."
 
-#: crates/cineo-desktop/src/view/pages.rs:358
+#: crates/cineo-desktop/src/view/pages.rs:348
 msgid "No installed addon supports search."
 msgstr "검색을 지원하는 설치된 애드온이 없습니다."
 
-#: crates/cineo-desktop/src/view/pages.rs:373
+#: crates/cineo-desktop/src/view/pages.rs:363
 msgid "Favourites"
 msgstr "즐겨찾기"
 
-#: crates/cineo-desktop/src/view/pages.rs:374
-#: crates/cineo-desktop/src/view/pages.rs:381
+#: crates/cineo-desktop/src/view/pages.rs:364
+#: crates/cineo-desktop/src/view/pages.rs:371
 #, rust-format
 msgid "Titles: {count}"
 msgstr "작품 수: {count}"
 
-#: crates/cineo-desktop/src/view/pages.rs:379
+#: crates/cineo-desktop/src/view/pages.rs:369
 msgid "Recently played"
 msgstr "최근 재생"
 
-#: crates/cineo-desktop/src/view/pages.rs:385
+#: crates/cineo-desktop/src/view/pages.rs:375
 msgid "Anything you play shows up here."
 msgstr "재생한 항목이 여기에 표시됩니다."
 
-#: crates/cineo-desktop/src/view/pages.rs:411
+#: crates/cineo-desktop/src/view/pages.rs:401
 msgid "Movies"
 msgstr "영화"
 
-#: crates/cineo-desktop/src/view/pages.rs:412
+#: crates/cineo-desktop/src/view/pages.rs:402
 msgid "Series"
 msgstr "시리즈"
 
-#: crates/cineo-desktop/src/view/pages.rs:413
+#: crates/cineo-desktop/src/view/pages.rs:403
 msgid "Channels"
 msgstr "채널"
 
-#: crates/cineo-desktop/src/view/pages.rs:414
+#: crates/cineo-desktop/src/view/pages.rs:404
 msgid "TV"
 msgstr "TV"
 
-#: crates/cineo-desktop/src/view/pages.rs:417
+#: crates/cineo-desktop/src/view/pages.rs:407
 #, rust-format
 msgid "{name} {kind}"
 msgstr "{name} {kind}"
 
-#: crates/cineo-desktop/src/view/sidebar.rs:74
+#: crates/cineo-desktop/src/view/sidebar.rs:76
 msgid "Loading addons…"
 msgstr "애드온을 불러오는 중…"
 
-#: crates/cineo-desktop/src/view/sidebar.rs:114
+#: crates/cineo-desktop/src/view/sidebar.rs:116
 msgid "The download failed. Check the connection and try again."
 msgstr "다운로드에 실패했습니다. 연결을 확인하고 다시 시도하세요."
 
-#: crates/cineo-desktop/src/view/sidebar.rs:116
+#: crates/cineo-desktop/src/view/sidebar.rs:118
 msgid "The release's signature did not verify, so nothing was installed."
 msgstr "릴리스 서명을 확인할 수 없어 아무것도 설치하지 않았습니다."
 
-#: crates/cineo-desktop/src/view/sidebar.rs:119
+#: crates/cineo-desktop/src/view/sidebar.rs:121
 msgid "A downloaded file did not match its checksum, so nothing was installed."
 msgstr "다운로드한 파일이 체크섬과 일치하지 않아 아무것도 설치하지 않았습니다."
 
-#: crates/cineo-desktop/src/view/sidebar.rs:121
+#: crates/cineo-desktop/src/view/sidebar.rs:123
 msgid "Cineo could not replace its executable."
 msgstr "Cineo가 실행 파일을 교체할 수 없습니다."
 
-#: crates/cineo-desktop/src/view/sidebar.rs:127
+#: crates/cineo-desktop/src/view/sidebar.rs:129
 msgid "Cineo keeps working while it downloads."
 msgstr "다운로드하는 동안에도 Cineo를 계속 사용할 수 있습니다."
 
-#: crates/cineo-desktop/src/view/sidebar.rs:155
+#: crates/cineo-desktop/src/view/sidebar.rs:157
 #, rust-format
 msgid "Update to v{version}"
 msgstr "v{version}(으)로 업데이트"
 
-#: crates/cineo-desktop/src/view/sidebar.rs:156
+#: crates/cineo-desktop/src/view/sidebar.rs:158
 msgid "Download and check it; it runs after a restart."
 msgstr "다운로드하고 확인합니다. 다시 시작하면 적용됩니다."
 
-#: crates/cineo-desktop/src/view/sidebar.rs:161
+#: crates/cineo-desktop/src/view/sidebar.rs:163
 #, rust-format
 msgid "Downloading v{version}…"
 msgstr "v{version} 다운로드 중…"
 
-#: crates/cineo-desktop/src/view/sidebar.rs:164
+#: crates/cineo-desktop/src/view/sidebar.rs:166
 #, rust-format
 msgid "Downloading v{version}… {percent}%"
 msgstr "v{version} 다운로드 중… {percent}%"
 
-#: crates/cineo-desktop/src/view/sidebar.rs:174
+#: crates/cineo-desktop/src/view/sidebar.rs:176
 msgid "Restart to update"
 msgstr "다시 시작하여 업데이트"
 
-#: crates/cineo-desktop/src/view/sidebar.rs:175
+#: crates/cineo-desktop/src/view/sidebar.rs:177
 #, rust-format
 msgid "Cineo closes and starts v{version}."
 msgstr "Cineo를 닫고 v{version}을(를) 시작합니다."
 
-#: crates/cineo-desktop/src/view/sidebar.rs:179
+#: crates/cineo-desktop/src/view/sidebar.rs:181
 msgid "Update failed, try again"
 msgstr "업데이트 실패, 다시 시도하세요"
 
-#: crates/cineo-desktop/src/view/sidebar.rs:186
+#: crates/cineo-desktop/src/view/sidebar.rs:188
 #, rust-format
 msgid "v{version} available"
 msgstr "v{version} 사용 가능"
 
-#: crates/cineo-desktop/src/view/sidebar.rs:187
+#: crates/cineo-desktop/src/view/sidebar.rs:189
 msgid "Open the release page to download it."
 msgstr "릴리스 페이지를 열어 다운로드하세요."
 
-#: crates/cineo-desktop/src/view/sidebar.rs:205
+#: crates/cineo-desktop/src/view/sidebar.rs:207
 #, rust-format
 msgid "{percent}%"
 msgstr "{percent}%"
@@ -1891,3 +1883,9 @@ msgstr "취소"
 msgctxt "clear-field"
 msgid "Clear"
 msgstr "지우기"
+
+#~ msgid "Discover"
+#~ msgstr "둘러보기"
+
+#~ msgid "No installed addon has a browsable catalog."
+#~ msgstr "탐색 가능한 카탈로그가 있는 설치된 애드온이 없습니다."

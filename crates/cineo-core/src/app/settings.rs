@@ -325,7 +325,7 @@ impl NextVideoNotice {
 }
 
 choice! {
-    StartPage { Home = "home", Discover = "discover", Library = "library", }
+    StartPage { Home = "home", Library = "library", }
 }
 
 choice! {

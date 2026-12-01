@@ -154,7 +154,13 @@ fun SecondaryButton(
 }
 
 @Composable
-fun SectionHeader(title: String, modifier: Modifier = Modifier, trailing: String? = null, inset: Dp = 16.dp) {
+fun SectionHeader(
+    title: String,
+    modifier: Modifier = Modifier,
+    trailing: String? = null,
+    inset: Dp = 16.dp,
+    action: (@Composable () -> Unit)? = null,
+) {
     Column(modifier.padding(horizontal = inset), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -174,6 +180,7 @@ fun SectionHeader(title: String, modifier: Modifier = Modifier, trailing: String
                     modifier = Modifier.padding(start = 8.dp),
                 )
             }
+            action?.invoke()
         }
         HorizontalDivider(color = Brand.Rule)
     }

@@ -33,8 +33,8 @@ pub use settings::{
 };
 pub use state::{
     Action, AddonList, Detail, Discover, Effect, InstalledAddon, Loadable, ManifestOrigin,
-    NextVideo, PlayRequest, Playing, Row, State, StreamGroup, SubtitleGroup, featured,
-    find_subtitle, update,
+    NextVideo, PlayRequest, Playing, Row, State, StreamGroup, SubtitleGroup, discover_genres,
+    featured, find_subtitle, update,
 };
 pub use streams::{
     Facts as StreamFacts, Lines as StreamLines, Quality, Resolution, StreamSort, Tier,

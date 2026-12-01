@@ -49,6 +49,7 @@ import androidx.compose.ui.Modifier
 import io.github.mdmrk.cineo.ui.Brand
 import io.github.mdmrk.cineo.ui.AddonsScreen
 import io.github.mdmrk.cineo.ui.CineoTheme
+import io.github.mdmrk.cineo.ui.CatalogScreen
 import io.github.mdmrk.cineo.ui.SearchScreen
 import io.github.mdmrk.cineo.ui.StreamFilterActions
 import androidx.compose.runtime.mutableStateOf
@@ -206,6 +207,7 @@ class MainActivity : ComponentActivity() {
                         }
                         var page by rememberSaveable { mutableStateOf(Page.HOME) }
                         var remoteOpen by rememberSaveable { mutableStateOf(false) }
+                        var catalogOpen by rememberSaveable { mutableStateOf(false) }
                         val sheet = rememberRemoteSheet(remoteOpen)
                         val savedPages = rememberSaveableStateHolder()
                         val current = view
@@ -292,20 +294,38 @@ class MainActivity : ComponentActivity() {
                                     )
                                 }
                                 BackHandler(enabled = page != Page.HOME) { page = Page.HOME }
-                                Pages(page, { page = it }, bar = { RemoteBar(remote.takeIf { !remoteOpen }, cineo, sheet) { remoteOpen = true } }) { padding ->
+                                val catalog = current?.catalog?.takeIf { catalogOpen && page == Page.HOME }
+                                BackHandler(enabled = catalog != null) { catalogOpen = false }
+                                Pages(page, { catalogOpen = false; page = it }, bar = { RemoteBar(remote.takeIf { !remoteOpen }, cineo, sheet) { remoteOpen = true } }) { padding ->
                                     val open = { poster: PosterView ->
                                         cineo.openDetail(poster.contentType, poster.id)
                                     }
                                     savedPages.SaveableStateProvider(page.name) {
                                         when (page) {
-                                            Page.HOME -> HomeScreen(
-                                                view = current,
-                                                images = images,
-                                                onOpen = open,
-                                                onOpenAddons = { page = Page.ADDONS },
-                                                library = library,
-                                                padding = padding,
-                                            )
+                                            Page.HOME -> if (catalog != null) {
+                                                CatalogScreen(
+                                                    catalog = catalog,
+                                                    images = images,
+                                                    onBack = { catalogOpen = false },
+                                                    onOpen = open,
+                                                    onGenre = cineo::setCatalogGenre,
+                                                    onLoadMore = cineo::loadMoreCatalog,
+                                                    padding = padding,
+                                                )
+                                            } else {
+                                                HomeScreen(
+                                                    view = current,
+                                                    images = images,
+                                                    onOpen = open,
+                                                    onOpenAddons = { page = Page.ADDONS },
+                                                    library = library,
+                                                    onSeeAll = { row ->
+                                                        cineo.openCatalog(row.key)
+                                                        catalogOpen = true
+                                                    },
+                                                    padding = padding,
+                                                )
+                                            }
                                             Page.SEARCH -> SearchScreen(current, images, cineo::search, open, padding)
                                             Page.LIBRARY -> LibraryScreen(current, images, library, padding)
                                             Page.ADDONS -> AddonsScreen(current, images, cineo, padding)

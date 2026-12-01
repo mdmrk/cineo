@@ -108,7 +108,7 @@ fn sidebar_switches_pages_and_leaves_the_detail_page() {
 }
 
 #[test]
-fn discover_lists_catalogs_as_choices() {
+fn the_catalog_page_shows_one_catalog_and_goes_back_home() {
     let mut state = board_state();
     let target = cineo_core::app::board_targets(&state.addons)
         .into_iter()
@@ -122,25 +122,28 @@ fn discover_lists_catalogs_as_choices() {
         },
     );
     let view = ViewState {
-        page: Page::Discover,
+        page: Page::Catalog,
         ..ViewState::default()
     };
     let mut harness = harness(state, view);
-    harness.get_by_label("Multi-genre Series").click();
+    harness.get_by_label("Top Movies Movies");
+    assert!(harness.query_by_label("Multi-genre Series").is_none());
+    harness.get_by_label("Back").click();
     harness.run_steps(2);
-    let actions = &harness.state().2;
-    assert!(
-        matches!(actions.as_slice(), [Action::OpenDiscover { path, .. }] if path.id == "multi"),
-        "{actions:?}"
-    );
+    assert_eq!(harness.state().1.page, Page::Board);
+    harness.state_mut().1.page = Page::Catalog;
+    harness.run_steps(2);
+    harness.key_press(Key::Escape);
+    harness.run_steps(2);
+    assert_eq!(harness.state().1.page, Page::Board);
 }
 
 #[test]
-fn see_all_opens_the_row_in_discover() {
+fn see_all_opens_the_row_as_a_catalog_page() {
     let mut harness = harness(board_state(), ViewState::default());
     harness.get_all_by_label("See all").next().unwrap().click();
     harness.run();
-    assert_eq!(harness.state().1.page, Page::Discover);
+    assert_eq!(harness.state().1.page, Page::Catalog);
     let actions = &harness.state().2;
     assert!(
         matches!(actions.as_slice(), [Action::OpenDiscover { path, .. }] if path.id == "top"),
@@ -260,12 +263,10 @@ fn sidebar_items_do_not_overlap_in_the_smallest_window() {
         (state, ViewState::default(), Vec::new()),
     );
     harness.run_steps(4);
-    let rects: Vec<_> = [
-        "Home", "Discover", "Search", "Library", "Addons", "Settings",
-    ]
-    .into_iter()
-    .map(|label| harness.get_by_role_and_label(Role::Button, label).rect())
-    .collect();
+    let rects: Vec<_> = ["Home", "Search", "Library", "Addons", "Settings"]
+        .into_iter()
+        .map(|label| harness.get_by_role_and_label(Role::Button, label).rect())
+        .collect();
     for (i, a) in rects.iter().enumerate() {
         for b in &rects[i + 1..] {
             assert!(

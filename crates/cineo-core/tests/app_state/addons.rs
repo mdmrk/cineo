@@ -894,6 +894,23 @@ fn meta_failure_tries_the_next_candidate() {
 }
 
 #[test]
+fn a_catalog_offers_its_genres_and_whether_one_is_required() {
+    let (mut state, _) = restored();
+    assert_eq!(discover_genres(&state), None, "no catalog open");
+    let target = state.board[0].target.clone();
+    update(
+        &mut state,
+        Action::OpenDiscover {
+            addon: target.addon,
+            path: target.path,
+        },
+    );
+    let (options, required) = discover_genres(&state).unwrap();
+    assert_eq!(options, ["Action", "Comedy", "Drama"]);
+    assert!(!required);
+}
+
+#[test]
 fn discover_pages_with_skip_and_deduplicates() {
     let (mut state, _) = restored();
     let target = state.board[0].target.clone();

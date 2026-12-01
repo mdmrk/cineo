@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cineo\n"
 "Report-Msgid-Bugs-To: https://github.com/mdmrk/cineo/issues\n"
-"POT-Creation-Date: 2026-12-01 16:25+0100\n"
+"POT-Creation-Date: 2026-12-01 16:35+0100\n"
 "PO-Revision-Date: 2026-11-12 00:00+0000\n"
 "Last-Translator: Cineo contributors\n"
 "Language-Team: Cineo contributors\n"
@@ -212,6 +212,7 @@ msgstr "越南语"
 
 #: crates/cineo-desktop/src/player/bars.rs:47
 #: crates/cineo-desktop/src/view/detail.rs:69
+#: crates/cineo-desktop/src/view/pages.rs:218
 msgid "Back"
 msgstr "返回"
 
@@ -281,7 +282,7 @@ msgid "Next episode in {seconds} s"
 msgstr "{seconds} 秒后播放下一集"
 
 #: crates/cineo-desktop/src/player/bars.rs:431
-#: crates/cineo-desktop/src/view/mod.rs:378
+#: crates/cineo-desktop/src/view/mod.rs:360
 msgid "Dismiss"
 msgstr "关闭"
 
@@ -477,7 +478,7 @@ msgid "About"
 msgstr "关于"
 
 #: crates/cineo-desktop/src/settings/mod.rs:138
-#: crates/cineo-desktop/src/view/mod.rs:60
+#: crates/cineo-desktop/src/view/mod.rs:58
 msgid "Settings"
 msgstr "设置"
 
@@ -697,7 +698,7 @@ msgid "Reset…"
 msgstr "重置…"
 
 #: crates/cineo-desktop/src/settings/mod.rs:481
-#: crates/cineo-desktop/src/view/sidebar.rs:82
+#: crates/cineo-desktop/src/view/sidebar.rs:84
 #, rust-format
 msgid "Cineo v{version}"
 msgstr "Cineo v{version}"
@@ -723,7 +724,7 @@ msgid "Show and play torrent streams"
 msgstr "显示并播放种子片源"
 
 #: crates/cineo-desktop/src/settings/mod.rs:529
-#: crates/cineo-desktop/src/view/mod.rs:497
+#: crates/cineo-desktop/src/view/mod.rs:479
 msgid ""
 "Torrent streams come from other people's computers. While one plays, your IP "
 "address is visible to the peers and trackers it connects to, and Cineo "
@@ -1325,7 +1326,7 @@ msgid "Configure"
 msgstr "配置"
 
 #: crates/cineo-desktop/src/view/addons.rs:42
-#: crates/cineo-desktop/src/view/mod.rs:59
+#: crates/cineo-desktop/src/view/mod.rs:57
 msgid "Addons"
 msgstr "插件"
 
@@ -1340,7 +1341,7 @@ msgstr "安装插件"
 #: crates/cineo-desktop/src/view/addons.rs:64
 #: crates/cineo-desktop/src/view/addons.rs:250
 #: crates/cineo-desktop/src/view/addons.rs:309
-#: crates/cineo-desktop/src/view/mod.rs:483
+#: crates/cineo-desktop/src/view/mod.rs:465
 msgid "Install"
 msgstr "安装"
 
@@ -1596,114 +1597,109 @@ msgstr "压缩包"
 msgid "Usenet"
 msgstr "Usenet"
 
-#: crates/cineo-desktop/src/view/mod.rs:55
+#: crates/cineo-desktop/src/view/mod.rs:54
 #: crates/cineo-desktop/src/view/pages.rs:39
 msgid "Home"
 msgstr "首页"
 
-#: crates/cineo-desktop/src/view/mod.rs:56
-#: crates/cineo-desktop/src/view/pages.rs:209
-msgid "Discover"
-msgstr "发现"
-
-#: crates/cineo-desktop/src/view/mod.rs:57
-#: crates/cineo-desktop/src/view/pages.rs:293
+#: crates/cineo-desktop/src/view/mod.rs:55
+#: crates/cineo-desktop/src/view/pages.rs:283
 msgctxt "page-search"
 msgid "Search"
 msgstr "搜索"
 
-#: crates/cineo-desktop/src/view/mod.rs:58
-#: crates/cineo-desktop/src/view/pages.rs:366
+#: crates/cineo-desktop/src/view/mod.rs:56
+#: crates/cineo-desktop/src/view/pages.rs:356
 msgid "Library"
 msgstr "媒体库"
 
-#: crates/cineo-desktop/src/view/mod.rs:475
+#: crates/cineo-desktop/src/view/mod.rs:457
 msgid "Install this addon?"
 msgstr "安装此插件？"
 
-#: crates/cineo-desktop/src/view/mod.rs:476
+#: crates/cineo-desktop/src/view/mod.rs:458
 msgid "A link asks to install the addon below. Only install addons you trust."
 msgstr "有链接请求安装下面的插件。请只安装您信任的插件。"
 
-#: crates/cineo-desktop/src/view/mod.rs:495
+#: crates/cineo-desktop/src/view/mod.rs:477
 msgid "Peer-to-peer streaming"
 msgstr "点对点串流"
 
-#: crates/cineo-desktop/src/view/mod.rs:506
+#: crates/cineo-desktop/src/view/mod.rs:488
 msgid "Accept and play"
 msgstr "接受并播放"
 
-#: crates/cineo-desktop/src/view/mod.rs:518
+#: crates/cineo-desktop/src/view/mod.rs:500
 msgid "This addon is already installed"
 msgstr "此插件已安装"
 
-#: crates/cineo-desktop/src/view/mod.rs:520
+#: crates/cineo-desktop/src/view/mod.rs:502
 msgid ""
 "This addon must be configured before it can be installed. Configure it, then "
 "install the link it gives you."
 msgstr "此插件必须先配置才能安装。请先配置，然后安装它提供的链接。"
 
-#: crates/cineo-desktop/src/view/mod.rs:523
+#: crates/cineo-desktop/src/view/mod.rs:505
 #, rust-format
 msgid "Invalid addon URL: {detail}"
 msgstr "插件 URL 无效：{detail}"
 
-#: crates/cineo-desktop/src/view/mod.rs:525
+#: crates/cineo-desktop/src/view/mod.rs:507
 msgid "No installed addon provides details for this item"
 msgstr "已安装的插件都没有提供此条目的详情"
 
-#: crates/cineo-desktop/src/view/mod.rs:526
+#: crates/cineo-desktop/src/view/mod.rs:508
 msgid "This catalog does not support that filter"
 msgstr "此片单不支持该筛选条件"
 
-#: crates/cineo-desktop/src/view/mod.rs:535
+#: crates/cineo-desktop/src/view/mod.rs:517
 #, rust-format
 msgid "An addon could not be loaded: {detail}"
 msgstr "有一个插件无法加载：{detail}"
 
-#: crates/cineo-desktop/src/view/mod.rs:541
+#: crates/cineo-desktop/src/view/mod.rs:523
 #, rust-format
 msgid "Unsupported stream scheme `{scheme}`"
 msgstr "不支持的片源协议 `{scheme}`"
 
-#: crates/cineo-desktop/src/view/mod.rs:545
+#: crates/cineo-desktop/src/view/mod.rs:527
 msgid "Torrent streams are turned off in Settings"
 msgstr "种子片源已在设置中关闭"
 
-#: crates/cineo-desktop/src/view/mod.rs:548
+#: crates/cineo-desktop/src/view/mod.rs:530
 #, rust-format
 msgid "{kind} streams are not supported yet"
 msgstr "暂不支持 {kind} 片源"
 
-#: crates/cineo-desktop/src/view/mod.rs:560
+#: crates/cineo-desktop/src/view/mod.rs:542
 #, rust-format
 msgid "The torrent could not be played: {detail}"
 msgstr "无法播放此种子：{detail}"
 
-#: crates/cineo-desktop/src/view/mod.rs:567
+#: crates/cineo-desktop/src/view/mod.rs:549
 #, rust-format
 msgid "The last stream could not be played, pick another one. {reason}"
 msgstr "无法播放上一个片源，请另选一个。{reason}"
 
-#: crates/cineo-desktop/src/view/mod.rs:574
+#: crates/cineo-desktop/src/view/mod.rs:556
 msgid "The torrent engine returned an unexpected address"
 msgstr "种子引擎返回了意外的地址"
 
-#: crates/cineo-desktop/src/view/mod.rs:576
+#: crates/cineo-desktop/src/view/mod.rs:558
 #, rust-format
 msgid "Could not load the subtitle: {detail}"
 msgstr "无法加载字幕：{detail}"
 
-#: crates/cineo-desktop/src/view/mod.rs:580
+#: crates/cineo-desktop/src/view/mod.rs:562
 #, rust-format
 msgid "Could not save changes: {detail}"
 msgstr "无法保存更改：{detail}"
 
-#: crates/cineo-desktop/src/view/mod.rs:582
+#: crates/cineo-desktop/src/view/mod.rs:564
 msgid "Changes can no longer be saved"
 msgstr "已无法再保存更改"
 
-#: crates/cineo-desktop/src/view/mod.rs:583
+#: crates/cineo-desktop/src/view/mod.rs:565
 msgid "That link cannot be opened by Cineo"
 msgstr "Cineo 无法打开该链接"
 
@@ -1721,131 +1717,127 @@ msgstr "尚未安装插件。通过清单 URL 添加插件后，片单会显示�
 msgid "Open Addons"
 msgstr "打开插件"
 
-#: crates/cineo-desktop/src/view/pages.rs:211
-msgid "No installed addon has a browsable catalog."
-msgstr "已安装的插件都没有可浏览的片单。"
-
-#: crates/cineo-desktop/src/view/pages.rs:235
+#: crates/cineo-desktop/src/view/pages.rs:225
 msgid "All genres"
 msgstr "所有类型"
 
-#: crates/cineo-desktop/src/view/pages.rs:298
+#: crates/cineo-desktop/src/view/pages.rs:288
 msgid "Search movies and series"
 msgstr "搜索电影和剧集"
 
-#: crates/cineo-desktop/src/view/pages.rs:353
+#: crates/cineo-desktop/src/view/pages.rs:343
 msgid "Results come from every installed addon that supports search."
 msgstr "结果来自所有支持搜索的已安装插件。"
 
-#: crates/cineo-desktop/src/view/pages.rs:358
+#: crates/cineo-desktop/src/view/pages.rs:348
 msgid "No installed addon supports search."
 msgstr "已安装的插件都不支持搜索。"
 
-#: crates/cineo-desktop/src/view/pages.rs:373
+#: crates/cineo-desktop/src/view/pages.rs:363
 msgid "Favourites"
 msgstr "收藏"
 
-#: crates/cineo-desktop/src/view/pages.rs:374
-#: crates/cineo-desktop/src/view/pages.rs:381
+#: crates/cineo-desktop/src/view/pages.rs:364
+#: crates/cineo-desktop/src/view/pages.rs:371
 #, rust-format
 msgid "Titles: {count}"
 msgstr "作品：{count}"
 
-#: crates/cineo-desktop/src/view/pages.rs:379
+#: crates/cineo-desktop/src/view/pages.rs:369
 msgid "Recently played"
 msgstr "最近播放"
 
-#: crates/cineo-desktop/src/view/pages.rs:385
+#: crates/cineo-desktop/src/view/pages.rs:375
 msgid "Anything you play shows up here."
 msgstr "您播放过的内容会显示在这里。"
 
-#: crates/cineo-desktop/src/view/pages.rs:411
+#: crates/cineo-desktop/src/view/pages.rs:401
 msgid "Movies"
 msgstr "电影"
 
-#: crates/cineo-desktop/src/view/pages.rs:412
+#: crates/cineo-desktop/src/view/pages.rs:402
 msgid "Series"
 msgstr "剧集"
 
-#: crates/cineo-desktop/src/view/pages.rs:413
+#: crates/cineo-desktop/src/view/pages.rs:403
 msgid "Channels"
 msgstr "频道"
 
-#: crates/cineo-desktop/src/view/pages.rs:414
+#: crates/cineo-desktop/src/view/pages.rs:404
 msgid "TV"
 msgstr "电视"
 
-#: crates/cineo-desktop/src/view/pages.rs:417
+#: crates/cineo-desktop/src/view/pages.rs:407
 #, rust-format
 msgid "{name} {kind}"
 msgstr "{name} {kind}"
 
-#: crates/cineo-desktop/src/view/sidebar.rs:74
+#: crates/cineo-desktop/src/view/sidebar.rs:76
 msgid "Loading addons…"
 msgstr "正在加载插件…"
 
-#: crates/cineo-desktop/src/view/sidebar.rs:114
+#: crates/cineo-desktop/src/view/sidebar.rs:116
 msgid "The download failed. Check the connection and try again."
 msgstr "下载失败。请检查网络连接后重试。"
 
-#: crates/cineo-desktop/src/view/sidebar.rs:116
+#: crates/cineo-desktop/src/view/sidebar.rs:118
 msgid "The release's signature did not verify, so nothing was installed."
 msgstr "版本签名校验失败，未安装任何内容。"
 
-#: crates/cineo-desktop/src/view/sidebar.rs:119
+#: crates/cineo-desktop/src/view/sidebar.rs:121
 msgid "A downloaded file did not match its checksum, so nothing was installed."
 msgstr "下载的文件与校验和不符，未安装任何内容。"
 
-#: crates/cineo-desktop/src/view/sidebar.rs:121
+#: crates/cineo-desktop/src/view/sidebar.rs:123
 msgid "Cineo could not replace its executable."
 msgstr "Cineo 无法替换其可执行文件。"
 
-#: crates/cineo-desktop/src/view/sidebar.rs:127
+#: crates/cineo-desktop/src/view/sidebar.rs:129
 msgid "Cineo keeps working while it downloads."
 msgstr "下载期间 Cineo 可照常使用。"
 
-#: crates/cineo-desktop/src/view/sidebar.rs:155
+#: crates/cineo-desktop/src/view/sidebar.rs:157
 #, rust-format
 msgid "Update to v{version}"
 msgstr "更新到 v{version}"
 
-#: crates/cineo-desktop/src/view/sidebar.rs:156
+#: crates/cineo-desktop/src/view/sidebar.rs:158
 msgid "Download and check it; it runs after a restart."
 msgstr "下载并校验，重启后生效。"
 
-#: crates/cineo-desktop/src/view/sidebar.rs:161
+#: crates/cineo-desktop/src/view/sidebar.rs:163
 #, rust-format
 msgid "Downloading v{version}…"
 msgstr "正在下载 v{version}…"
 
-#: crates/cineo-desktop/src/view/sidebar.rs:164
+#: crates/cineo-desktop/src/view/sidebar.rs:166
 #, rust-format
 msgid "Downloading v{version}… {percent}%"
 msgstr "正在下载 v{version}… {percent}%"
 
-#: crates/cineo-desktop/src/view/sidebar.rs:174
+#: crates/cineo-desktop/src/view/sidebar.rs:176
 msgid "Restart to update"
 msgstr "重启以完成更新"
 
-#: crates/cineo-desktop/src/view/sidebar.rs:175
+#: crates/cineo-desktop/src/view/sidebar.rs:177
 #, rust-format
 msgid "Cineo closes and starts v{version}."
 msgstr "Cineo 将关闭并启动 v{version}。"
 
-#: crates/cineo-desktop/src/view/sidebar.rs:179
+#: crates/cineo-desktop/src/view/sidebar.rs:181
 msgid "Update failed, try again"
 msgstr "更新失败，重试"
 
-#: crates/cineo-desktop/src/view/sidebar.rs:186
+#: crates/cineo-desktop/src/view/sidebar.rs:188
 #, rust-format
 msgid "v{version} available"
 msgstr "v{version} 可用"
 
-#: crates/cineo-desktop/src/view/sidebar.rs:187
+#: crates/cineo-desktop/src/view/sidebar.rs:189
 msgid "Open the release page to download it."
 msgstr "打开发布页面进行下载。"
 
-#: crates/cineo-desktop/src/view/sidebar.rs:205
+#: crates/cineo-desktop/src/view/sidebar.rs:207
 #, rust-format
 msgid "{percent}%"
 msgstr "{percent}%"
@@ -1858,6 +1850,12 @@ msgstr "取消"
 msgctxt "clear-field"
 msgid "Clear"
 msgstr "清除"
+
+#~ msgid "Discover"
+#~ msgstr "发现"
+
+#~ msgid "No installed addon has a browsable catalog."
+#~ msgstr "已安装的插件都没有可浏览的片单。"
 
 #~ msgid ""
 #~ "In Cineo on your phone, open Settings → Remote control and scan this QR "

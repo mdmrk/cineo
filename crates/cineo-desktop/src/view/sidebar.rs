@@ -52,7 +52,9 @@ pub(super) fn sidebar(ui: &mut Ui, state: &State, view: &mut ViewState, out: &mu
                     let items_top = ui.cursor().min.y;
                     ui.spacing_mut().item_spacing.y = 2.0;
                     let mut item = |ui: &mut Ui, page: Page| {
-                        let selected = view.page == page && state.detail.is_none();
+                        let selected = (view.page == page
+                            || (page == Page::Board && view.page == Page::Catalog))
+                            && state.detail.is_none();
                         if nav_item(ui, page, selected, compact).clicked() {
                             go(page, state, view, out);
                         }
