@@ -297,7 +297,11 @@ fn the_next_episode_counts_down_only_with_binge_watching_and_its_stream() {
 fn the_next_episode_card_keeps_the_show_background_behind_its_thumbnail() {
     let mut state = series_playing(true);
     update(&mut state, episode_progress(60_000));
-    let next = state.playing.as_ref().and_then(|p| p.next.as_ref()).unwrap();
+    let next = state
+        .playing
+        .as_ref()
+        .and_then(|p| p.next.as_ref())
+        .unwrap();
     assert_eq!(next.image, None);
     assert_eq!(
         next.background.as_ref().map(url::Url::as_str),
