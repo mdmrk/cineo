@@ -466,7 +466,7 @@ fn catalog(state: &State) -> Option<CatalogView> {
         genres,
         genre: discover.genre.clone(),
         genre_required,
-        items: discover.items.iter().map(poster).collect(),
+        items: unique_posters(&discover.items),
         loading: discover.pending.is_some(),
         more: discover.next_skip.is_some(),
         problem: discover.error.as_ref().map(problem_view),
@@ -475,6 +475,15 @@ fn catalog(state: &State) -> Option<CatalogView> {
 
 pub(crate) fn key(target: &CatalogTarget) -> String {
     format!("{} {}", target.addon, target.path.to_url_path())
+}
+
+fn unique_posters(items: &[MetaPreview]) -> Vec<PosterView> {
+    let mut seen = HashSet::new();
+    items
+        .iter()
+        .filter(|item| seen.insert(item.id.as_str()))
+        .map(poster)
+        .collect()
 }
 
 fn row(row: &Row) -> RowView {
@@ -486,16 +495,9 @@ fn row(row: &Row) -> RowView {
         content_type: target.path.content_type.to_string(),
         items: match &row.items {
             Loadable::Loading => RowItems::Loading,
-            Loadable::Ready(items) => {
-                let mut seen = HashSet::new();
-                RowItems::Ready {
-                    items: items
-                        .iter()
-                        .filter(|item| seen.insert(item.id.as_str()))
-                        .map(poster)
-                        .collect(),
-                }
-            }
+            Loadable::Ready(items) => RowItems::Ready {
+                items: unique_posters(items),
+            },
             Loadable::Failed(problem) => RowItems::Failed {
                 problem: problem_view(problem),
             },
@@ -574,9 +576,35 @@ fn notice_view(notice: &Notice) -> NoticeView {
 
 #[cfg(test)]
 mod tests {
+    use cineo_core::addon::{ContentType, ResourcePath, parse_catalog_response};
     use cineo_core::app::{Settings, parse_release};
 
     use super::*;
+
+    #[test]
+    fn a_catalog_shows_each_title_once() {
+        let items = parse_catalog_response(
+            br#"{"metas":[{"id":"tt1","type":"movie","name":"A"},{"id":"tt2","type":"movie","name":"B"},{"id":"tt1","type":"movie","name":"A again"}]}"#,
+        )
+        .unwrap()
+        .value
+        .metas;
+        let mut state = State::default();
+        state.discover.target = Some(CatalogTarget {
+            addon: TransportUrl::parse("https://addon.example/manifest.json").unwrap(),
+            addon_name: "Addon".to_owned(),
+            path: ResourcePath::catalog(ContentType::new("movie").unwrap(), "top"),
+            name: "Top".to_owned(),
+        });
+        state.discover.items = items;
+        let ids: Vec<String> = catalog(&state)
+            .unwrap()
+            .items
+            .into_iter()
+            .map(|p| p.id)
+            .collect();
+        assert_eq!(ids, ["tt1", "tt2"]);
+    }
 
     #[test]
     fn a_newer_release_shows_with_its_page_until_checks_are_turned_off() {
