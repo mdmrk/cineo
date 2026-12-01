@@ -577,6 +577,10 @@ On the desktop and on Android (ADR-0043).
   with `adb` opened Settings → Data with the code filled in, 2026-11-27).
   A link is taken once: when Android recreates the app's screen, the link
   that opened it is not filled in again (`aRecreatedActivityDoesNotTakeItsLaunchLinkAgain`).
+  A link opened from another app, such as a browser, goes to the screen
+  already running instead of opening a second one
+  (`aLinkFromAnotherAppReachesTheOneRunningScreen`, which checks the
+  manifest; not yet tried on a phone).
   "Scan QR code" opens the camera, asking for the permission the first
   time; after the permission is refused for good, it opens the app's
   system settings (`refusedForGoodOpensAppSettings`; seen on the Redmi 9,

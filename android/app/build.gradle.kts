@@ -244,4 +244,5 @@ dependencies {
 
 tasks.withType<Test>().configureEach {
     inputs.dir("src/main/res")
+    inputs.file("src/main/AndroidManifest.xml")
 }
