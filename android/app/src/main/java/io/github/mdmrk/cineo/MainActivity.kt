@@ -75,6 +75,8 @@ import io.github.mdmrk.cineo.ui.StartFailed
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+private const val CATALOG_STATE = "catalog"
+
 @Composable
 private fun PlaybackForeground(active: Boolean) {
     val context = LocalContext.current
@@ -295,18 +297,22 @@ class MainActivity : ComponentActivity() {
                                 }
                                 BackHandler(enabled = page != Page.HOME) { page = Page.HOME }
                                 val catalog = current?.catalog?.takeIf { catalogOpen && page == Page.HOME }
-                                BackHandler(enabled = catalog != null) { catalogOpen = false }
-                                Pages(page, { catalogOpen = false; page = it }, bar = { RemoteBar(remote.takeIf { !remoteOpen }, cineo, sheet) { remoteOpen = true } }) { padding ->
+                                val closeCatalog = {
+                                    catalogOpen = false
+                                    savedPages.removeState(CATALOG_STATE)
+                                }
+                                BackHandler(enabled = catalog != null, onBack = closeCatalog)
+                                Pages(page, { closeCatalog(); page = it }, bar = { RemoteBar(remote.takeIf { !remoteOpen }, cineo, sheet) { remoteOpen = true } }) { padding ->
                                     val open = { poster: PosterView ->
                                         cineo.openDetail(poster.contentType, poster.id)
                                     }
-                                    savedPages.SaveableStateProvider(page.name) {
+                                    savedPages.SaveableStateProvider(if (catalog != null) CATALOG_STATE else page.name) {
                                         when (page) {
                                             Page.HOME -> if (catalog != null) {
                                                 CatalogScreen(
                                                     catalog = catalog,
                                                     images = images,
-                                                    onBack = { catalogOpen = false },
+                                                    onBack = closeCatalog,
                                                     onOpen = open,
                                                     onGenre = cineo::setCatalogGenre,
                                                     onLoadMore = cineo::loadMoreCatalog,
