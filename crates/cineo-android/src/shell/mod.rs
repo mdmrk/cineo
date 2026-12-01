@@ -498,6 +498,10 @@ impl Cineo {
         self.send(Action::ChooseComputer(choice.into()));
     }
 
+    pub fn remote_find(&self) {
+        self.send(Action::FindComputers);
+    }
+
     pub fn remote_forget(&self) {
         set_remote(&self.remote, None);
         self.send(Action::SetRemotePeer(None));
@@ -539,6 +543,7 @@ impl Cineo {
     pub fn app_visible(&self, visible: bool) {
         if visible {
             self.send(Action::SyncNow);
+            self.send(Action::FindComputers);
         }
         let mut screen = lock(&self.screen);
         screen.away = !visible;
@@ -790,12 +795,16 @@ impl Cineo {
             .handle()
             .spawn(async move { client.send(command, wall_ms()).await });
         let _abort = AbortOnDrop(task.abort_handle());
-        match task.await {
+        let answer = match task.await {
             Ok(result) => result
                 .map(|status| crate::view::remote::status(&status))
                 .map_err(RemoteFailure::from),
             Err(_) => Err(RemoteFailure::Unreachable),
+        };
+        if matches!(answer, Err(RemoteFailure::Unreachable)) {
+            self.send(Action::FindComputers);
         }
+        answer
     }
 
     pub fn start(

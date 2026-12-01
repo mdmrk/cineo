@@ -1,7 +1,7 @@
 # 0044. Remote control from the phone over the local network
 
 - Status: Accepted
-- Date: 2026-11-27
+- Date: 2026-11-27, amended 2026-12-01
 - Amends: 0006 (the phone sends requests to one paired private address)
   and 0014 (player commands can come from another device, still typed).
 
@@ -122,6 +122,22 @@ Option 1.
   at a time: the one chosen in Settings → Remote control, kept in
   `remote_choice`, else the one paired by code, else the first synced one
   by name.
+- **Finding the computer that is on** (owner, 2026-12-01: "it should try
+  to find the device running Cineo on the desktop, that I can change it by
+  hand if I want, but that it tries to detect it automatically"). The
+  phone asks every known computer for its status at once
+  (`Action::FindComputers` → `Effect::AskComputers`, the same sealed
+  request the bar sends, 2 s each) when the app comes to the foreground,
+  when the active computer stops answering and when the cast picker
+  opens. The answers (`Action::ComputersAnswered`: no answer, idle or
+  playing, per address and key) choose the active computer: the one
+  chosen by hand or paired by code while it answers; when it does not,
+  or nothing was chosen, the first that is playing, else the first that
+  answers, in the order above; with no answer at all, the order above.
+  A choice by hand stays saved, so it wins again once it answers
+  (owner, same day: "use the one that answers", "the one that is
+  playing"). The phone makes no other request and the desktop is
+  unchanged.
 - **State.** The desktop key and the phone's paired computer are core
   state (`State::remote`), stored by `cineo-store` in tables that sync
   never reads, and restored at start.

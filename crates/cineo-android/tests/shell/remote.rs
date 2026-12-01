@@ -311,6 +311,32 @@ async fn a_phone_in_the_same_sync_space_finds_and_controls_the_computer() {
         "one computer at a time, the chosen one"
     );
     assert_eq!(other.commands.lock().unwrap().len(), 1);
+
+    drop(desktop.server);
+    let mut answered = 0;
+    while phone.remote_send(None).await.is_ok() {
+        answered += 1;
+        assert!(answered < 50, "the chosen computer still answers");
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+    let moved = tokio::task::block_in_place(|| {
+        wait_for(&views, |v| {
+            v.remote.as_ref().is_some_and(|r| !r.through_sync)
+        })
+    });
+    assert!(
+        moved.computers.iter().any(|c| c.through_sync && !c.active),
+        "the chosen computer stays listed"
+    );
+    phone
+        .remote_send(Some(RemoteCommandView::Pause { paused: true }))
+        .await
+        .unwrap();
+    assert_eq!(
+        other.commands.lock().unwrap().last(),
+        Some(&Command::Pause(true)),
+        "a chosen computer that is off gives way to one that answers"
+    );
 }
 
 #[tokio::test(flavor = "multi_thread")]

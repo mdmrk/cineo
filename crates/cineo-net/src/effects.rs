@@ -1,12 +1,15 @@
 use std::future::Future;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use cineo_core::addon::{ResourcePath, TransportUrl};
 use cineo_core::app::{Action, Effect, ManifestOrigin, PulledPage, PushedBatch, SyncFailure};
 use cineo_core::diagnostics::Parsed;
+use cineo_core::remote::{Answer, Peer};
 use cineo_core::sync::{Outgoing, Pairing};
 use tracing::debug;
 use url::Url;
 
+use crate::remote::RemoteClient;
 use crate::sync::{SyncClient, SyncError};
 use crate::{AddonClient, FetchError};
 
@@ -24,7 +27,10 @@ enum Fetch {
     SyncPull(Pairing, u64),
     SyncPush(Pairing, Vec<Outgoing>),
     DeleteSyncSpace(Pairing),
+    Computers(Vec<Peer>),
 }
+
+const ASK_TIMEOUT: Duration = Duration::from_secs(2);
 
 pub fn fetch_task(
     client: &AddonClient,
@@ -41,6 +47,7 @@ pub fn fetch_task(
         Effect::SyncPull { pairing, since } => Fetch::SyncPull(pairing, since),
         Effect::SyncPush { pairing, outgoing } => Fetch::SyncPush(pairing, outgoing),
         Effect::DeleteSyncSpace(pairing) => Fetch::DeleteSyncSpace(pairing),
+        Effect::AskComputers(peers) => Fetch::Computers(peers),
         Effect::SavePairing { .. }
         | Effect::SaveSync(_)
         | Effect::ForgetSync
@@ -120,8 +127,48 @@ async fn sync_push(client: &AddonClient, pairing: &Pairing, outgoing: &[Outgoing
     }
 }
 
+async fn ask_computers(peers: Vec<Peer>) -> Vec<(Peer, Answer)> {
+    let now_ms = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |since| {
+            u64::try_from(since.as_millis()).unwrap_or(u64::MAX)
+        });
+    let mut asked = tokio::task::JoinSet::new();
+    for (index, peer) in peers.iter().copied().enumerate() {
+        asked.spawn(async move { (index, ask_computer(peer, now_ms).await) });
+    }
+    let mut answers: Vec<(Peer, Answer)> = peers
+        .into_iter()
+        .map(|peer| (peer, Answer::Silent))
+        .collect();
+    while let Some(joined) = asked.join_next().await {
+        if let Ok((index, answer)) = joined
+            && let Some(slot) = answers.get_mut(index)
+        {
+            slot.1 = answer;
+        }
+    }
+    answers
+}
+
+async fn ask_computer(peer: Peer, now_ms: u64) -> Answer {
+    let Ok(client) = RemoteClient::new(&peer) else {
+        return Answer::Silent;
+    };
+    match tokio::time::timeout(ASK_TIMEOUT, client.send(None, now_ms)).await {
+        Ok(Ok(status)) if status.playing.is_some() => Answer::Playing,
+        Ok(Ok(_)) => Answer::Idle,
+        Ok(Err(err)) => {
+            debug!(%err, "a computer did not answer");
+            Answer::Silent
+        }
+        Err(_) => Answer::Silent,
+    }
+}
+
 async fn run(client: &AddonClient, fetch: Fetch) -> Action {
     match fetch {
+        Fetch::Computers(peers) => Action::ComputersAnswered(ask_computers(peers).await),
         Fetch::SyncPull(pairing, since) => {
             let result = sync_pull(client, &pairing, since).await;
             Action::SyncPulled { pairing, result }

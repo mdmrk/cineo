@@ -1,4 +1,4 @@
-use cineo_core::remote::{Choice, Computer, Peer, RemoteKey};
+use cineo_core::remote::{Answer, Choice, Computer, Peer, RemoteKey};
 
 use super::*;
 
@@ -116,6 +116,99 @@ fn one_computer_at_a_time_the_chosen_one_else_the_paired_else_the_first() {
     );
     remote.peer = None;
     assert_eq!(remote.active(), Some(Choice::Synced(3)));
+}
+
+#[test]
+fn finding_computers_asks_every_known_one_at_once() {
+    let mut state = State::default();
+    assert_eq!(update(&mut state, Action::FindComputers), []);
+    state.remote.peer = Some(peer());
+    state.remote.synced = vec![(2, synced(2, "Living room")), (3, synced(3, "Study"))];
+    assert_eq!(
+        update(&mut state, Action::FindComputers),
+        [Effect::AskComputers(vec![
+            peer().peer,
+            synced(2, "Living room").peer,
+            synced(3, "Study").peer,
+        ])]
+    );
+}
+
+#[test]
+fn the_chosen_computer_while_it_answers_else_one_playing_else_one_answering() {
+    let (living, study) = (synced(2, "Living room"), synced(3, "Study"));
+    let mut remote = cineo_core::app::RemoteState {
+        peer: Some(peer()),
+        choice: Some(Choice::Paired),
+        synced: vec![(2, living.clone()), (3, study.clone())],
+        ..cineo_core::app::RemoteState::default()
+    };
+    let mut answer = |answers: &[(&Computer, Answer)]| {
+        remote.answers = answers.iter().map(|(c, a)| (c.peer, *a)).collect();
+        remote.active()
+    };
+    assert_eq!(
+        answer(&[(&study, Answer::Playing)]),
+        Some(Choice::Paired),
+        "a chosen computer not heard from yet stays"
+    );
+    assert_eq!(
+        answer(&[(&peer(), Answer::Idle), (&study, Answer::Playing)]),
+        Some(Choice::Paired),
+        "the chosen one answers"
+    );
+    assert_eq!(
+        answer(&[
+            (&peer(), Answer::Silent),
+            (&living, Answer::Idle),
+            (&study, Answer::Playing)
+        ]),
+        Some(Choice::Synced(3)),
+        "the chosen one is silent: the one playing"
+    );
+    assert_eq!(
+        answer(&[
+            (&peer(), Answer::Silent),
+            (&living, Answer::Idle),
+            (&study, Answer::Silent)
+        ]),
+        Some(Choice::Synced(2)),
+        "nothing plays: the first that answers"
+    );
+    assert_eq!(
+        answer(&[
+            (&peer(), Answer::Silent),
+            (&living, Answer::Silent),
+            (&study, Answer::Silent)
+        ]),
+        Some(Choice::Paired),
+        "no answer at all: the usual order"
+    );
+    remote.peer = None;
+    remote.choice = None;
+    remote.answers = vec![(living.peer, Answer::Idle), (study.peer, Answer::Playing)];
+    assert_eq!(
+        remote.active(),
+        Some(Choice::Synced(3)),
+        "nothing chosen: the one playing before the first by name"
+    );
+    assert_eq!(remote.computer(), Some(&study));
+}
+
+#[test]
+fn the_computers_answers_are_kept_until_the_next_ones() {
+    let mut state = State::default();
+    let answers = vec![(peer().peer, Answer::Playing)];
+    assert_eq!(
+        update(&mut state, Action::ComputersAnswered(answers.clone())),
+        []
+    );
+    assert_eq!(state.remote.answers, answers);
+    assert_eq!(
+        update(&mut state, Action::ComputersAnswered(Vec::new())),
+        []
+    );
+    assert_eq!(state.remote.answers, []);
 }
 
 #[test]

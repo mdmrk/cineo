@@ -318,7 +318,11 @@ Sync is off by default.
   (`only_local_network_addresses_can_be_paired`,
   `the_phone_only_talks_to_the_local_network`). Its requests go through
   `cineo-net` with private addresses allowed, no redirects and a 5 s
-  timeout. On Android 17 the remote screen asks for `ACCESS_LOCAL_NETWORK`
+  timeout. To find the computer that is on, it sends the same sealed
+  status request to every computer it knows, paired or synced, cut at
+  2 s, and to no other address
+  (`asking_every_computer_tells_which_answer_and_which_play`). On
+  Android 17 the remote screen asks for `ACCESS_LOCAL_NETWORK`
   (no automated test).
 - **Through sync.** The desktop's host name, address and remote key travel in a
   `computer/<device id>` sync record, sealed like every sync record

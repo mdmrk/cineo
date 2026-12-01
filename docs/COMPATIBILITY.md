@@ -704,6 +704,21 @@ local network (ADR-0044). On by default on the desktop.
   `remote_pairings_survive_a_reopen_and_turning_off_is_remembered`,
   `a_phone_in_the_same_sync_space_finds_and_controls_the_computer`). The
   bar and the remote screen name the computer.
+- **Finding the computer that is on.** The phone asks every known
+  computer at once (2 s each) when the app comes to the foreground, when
+  the active computer does not answer and when the cast button opens its
+  list; a computer that answers with another key counts as silent
+  (`asking_every_computer_tells_which_answer_and_which_play`,
+  `finding_computers_asks_every_known_one_at_once`). The computer chosen
+  by hand, or paired by code, stays active while it answers; when it is
+  silent, or nothing was chosen, the phone uses the first computer that
+  is playing, else the first that answers in the order above, else that
+  order; the choice by hand stays saved and wins again once it answers
+  (`the_chosen_computer_while_it_answers_else_one_playing_else_one_answering`,
+  `the_computers_answers_are_kept_until_the_next_ones`,
+  `a_phone_in_the_same_sync_space_finds_and_controls_the_computer` with a
+  real listener turned off). Asking when the cast button opens has no
+  test.
 - **Android, Settings → Remote control.** Pair by scanning the QR code, by
   a `cineo:///remote/<code>?at=<address>` link, or by typing the address
   and code behind "Enter the address and code instead"; the bar above the

@@ -57,6 +57,13 @@ pub struct Computer {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Answer {
+    Silent,
+    Idle,
+    Playing,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Choice {
     Paired,
     Synced(u64),

@@ -125,7 +125,8 @@ impl Shell {
             | Effect::CheckForUpdate(_)
             | Effect::SyncPull { .. }
             | Effect::SyncPush { .. }
-            | Effect::DeleteSyncSpace(_)) => {
+            | Effect::DeleteSyncSpace(_)
+            | Effect::AskComputers(_)) => {
                 if let Some(task) = fetch_task(&self.client, effect) {
                     let tx = self.tx.clone();
                     self.runtime.spawn(async move {

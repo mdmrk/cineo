@@ -297,7 +297,10 @@ sequenceDiagram
   device's record lands in `remote.synced` (`Replica::computers`). A
   phone talks to one `Computer` at a time (`RemoteState::computer`): the
   `Choice` saved by `ChooseComputer`, else the paired one, else the first
-  synced one. `sent_play` builds a
+  synced one, unless the last `ComputersAnswered` says it is silent; then
+  the first computer playing, else the first answering
+  (`FindComputers` asks them all through `Effect::AskComputers`, run by
+  `cineo_net::fetch_task`). `sent_play` builds a
   `SentPlay` (ids, name, poster, position and a `SavedStream`) from the
   phone's detail, and `sent_resume` from a library item with a saved
   stream; on the desktop `Action::PlaySent` resolves it with the

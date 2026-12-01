@@ -251,7 +251,7 @@ class MainActivity : ComponentActivity() {
                                             cineo.play(group, stream)
                                         }
                                     },
-                                    target = PlayTarget(current.computers, playTarget?.name) { picked ->
+                                    target = PlayTarget(current.computers, playTarget?.name, cineo::remoteFind) { picked ->
                                         if (picked != null && !picked.active) cineo.remoteChoose(picked.choice)
                                         onComputer = picked != null
                                     },

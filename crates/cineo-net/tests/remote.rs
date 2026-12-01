@@ -249,3 +249,44 @@ fn the_pairing_link_carries_the_code_the_address_and_the_name() {
     assert_eq!(address, "192.168.1.20:18765");
     assert_eq!(name, "Salón & PC");
 }
+
+#[tokio::test]
+async fn asking_every_computer_tells_which_answer_and_which_play() {
+    use cineo_core::app::{Action, Effect};
+    use cineo_core::remote::Answer;
+
+    let playing = Desktop::start();
+    let idle_key = new_remote_key().unwrap();
+    let idle_server = serve(
+        bind(0).unwrap(),
+        &idle_key,
+        Arc::new(|_| Status { playing: None }),
+    )
+    .unwrap();
+    let idle = Peer {
+        address: SocketAddr::from(([127, 0, 0, 1], idle_server.port())),
+        key: idle_key,
+    };
+    let free = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let off = Peer {
+        address: free.local_addr().unwrap(),
+        key: new_remote_key().unwrap(),
+    };
+    drop(free);
+    let stranger = Peer {
+        address: playing.address(),
+        key: new_remote_key().unwrap(),
+    };
+    let client = cineo_net::AddonClient::new(cineo_net::NetPolicy::default()).unwrap();
+    let asked = Effect::AskComputers(vec![playing.peer(), idle, off, stranger]);
+    let answered = cineo_net::fetch_task(&client, asked).unwrap().await;
+    assert_eq!(
+        answered,
+        Action::ComputersAnswered(vec![
+            (playing.peer(), Answer::Playing),
+            (idle, Answer::Idle),
+            (off, Answer::Silent),
+            (stranger, Answer::Silent),
+        ])
+    );
+}

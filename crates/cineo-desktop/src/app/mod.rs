@@ -350,7 +350,8 @@ impl CineoApp {
             | Effect::CheckForUpdate(_)
             | Effect::SyncPull { .. }
             | Effect::SyncPush { .. }
-            | Effect::DeleteSyncSpace(_)) => {
+            | Effect::DeleteSyncSpace(_)
+            | Effect::AskComputers(_)) => {
                 if let Some(task) = cineo_net::fetch_task(&self.io.client, effect) {
                     self.spawn(task);
                 }

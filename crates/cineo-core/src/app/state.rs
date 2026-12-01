@@ -332,6 +332,8 @@ pub enum Action {
     SetRemoteHost(Option<RemoteKey>),
     SetRemotePeer(Option<Computer>),
     ChooseComputer(Choice),
+    FindComputers,
+    ComputersAnswered(Vec<(crate::remote::Peer, crate::remote::Answer)>),
     RemoteListening {
         address: Option<std::net::SocketAddr>,
         name: String,
@@ -403,6 +405,7 @@ pub enum Effect {
     ServeRemote(Option<RemoteKey>),
     SaveRemotePeer(Option<Computer>),
     SaveRemoteChoice(Option<Choice>),
+    AskComputers(Vec<crate::remote::Peer>),
 }
 
 pub fn update(state: &mut State, action: Action) -> Vec<Effect> {
@@ -424,6 +427,8 @@ pub fn update(state: &mut State, action: Action) -> Vec<Effect> {
         Action::SetRemoteHost(host) => remote::set_host(state, host),
         Action::SetRemotePeer(peer) => remote::set_peer(state, peer),
         Action::ChooseComputer(choice) => remote::choose(state, choice),
+        Action::FindComputers => remote::find(state),
+        Action::ComputersAnswered(answers) => remote::answered(state, answers),
         Action::RemoteListening { address, name } => remote::listening(state, address, name),
         action => reduce(state, action),
     };
@@ -708,6 +713,8 @@ fn reduce(state: &mut State, action: Action) -> Vec<Effect> {
         | Action::SetRemoteHost(_)
         | Action::SetRemotePeer(_)
         | Action::ChooseComputer(_)
+        | Action::FindComputers
+        | Action::ComputersAnswered(_)
         | Action::RemoteListening { .. } => Vec::new(),
     }
 }

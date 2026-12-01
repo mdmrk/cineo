@@ -229,6 +229,7 @@ private fun RoundButton(icon: Icon, filled: Boolean, tint: Color, label: String,
 class PlayTarget(
     val computers: List<ComputerView>,
     val computer: String?,
+    val onOpen: () -> Unit,
     val onPick: (ComputerView?) -> Unit,
 )
 
@@ -238,7 +239,10 @@ private fun TargetButton(target: PlayTarget) {
     val casting = target.computer != null
     Box {
         IconButton(
-            onClick = { open = true },
+            onClick = {
+                target.onOpen()
+                open = true
+            },
             modifier = Modifier.clip(CircleShape).background(if (casting) Brand.Accent else Color.Black.copy(alpha = 0.45f)),
         ) {
             CineoIcon(
