@@ -190,12 +190,7 @@ class PlaybackService : Service() {
     }
 
     private fun notification(shown: Shown): Notification {
-        val open = PendingIntent.getActivity(
-            this,
-            0,
-            Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
-            PendingIntent.FLAG_IMMUTABLE,
-        )
+        val open = openApp(this)
         val text = getString(if (shown.torrent) R.string.torrent_notification else R.string.playback_notification)
         val builder = Notification.Builder(this, CHANNEL)
             .setSmallIcon(if (shown.torrent) R.drawable.media_small_torrent else R.drawable.media_small)
@@ -237,6 +232,13 @@ class PlaybackService : Service() {
         fun start(context: Context) {
             ContextCompat.startForegroundService(context, Intent(context, PlaybackService::class.java))
         }
+
+        fun openApp(context: Context): PendingIntent = PendingIntent.getActivity(
+            context,
+            0,
+            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_IMMUTABLE,
+        )
 
         fun order(context: Context, name: String): PendingIntent = PendingIntent.getService(
             context,

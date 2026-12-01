@@ -1086,6 +1086,9 @@ local network (ADR-0044). On by default on the desktop.
   `aChangeOfStateOrButtonsIsReportedAgain`; the controls in the shade and on
   the lock screen, and the service, notification and locks gone after Back,
   seen on the Redmi 9, 2026-11-15; headset buttons were not tried).
+  Tapping the system's media controls opens Cineo, as the notification does
+  (no test: the media session needs the Android framework, which the unit
+  tests do not have; not yet tried on a phone).
 - Holding a finger on the video plays it at 2× until the finger lifts
   (`commands_are_built_from_typed_values`; seen on the Redmi 9, 2026-11-15).
 - The controls fade in and out, show whenever the video is paused or the

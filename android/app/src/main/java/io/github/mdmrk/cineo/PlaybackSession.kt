@@ -20,6 +20,7 @@ internal class PlaybackSession(private val context: Context, private val player:
     val token: MediaSession.Token get() = session.sessionToken
 
     init {
+        session.setSessionActivity(PlaybackService.openApp(context))
         session.setCallback(
             object : MediaSession.Callback() {
                 override fun onPlay() = player.play()
