@@ -55,8 +55,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onLayoutRectChanged
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.graphics.Color
@@ -68,6 +67,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.toRect
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -218,7 +218,7 @@ private fun BarCard(state: BarState, sheet: RemoteSheet, nowMs: () -> Long, onOp
                     if (opens) onOpen() else sheet.shown.animateTo(0f, SheetSpring)
                 },
             )
-            .onGloballyPositioned { sheet.from = it.boundsInRoot() }
+            .onLayoutRectChanged { sheet.from = it.boundsInRoot.toRect() }
             .shadow(8.dp, BarShape)
             .clip(BarShape)
             .background(Brand.Surface)
