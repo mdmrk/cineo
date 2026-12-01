@@ -327,6 +327,19 @@ mod tests {
         (result, text)
     }
 
+    #[cfg(target_os = "linux")]
+    fn when_not_busy<T>(mut run: impl FnMut() -> std::io::Result<T>) -> T {
+        for _ in 0..50 {
+            match run() {
+                Err(err) if err.kind() == std::io::ErrorKind::ExecutableFileBusy => {
+                    std::thread::sleep(Duration::from_millis(20));
+                }
+                result => return result.unwrap(),
+            }
+        }
+        run().unwrap()
+    }
+
     #[test]
     fn a_failed_restore_of_the_previous_executable_is_logged() {
         let dir = tempfile::tempdir().unwrap();
@@ -462,7 +475,9 @@ mod tests {
     fn a_failed_swap_leaves_nothing_behind() {
         let dir = tempfile::tempdir().unwrap();
         let exe = dir.path().join(INSTALLED_NAME);
-        assert_eq!(swap(&exe, b"new"), Err(UpdateFailure::Install));
+        let (swapped, log) = logged(|| swap(&exe, b"new"));
+        assert_eq!(swapped, Err(UpdateFailure::Install));
+        assert!(log.contains("the update was not installed"), "{log}");
         assert!(!exe.exists());
         assert!(!beside(&exe, ".new").exists());
     }
@@ -505,16 +520,16 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let exe = dir.path().join(INSTALLED_NAME);
         std::fs::copy(&me, &exe).unwrap();
-        let mut running = std::process::Command::new(&exe)
+        let mut command = std::process::Command::new(&exe);
+        command
             .args([
                 "--exact",
                 "self_update::tests::a_running_executable_can_be_swapped_on_linux",
             ])
             .env("CINEO_SWAP_CHILD", "1")
             .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null())
-            .spawn()
-            .unwrap();
+            .stderr(std::process::Stdio::null());
+        let mut running = when_not_busy(|| command.spawn());
         std::thread::sleep(Duration::from_millis(300));
         let swapped = swap(&exe, &std::fs::read(&me).unwrap());
         let still_running = running.try_wait().unwrap().is_none();
@@ -522,14 +537,9 @@ mod tests {
         let _ = running.wait();
         assert_eq!(swapped, Ok(()));
         assert!(still_running);
-        assert!(
-            std::process::Command::new(&exe)
-                .arg("--list")
-                .stdout(std::process::Stdio::null())
-                .status()
-                .unwrap()
-                .success()
-        );
+        let mut list = std::process::Command::new(&exe);
+        list.arg("--list").stdout(std::process::Stdio::null());
+        assert!(when_not_busy(|| list.status()).success());
     }
 
     #[cfg(target_os = "linux")]
@@ -546,16 +556,16 @@ mod tests {
         let exe = dir.path().join(INSTALLED_NAME);
         let report = dir.path().join("report");
         std::fs::copy(&me, &exe).unwrap();
-        let mut running = std::process::Command::new(&exe)
+        let mut command = std::process::Command::new(&exe);
+        command
             .args([
                 "--exact",
                 "self_update::tests::a_swapped_copy_finds_itself_at_the_replaced_executable_on_linux",
             ])
             .env("CINEO_SWAP_REPORT", &report)
             .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null())
-            .spawn()
-            .unwrap();
+            .stderr(std::process::Stdio::null());
+        let mut running = when_not_busy(|| command.spawn());
         std::thread::sleep(Duration::from_millis(300));
         let swapped = swap(&exe, &std::fs::read(&me).unwrap());
         let exited = running.wait().unwrap();
