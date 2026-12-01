@@ -33,7 +33,7 @@ pub struct AppView {
     pub addon_lists: Vec<AddonListView>,
     pub install: Option<InstallView>,
     pub board: Vec<RowView>,
-    pub featured: Vec<PosterView>,
+    pub featured: Option<PosterView>,
     pub catalog: Option<CatalogView>,
     pub search_query: String,
     pub search: Vec<RowView>,
@@ -257,7 +257,7 @@ pub(crate) fn view(state: &State, playing: Option<&ArtView>, filter: &StreamFilt
         addon_lists: Vec::new(),
         install: None,
         board: Vec::new(),
-        featured: Vec::new(),
+        featured: None,
         catalog: None,
         search_query: String::new(),
         search: Vec::new(),
@@ -342,7 +342,7 @@ fn fill_browsing(view: &mut AppView, state: &State, filter: &StreamFilterView) {
         },
     });
     view.board = state.board.iter().map(row).collect();
-    view.featured = featured(&state.board).into_iter().map(poster).collect();
+    view.featured = featured(&state.board).map(poster);
     view.catalog = catalog(state);
     view.search_query.clone_from(&state.search_query);
     view.search = state.search.iter().map(row).collect();

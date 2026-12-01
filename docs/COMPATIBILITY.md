@@ -251,12 +251,9 @@ The full evidence for the rows above whose notes do not fit in the table.
   the remaining lines as details
   (`the_first_description_line_titles_a_stream`,
   `a_stream_without_a_description_is_titled_by_its_name`).
-- Desktop and Android open Home with a full-width banner that rotates every
-  8 seconds through up to five titles, the first one with a backdrop from
-  each row in board order, each title once
-  (`each_row_features_its_first_item_with_a_backdrop`; seen on Linux and on
-  an Android phone, 2026-12-01). Desktop pauses it while the pointer is over
-  it and Android while it is being swiped.
+- Desktop and Android open Home with a full-width banner showing the first
+  catalog item that has a backdrop, earlier rows first
+  (`the_featured_item_is_the_first_loaded_one_with_a_backdrop`).
 - The detail page shows the director and cast on both, a Resume button with
   the watch progress on both, and episodes with their thumbnail and release
   day on both (`the_director_and_cast_come_from_the_meta`,

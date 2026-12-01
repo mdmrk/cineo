@@ -141,22 +141,12 @@ pub fn discover_genres(state: &State) -> Option<(&[String], bool)> {
     Some((&genre.options, genre.is_required))
 }
 
-const FEATURED: usize = 5;
-
-pub fn featured(board: &[Row]) -> Vec<&MetaPreview> {
-    let mut picked: Vec<&MetaPreview> = Vec::new();
-    for items in board.iter().filter_map(|row| row.items.ready()) {
-        if picked.len() == FEATURED {
-            break;
-        }
-        if let Some(item) = items
-            .iter()
-            .find(|item| item.background.is_some() && picked.iter().all(|p| p.id != item.id))
-        {
-            picked.push(item);
-        }
-    }
-    picked
+pub fn featured(board: &[Row]) -> Option<&MetaPreview> {
+    board
+        .iter()
+        .filter_map(|row| row.items.ready())
+        .flatten()
+        .find(|item| item.background.is_some())
 }
 
 pub fn find_subtitle(groups: &[SubtitleGroup], url: &Url) -> Option<(String, String)> {

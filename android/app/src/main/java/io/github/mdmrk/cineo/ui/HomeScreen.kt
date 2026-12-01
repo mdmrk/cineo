@@ -10,10 +10,6 @@ import androidx.compose.foundation.background
 import androidx.compose.material3.IconButton
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.collectIsDraggedAsState
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -85,14 +81,14 @@ fun HomeScreen(
     onSeeAll: (RowView) -> Unit,
     padding: PaddingValues,
 ) {
-    val featured = view?.featured.orEmpty()
+    val featured = view?.featured
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = padding.calculateBottomPadding() + 24.dp),
         verticalArrangement = Arrangement.spacedBy(28.dp),
     ) {
         item(key = "featured", contentType = "featured") {
-            if (featured.isNotEmpty()) {
+            if (featured != null) {
                 Featured(featured, images, onOpen)
             } else {
                 Spacer(Modifier.height(padding.calculateTopPadding() + 16.dp))
@@ -118,40 +114,8 @@ fun HomeScreen(
     }
 }
 
-private const val FEATURED_TURN_MS = 8_000L
-
 @Composable
-private fun Featured(items: List<PosterView>, images: Images, onOpen: (PosterView) -> Unit) {
-    val pager = rememberPagerState { items.size }
-    val dragged by pager.interactionSource.collectIsDraggedAsState()
-    LaunchedEffect(pager, items.size, dragged) {
-        if (items.size < 2 || dragged) return@LaunchedEffect
-        while (true) {
-            delay(FEATURED_TURN_MS)
-            pager.animateScrollToPage((pager.currentPage + 1) % items.size)
-        }
-    }
-    Box {
-        HorizontalPager(pager, key = { items[it].id }) { FeaturedPage(items[it], images, onOpen) }
-        if (items.size > 1) {
-            Row(
-                Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 38.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                repeat(items.size) { index ->
-                    Box(
-                        Modifier.size(20.dp, 3.dp)
-                            .clip(RoundedCornerShape(2.dp))
-                            .background(if (index == pager.currentPage) Brand.TextBright else Brand.TextFaint),
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun FeaturedPage(item: PosterView, images: Images, onOpen: (PosterView) -> Unit) {
+private fun Featured(item: PosterView, images: Images, onOpen: (PosterView) -> Unit) {
     val width = windowWidth()
     Box(Modifier.fillMaxWidth().aspectRatio(0.72f).clickable { onOpen(item) }) {
         Placeholder(Modifier.fillMaxSize())

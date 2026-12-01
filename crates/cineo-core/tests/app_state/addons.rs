@@ -361,7 +361,7 @@ fn catalog_results_fill_matching_rows_and_stale_ones_are_dropped() {
 }
 
 #[test]
-fn each_row_features_its_first_item_with_a_backdrop() {
+fn the_featured_item_is_the_first_loaded_one_with_a_backdrop() {
     let backdrop = |at: usize| {
         let mut items = catalog_items();
         for (index, item) in items.iter_mut().enumerate() {
@@ -369,32 +369,31 @@ fn each_row_features_its_first_item_with_a_backdrop() {
         }
         items
     };
-    let load = |state: &mut State, row: usize, items: Vec<MetaPreview>| {
-        let target = state.board[row].target.clone();
-        update(
-            state,
-            Action::CatalogLoaded {
-                addon: target.addon,
-                path: target.path,
-                result: Ok(items),
-            },
-        );
-    };
     let (mut state, _) = restored();
-    assert!(featured(&state.board).is_empty());
-    load(&mut state, 1, backdrop(0));
-    assert_eq!(featured(&state.board), vec![&backdrop(0)[0]]);
-    load(&mut state, 0, backdrop(1));
-    assert_eq!(
-        featured(&state.board),
-        vec![&backdrop(1)[1], &backdrop(0)[0]],
-        "one per row, in board order"
+    assert_eq!(featured(&state.board), None);
+    let later = state.board[1].target.clone();
+    update(
+        &mut state,
+        Action::CatalogLoaded {
+            addon: later.addon,
+            path: later.path,
+            result: Ok(backdrop(1)),
+        },
     );
-    load(&mut state, 1, backdrop(1));
+    assert_eq!(featured(&state.board), Some(&backdrop(1)[1]));
+    let first = state.board[0].target.clone();
+    update(
+        &mut state,
+        Action::CatalogLoaded {
+            addon: first.addon,
+            path: first.path,
+            result: Ok(backdrop(0)),
+        },
+    );
     assert_eq!(
         featured(&state.board),
-        vec![&backdrop(1)[1]],
-        "the same title is featured once"
+        Some(&backdrop(0)[0]),
+        "earlier rows win"
     );
 }
 
