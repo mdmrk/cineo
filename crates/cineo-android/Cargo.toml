@@ -3,6 +3,7 @@ name = "cineo-android"
 description = "Rust half of the Android shell, exposed to Kotlin through UniFFI"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 publish.workspace = true

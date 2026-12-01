@@ -212,8 +212,11 @@ updated `Cargo.lock`.
 `rust-toolchain.toml` pins one stable release, and CI installs that one with
 `scripts/install-rust.sh [target…]` (`rustup toolchain install`, then the
 targets; it does not change your default toolchain).
-To move to a new release, change `channel`, fix the new lints and commit
-both as `build: use Rust X.Y.Z`. The pin keeps CI's Rust cache warm:
+The workspace declares the same release as `rust-version`, so an older
+`cargo` stops with a clear message and the resolver skips dependencies
+that need a newer Rust.
+To move to a new release, change `channel` and `rust-version`, fix the new
+lints and commit them as `build: use Rust X.Y.Z`. The pin keeps CI's Rust cache warm:
 `Swatinem/rust-cache` hashes the `rustc` version into its key, so an
 unpinned `stable` started every job cold with each Rust release.
 

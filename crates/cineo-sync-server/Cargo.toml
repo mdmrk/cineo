@@ -3,6 +3,7 @@ name = "cineo-sync-server"
 description = "Cineo sync server: stores end-to-end encrypted records it cannot read."
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 publish.workspace = true

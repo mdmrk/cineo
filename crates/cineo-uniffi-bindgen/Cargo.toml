@@ -3,6 +3,7 @@ name = "cineo-uniffi-bindgen"
 description = "UniFFI's binding generator, kept out of cineo-android so the bindings build without it"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 publish.workspace = true
