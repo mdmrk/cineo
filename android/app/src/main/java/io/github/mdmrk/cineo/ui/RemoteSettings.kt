@@ -7,11 +7,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
@@ -111,10 +108,9 @@ internal fun RemoteSettings(
                     Text(stringResource(R.string.sync_scan_denied), color = Brand.Warning, style = MaterialTheme.typography.bodySmall)
                 }
                 if (hasCamera) {
-                    Button(
+                    PrimaryButton(
                         onClick = scan,
                         modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.OnAccent),
                     ) { Text(stringResource(R.string.sync_scan)) }
                 }
                 if (hasCamera && !byHand) {
@@ -141,11 +137,11 @@ internal fun RemoteSettings(
                     ),
                 )
                 error?.let { Text(inputError(it), color = Brand.Warning, style = MaterialTheme.typography.bodySmall) }
-                OutlinedButton(
+                SecondaryButton(
                     onClick = { if (pair(address, code)) onOpen() },
                     enabled = address.isNotBlank() && code.isNotBlank(),
                     modifier = Modifier.align(Alignment.End),
-                ) { Text(stringResource(R.string.sync_pair), color = Brand.Accent) }
+                ) { Text(stringResource(R.string.sync_pair)) }
             }
         },
     ) { Text(stringResource(if (peer == null) R.string.remote_pair_title else R.string.remote_pair_other)) }

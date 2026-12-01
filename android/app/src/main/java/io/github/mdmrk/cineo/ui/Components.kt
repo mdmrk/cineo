@@ -5,11 +5,29 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
+import io.github.mdmrk.cineo.R
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -23,6 +41,7 @@ import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.node.LayoutModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -80,15 +99,96 @@ private class PressScaleNode(private var interaction: InteractionSource) : Modif
 
 @Composable
 fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = { Text(label) },
-        colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = Brand.Accent,
-            selectedLabelColor = Brand.OnAccent,
-        ),
+    Text(
+        label,
+        style = MaterialTheme.typography.bodyMedium,
+        color = if (selected) Brand.Background else Brand.Text,
+        maxLines = 1,
+        modifier = Modifier
+            .clip(Brand.Shape)
+            .background(if (selected) Brand.TextBright else Brand.Surface)
+            .selectable(selected = selected, role = Role.Tab, onClick = onClick)
+            .heightIn(min = ChipHeight)
+            .wrapContentHeight(Alignment.CenterVertically)
+            .padding(horizontal = 12.dp),
     )
+}
+
+private val ChipHeight = 36.dp
+
+@Composable
+fun PrimaryButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Button(
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        shape = Brand.Shape,
+        colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.OnAccent),
+        content = content,
+    )
+}
+
+@Composable
+fun SecondaryButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    ink: Color = Brand.TextBright,
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Button(
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        shape = Brand.Shape,
+        colors = ButtonDefaults.buttonColors(containerColor = Brand.Surface, contentColor = ink),
+        contentPadding = contentPadding,
+        content = content,
+    )
+}
+
+@Composable
+fun SectionHeader(title: String, modifier: Modifier = Modifier, trailing: String? = null, inset: Dp = 16.dp) {
+    Column(modifier.padding(horizontal = inset), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                title,
+                style = SectionStyle,
+                color = Brand.TextBright,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            if (trailing != null) {
+                Text(
+                    trailing,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Brand.TextFaint,
+                    maxLines = 1,
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+            }
+        }
+        HorizontalDivider(color = Brand.Rule)
+    }
+}
+
+private val SectionStyle @Composable get() = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp)
+
+val PageTitleStyle @Composable get() = MaterialTheme.typography.headlineSmall
+
+@Composable
+fun Rating(rating: String, style: TextStyle, color: Color) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        CineoIcon(Icon.STAR, filled = true, tint = Brand.Accent, size = style.fontSize)
+        Text(stringResource(R.string.imdb_rating, rating), style = style, color = color)
+    }
 }
 
 @Composable
@@ -107,7 +207,7 @@ fun CineoField(
         onValueChange = onValueChange,
         modifier = modifier,
         singleLine = true,
-        shape = RoundedCornerShape(12.dp),
+        shape = Brand.Shape,
         placeholder = { Text(placeholder, color = Brand.TextFaint, maxLines = 1) },
         leadingIcon = leading?.let { { CineoIcon(it, tint = Brand.TextDim) } },
         trailingIcon = trailing,

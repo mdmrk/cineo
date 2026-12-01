@@ -5,7 +5,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -34,7 +33,7 @@ private fun TorrentStats(torrent: TorrentView?, modifier: Modifier = Modifier) {
     val size = { bytes: ULong -> Formatter.formatShortFileSize(context, bytes.toLong()) }
     Row(
         modifier
-            .clip(RoundedCornerShape(50))
+            .clip(Brand.Shape)
             .background(Color.Black.copy(alpha = 0.55f))
             .padding(horizontal = 10.dp, vertical = 5.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),

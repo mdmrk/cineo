@@ -27,8 +27,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
@@ -74,7 +72,7 @@ import io.github.mdmrk.cineo.rust.resolutionLabel
 import io.github.mdmrk.cineo.rust.StreamSort
 import io.github.mdmrk.cineo.rust.VideoView
 
-private val Rounded = RoundedCornerShape(8.dp)
+private val Rounded = Brand.Shape
 
 @Composable
 fun DetailScreen(
@@ -109,11 +107,7 @@ fun DetailScreen(
             section("actions") { Actions(resume, target.computer, onResume) }
             if (detail.meta is MetaStatus.Failed) {
                 section("meta-failed") {
-                    Text(
-                        problemText((detail.meta as MetaStatus.Failed).problem),
-                        color = Brand.Danger,
-                        modifier = Modifier.padding(horizontal = 20.dp),
-                    )
+                    ErrorText(problemText((detail.meta as MetaStatus.Failed).problem))
                 }
             }
             if (detail.videos.size > 1) {
@@ -123,7 +117,7 @@ fun DetailScreen(
                 }
             }
             section("streams-title") {
-                RowHeader(stringResource(R.string.where_to_watch), null)
+                SectionHeader(stringResource(R.string.where_to_watch))
             }
             if (readyCount > 1) {
                 section("stream-filters") { StreamFilters(detail, filters) }
@@ -137,8 +131,8 @@ fun DetailScreen(
                 section("group-$groupIndex", "group") {
                     Text(
                         group.addonName,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = Brand.TextDim,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = Brand.TextBright,
                         modifier = Modifier.padding(horizontal = 16.dp),
                     )
                 }
@@ -147,7 +141,7 @@ fun DetailScreen(
                         Placeholder(Modifier.padding(top = SectionGap).padding(horizontal = 16.dp).fillMaxWidth().height(64.dp).clip(Rounded))
                     }
                     is StreamItems.Failed -> section("failed-$groupIndex", "note") {
-                        Note(problemText(items.problem))
+                        ErrorText(problemText(items.problem))
                     }
                     is StreamItems.Ready -> {
                         if (items.streams.isEmpty()) {
@@ -220,7 +214,7 @@ private fun Note(text: String) {
 private fun RoundButton(icon: Icon, filled: Boolean, tint: Color, label: String, onClick: () -> Unit) {
     IconButton(
         onClick = onClick,
-        modifier = Modifier.clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)),
+        modifier = Modifier.clip(CircleShape).background(Brand.Scrim),
     ) {
         CineoIcon(icon, filled = filled, tint = tint, label = label)
     }
@@ -243,7 +237,7 @@ private fun TargetButton(target: PlayTarget) {
                 target.onOpen()
                 open = true
             },
-            modifier = Modifier.clip(CircleShape).background(if (casting) Brand.Accent else Color.Black.copy(alpha = 0.45f)),
+            modifier = Modifier.clip(CircleShape).background(if (casting) Brand.Accent else Brand.Scrim),
         ) {
             CineoIcon(
                 Icon.CAST,
@@ -336,10 +330,14 @@ private fun Header(detail: DetailView, images: Images) {
                         style = MaterialTheme.typography.headlineMedium,
                         color = Brand.TextBright,
                     )
-                    val facts = listOfNotNull(detail.runtime, detail.imdbRating?.let { "★ $it" })
-                    if (facts.isNotEmpty()) {
-                        Text(facts.joinToString("  ·  "), style = MaterialTheme.typography.bodyMedium, color = Brand.TextDim)
-                    }
+                    val style = MaterialTheme.typography.bodyMedium
+                    FactRow(
+                        listOfNotNull<@Composable () -> Unit>(
+                            detail.runtime?.let { { Text(it, style = style, color = Brand.TextDim) } },
+                            detail.imdbRating?.let { { Rating(it, style, Brand.TextDim) } },
+                        ),
+                        style,
+                    )
                     if (detail.genres.isNotEmpty()) Tags(detail.genres)
                 }
             }
@@ -368,7 +366,7 @@ private fun Tags(items: List<String>) {
                 it,
                 style = MaterialTheme.typography.bodySmall,
                 color = Brand.Text,
-                modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(Brand.Surface).padding(horizontal = 8.dp, vertical = 3.dp),
+                modifier = Modifier.clip(Brand.Shape).background(Brand.Surface).padding(horizontal = 8.dp, vertical = 3.dp),
             )
         }
     }
@@ -378,7 +376,7 @@ private fun Tags(items: List<String>) {
 private fun Actions(resume: LibraryItemView?, computer: String?, onResume: () -> Unit) {
     if (resume == null || !resume.resumable) return
     Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(onClick = onResume, modifier = Modifier.fillMaxWidth()) {
+        PrimaryButton(onClick = onResume, modifier = Modifier.fillMaxWidth()) {
             CineoIcon(
                 if (computer != null) Icon.DEVICE_DESKTOP else Icon.PLAYER_PLAY,
                 filled = true,
@@ -400,7 +398,7 @@ private fun Actions(resume: LibraryItemView?, computer: String?, onResume: () ->
 @Composable
 private fun EpisodesHeader(seasons: List<Int>, season: Int?, onSeason: (Int) -> Unit) {
     Column(Modifier.padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        RowHeader(stringResource(R.string.episodes), null)
+        SectionHeader(stringResource(R.string.episodes))
         if (seasons.size > 1) {
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(seasons, key = { it }) { number ->
@@ -426,7 +424,7 @@ private fun Episode(video: VideoView, selected: Boolean, images: Images, onClick
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(128.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(6.dp)).background(Brand.Surface)) {
+        Box(Modifier.width(128.dp).aspectRatio(16f / 9f).clip(Brand.Shape).background(Brand.Surface)) {
             NetImage(images, video.thumbnail, 128.dp, Modifier.fillMaxSize())
             video.episode?.let {
                 Text(
@@ -436,7 +434,7 @@ private fun Episode(video: VideoView, selected: Boolean, images: Images, onClick
                     modifier = Modifier
                         .align(Alignment.BottomStart)
                         .padding(4.dp)
-                        .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(4.dp))
+                        .background(Brand.Scrim, Brand.Shape)
                         .padding(horizontal = 6.dp, vertical = 2.dp),
                 )
             }
@@ -464,7 +462,6 @@ private fun StreamCard(stream: StreamView, addonName: String, onComputer: Boolea
             .fillMaxWidth()
             .clip(Rounded)
             .background(Brand.Panel)
-            .border(1.dp, Brand.Rule, Rounded)
             .clickable(enabled = playable, onClick = onPlay)
             .alpha(if (playable) 1f else 0.5f)
             .padding(14.dp),
@@ -485,7 +482,7 @@ private fun StreamCard(stream: StreamView, addonName: String, onComputer: Boolea
             if (quality != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     QualityBadge(quality)
-                    quality.flags.forEach { Badge(it, Brand.TextDim, Brand.Surface) }
+                    quality.flags.forEach { Tag(it, Brand.TextDim, Color.Transparent, Brand.Rule) }
                 }
             }
             val text = if (playable) stream.description else unsupportedSourceText(stream.kind)
@@ -587,25 +584,28 @@ private fun sortLabel(sort: StreamSort): Int = when (sort) {
 
 @Composable
 private fun QualityBadge(quality: QualityView) {
-    val (ink, fill) = when (quality.tier) {
-        Tier.ULTRA -> Brand.OnAccent to Brand.Accent
-        Tier.HIGH -> Brand.Accent to Brand.Accent.copy(alpha = 0.15f)
-        Tier.STANDARD -> Brand.TextBright to Brand.Surface
-        Tier.LOW -> Brand.TextDim to Brand.Surface
-        Tier.CAM -> Brand.Warning to Brand.Warning.copy(alpha = 0.15f)
+    val (ink, fill, border) = when (quality.tier) {
+        Tier.ULTRA -> Triple(Brand.OnAccent, Brand.Accent, null)
+        Tier.HIGH -> Triple(Brand.Accent, Color.Transparent, Brand.Accent.copy(alpha = 0.7f))
+        Tier.STANDARD -> Triple(Brand.TextBright, Brand.Surface, null)
+        Tier.LOW -> Triple(Brand.TextDim, Brand.Surface, null)
+        Tier.CAM -> Triple(Brand.Warning, Color.Transparent, Brand.Warning)
     }
-    Badge(resolutionLabel(quality.resolution), ink, fill)
+    Tag(resolutionLabel(quality.resolution), ink, fill, border)
 }
 
 @Composable
-private fun Badge(text: String, ink: Color, fill: Color) {
+private fun Tag(text: String, ink: Color, fill: Color, border: Color?) {
     Text(
-        text,
-        style = MaterialTheme.typography.labelSmall,
+        text.uppercase(),
+        style = TagStyle,
         color = ink,
         modifier = Modifier
-            .clip(RoundedCornerShape(4.dp))
+            .clip(Brand.Shape)
             .background(fill)
-            .padding(horizontal = 6.dp, vertical = 2.dp),
+            .then(if (border != null) Modifier.border(1.dp, border, Brand.Shape) else Modifier)
+            .padding(horizontal = 5.dp, vertical = 1.dp),
     )
 }
+
+private val TagStyle @Composable get() = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, letterSpacing = 0.6.sp)

@@ -7,7 +7,6 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.PersistableBundle
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,7 +19,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -91,8 +89,8 @@ internal fun SyncSettings(sync: SyncView?, link: SyncLinkView?, onLinkUsed: () -
     }
     if (sync == null) {
         SettingRow(stringResource(R.string.sync), stringResource(R.string.sync_help)) {
-            OutlinedButton(onClick = { attempt { cineo.syncTurnOn(server) } }) {
-                Text(stringResource(R.string.sync_turn_on), color = Brand.Accent)
+            SecondaryButton(onClick = { attempt { cineo.syncTurnOn(server) } }) {
+                Text(stringResource(R.string.sync_turn_on))
             }
         }
         Divider()
@@ -113,11 +111,11 @@ internal fun SyncSettings(sync: SyncView?, link: SyncLinkView?, onLinkUsed: () -
             }
             Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (hasCamera) {
-                    OutlinedButton(onClick = scan) { Text(stringResource(R.string.sync_scan), color = Brand.Accent) }
+                    SecondaryButton(onClick = scan) { Text(stringResource(R.string.sync_scan)) }
                 }
-                OutlinedButton(
+                SecondaryButton(
                     onClick = { attempt { cineo.syncPair(code, server); code = "" } },
-                ) { Text(stringResource(R.string.sync_pair), color = Brand.Accent) }
+                ) { Text(stringResource(R.string.sync_pair)) }
             }
         }
         if (scanning) {
@@ -153,7 +151,7 @@ internal fun SyncSettings(sync: SyncView?, link: SyncLinkView?, onLinkUsed: () -
 private fun SyncOn(sync: SyncView, cineo: Cineo, error: SyncInputException?, attempt: (() -> Unit) -> Unit) {
     val context = LocalContext.current
     SettingRow(stringResource(R.string.sync_on), status(sync.status)) {
-        OutlinedButton(onClick = cineo::syncNow, enabled = sync.canSyncNow) {
+        SecondaryButton(onClick = cineo::syncNow, enabled = sync.canSyncNow) {
             Text(stringResource(R.string.sync_now))
         }
     }
@@ -223,11 +221,7 @@ private fun AskFirst(
     onConfirm: () -> Unit,
 ) {
     var asking by remember { mutableStateOf(false) }
-    OutlinedButton(
-        onClick = { asking = true },
-        modifier = modifier,
-        border = BorderStroke(1.dp, Brand.Danger.copy(alpha = 0.6f)),
-    ) { Text(label, color = Brand.Danger) }
+    SecondaryButton(onClick = { asking = true }, modifier = modifier, ink = Brand.Danger) { Text(label) }
     if (asking) {
         AlertDialog(
             onDismissRequest = { asking = false },

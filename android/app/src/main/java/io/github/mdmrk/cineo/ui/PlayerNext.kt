@@ -10,9 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -63,7 +60,7 @@ internal fun NextEpisode(
         modifier
             .width(280.dp)
             .height(158.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(Brand.Shape)
             .background(Brand.Panel)
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
     ) {
@@ -90,12 +87,11 @@ internal fun NextEpisode(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Button(
+            PrimaryButton(
                 onClick = {
                     requested = true
                     onPlay()
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.OnAccent),
             ) {
                 CineoIcon(Icon.PLAYER_PLAY, filled = true, tint = Brand.OnAccent)
                 Text(stringResource(R.string.play), modifier = Modifier.padding(start = 6.dp))

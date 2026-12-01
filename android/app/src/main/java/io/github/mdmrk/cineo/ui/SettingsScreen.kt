@@ -1,6 +1,5 @@
 package io.github.mdmrk.cineo.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,14 +20,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.window.Dialog
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
@@ -85,7 +82,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private val GroupShape = RoundedCornerShape(10.dp)
+private val GroupShape = Brand.Shape
 private const val DATA_ITEM = 6
 private const val REMOTE_ITEM = 7
 
@@ -372,7 +369,7 @@ fun SettingsScreen(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item(key = "title", contentType = "title") {
-            Text(stringResource(R.string.page_settings), style = MaterialTheme.typography.headlineMedium, color = Brand.TextBright)
+            Text(stringResource(R.string.page_settings), style = PageTitleStyle, color = Brand.TextBright)
         }
         item(key = "search", contentType = "search") {
             CineoField(
@@ -408,7 +405,7 @@ fun SettingsScreen(
 @Composable
 private fun Group(group: SettingsGroup<Content>) {
     Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(group.title, style = MaterialTheme.typography.labelLarge, color = Brand.Accent)
+        SectionHeader(group.title, inset = 0.dp)
         Column(Modifier.fillMaxWidth().clip(GroupShape).background(Brand.Panel)) {
             group.entries.forEachIndexed { index, entry ->
                 if (index > 0 && group.entries[index - 1].divided) Divider()
@@ -491,7 +488,7 @@ private fun Licenses() {
                 Modifier
                     .fillMaxWidth()
                     .heightIn(max = 640.dp)
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(Brand.Shape)
                     .background(Brand.Panel)
                     .padding(vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -742,7 +739,7 @@ private fun <T> Picker(
     var open by remember { mutableStateOf(false) }
     SettingRow(title, help, Modifier.clickable { open = true }) {
         Row(
-            Modifier.clip(RoundedCornerShape(50)).background(Brand.Surface).padding(start = 12.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+            Modifier.clip(Brand.Shape).background(Brand.Surface).padding(start = 12.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
@@ -776,7 +773,7 @@ private fun <T> PickerDialog(
             Modifier
                 .fillMaxWidth()
                 .heightIn(max = 560.dp)
-                .clip(RoundedCornerShape(16.dp))
+                .clip(Brand.Shape)
                 .background(Brand.Panel)
                 .padding(vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -836,10 +833,7 @@ private fun Confirmed(
 ) {
     var asking by remember { mutableStateOf(false) }
     SettingRow(title, help) {
-        OutlinedButton(
-            onClick = { asking = true },
-            border = BorderStroke(1.dp, Brand.Danger.copy(alpha = 0.6f)),
-        ) { Text(confirmLabel, color = Brand.Danger) }
+        SecondaryButton(onClick = { asking = true }, ink = Brand.Danger) { Text(confirmLabel) }
     }
     if (asking) {
         AlertDialog(

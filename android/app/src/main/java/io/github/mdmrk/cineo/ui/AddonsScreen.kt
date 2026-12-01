@@ -15,13 +15,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -38,7 +35,6 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.github.mdmrk.cineo.R
 import io.github.mdmrk.cineo.rust.AddonListItems
 import io.github.mdmrk.cineo.rust.AddonView
@@ -47,7 +43,7 @@ import io.github.mdmrk.cineo.rust.Cineo
 import io.github.mdmrk.cineo.rust.InstallView
 import io.github.mdmrk.cineo.rust.ListedAddonView
 
-private val LogoShape = RoundedCornerShape(8.dp)
+private val LogoShape = Brand.Shape
 
 @Composable
 fun AddonsScreen(view: AppView?, images: Images, cineo: Cineo, padding: PaddingValues) {
@@ -125,7 +121,7 @@ fun AddonsScreen(view: AppView?, images: Images, cineo: Cineo, padding: PaddingV
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Text(problemText(items.problem), color = Brand.TextDim, modifier = Modifier.weight(1f))
+                        Text(problemText(items.problem), color = Brand.Danger, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
                         TextButton(onClick = cineo::loadAddonLists) { Text(stringResource(R.string.retry)) }
                     }
                 }
@@ -158,7 +154,7 @@ fun AddonsScreen(view: AppView?, images: Images, cineo: Cineo, padding: PaddingV
 fun PageTitle(title: String) {
     Text(
         title,
-        style = MaterialTheme.typography.headlineMedium,
+        style = PageTitleStyle,
         color = Brand.TextBright,
         modifier = Modifier.padding(horizontal = 16.dp),
     )
@@ -166,9 +162,9 @@ fun PageTitle(title: String) {
 
 @Composable
 private fun Section(title: String, note: String) {
-    Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp)) {
-        Text(title, style = MaterialTheme.typography.titleMedium, color = Brand.TextBright)
-        Text(note, style = MaterialTheme.typography.bodySmall, color = Brand.TextDim)
+    Column(Modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        SectionHeader(title)
+        Text(note, style = MaterialTheme.typography.bodySmall, color = Brand.TextDim, modifier = Modifier.padding(horizontal = 16.dp))
     }
 }
 
@@ -272,11 +268,10 @@ private fun ListedAddon(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                CineoIcon(Icon.CHECK, tint = Brand.Accent, size = 18.sp)
-                Text(stringResource(R.string.addon_installed), style = MaterialTheme.typography.labelLarge, color = Brand.Accent)
+                Text(stringResource(R.string.addon_installed), style = MaterialTheme.typography.labelLarge, color = Brand.Success)
             }
-            addon.needsSetup -> OutlinedButton(onClick = onConfigure) { Text(stringResource(R.string.configure)) }
-            else -> Button(onClick = onInstall, enabled = !busy) { Text(stringResource(R.string.install)) }
+            addon.needsSetup -> SecondaryButton(onClick = onConfigure) { Text(stringResource(R.string.configure)) }
+            else -> SecondaryButton(onClick = onInstall, enabled = !busy) { Text(stringResource(R.string.install)) }
         }
     }
 }

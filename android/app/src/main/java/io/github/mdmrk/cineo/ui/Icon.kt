@@ -18,6 +18,7 @@ enum class Icon(val regular: Char?, val filled: Char?, val shiftEm: Float = 0f) 
     REWIND_FORWARD_30('\uef8b', null),
     ARROW_LEFT('\ue0d8', null),
     HEART('\uea18', '\ue21a'),
+    STAR('\uf16c', '\ue39f'),
     X('\uf33b', null),
     CHEVRON_DOWN('\ue4f9', null),
     CHEVRON_RIGHT('\ue4fd', null, 0.123f),

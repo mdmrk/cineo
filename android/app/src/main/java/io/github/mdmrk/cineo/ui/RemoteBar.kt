@@ -82,7 +82,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private const val BAR_TICK_MS = 1000L
-private val BarCorner = 16.dp
+private val BarCorner = Brand.Radius
 private val BarShape = RoundedCornerShape(BarCorner)
 private const val SHEET_FADE_UNTIL = 0.25f
 private const val SHEET_FLING_VELOCITY = 1000f
@@ -230,7 +230,7 @@ private fun BarCard(state: BarState, sheet: RemoteSheet, nowMs: () -> Long, onOp
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Box(
-                Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(Brand.Accent.copy(alpha = 0.14f)),
+                Modifier.size(40.dp).clip(Brand.Shape).background(Brand.Accent.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center,
             ) {
                 CineoIcon(Icon.DEVICE_DESKTOP, filled = true, tint = Brand.Accent, size = 22.sp)

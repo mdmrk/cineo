@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
@@ -62,7 +61,6 @@ import io.github.mdmrk.cineo.R
 import io.github.mdmrk.cineo.rust.AppView
 import io.github.mdmrk.cineo.rust.InstallView
 import io.github.mdmrk.cineo.rust.ProblemView
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.ui.platform.LocalUriHandler
 import io.github.mdmrk.cineo.rust.PosterShape
 import io.github.mdmrk.cineo.rust.PosterView
@@ -70,7 +68,7 @@ import io.github.mdmrk.cineo.rust.RowItems
 import io.github.mdmrk.cineo.rust.RowView
 
 val CardWidth = 108.dp
-private val CardShape = RoundedCornerShape(6.dp)
+private val CardShape = Brand.Shape
 
 @Composable
 fun HomeScreen(
@@ -104,13 +102,12 @@ fun HomeScreen(
         when {
             view == null || (view.addons.isEmpty() && view.addonsLoading > 0u) -> items(3, contentType = { "loading" }) { LoadingRow() }
             view.addons.isEmpty() -> item(key = "empty", contentType = "empty") {
-                Column(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     PageTitle(stringResource(R.string.page_home))
-                    Text(stringResource(R.string.home_empty), color = Brand.TextDim)
-                    Button(onClick = onOpenAddons) { Text(stringResource(R.string.open_addons)) }
+                    EmptyText(stringResource(R.string.home_empty))
+                    PrimaryButton(onClick = onOpenAddons, modifier = Modifier.padding(horizontal = 16.dp)) {
+                        Text(stringResource(R.string.open_addons))
+                    }
                 }
             }
             else -> items(view.board, key = { it.key }, contentType = { "catalog" }) { row -> CatalogRow(row, images, onOpen) }
@@ -154,6 +151,7 @@ private fun Featured(item: PosterView, images: Images, onOpen: (PosterView) -> U
             Facts(item)
             Button(
                 onClick = { onOpen(item) },
+                shape = Brand.Shape,
                 colors = ButtonDefaults.buttonColors(containerColor = Brand.TextBright, contentColor = Brand.Background),
             ) {
                 CineoIcon(Icon.INFO_CIRCLE, size = MaterialTheme.typography.titleMedium.fontSize)
@@ -166,18 +164,24 @@ private fun Featured(item: PosterView, images: Images, onOpen: (PosterView) -> U
 
 @Composable
 private fun Facts(item: PosterView) {
-    val facts = listOfNotNull(item.releaseInfo, item.imdbRating?.let { "★ $it" }) + item.genres.take(2)
-    if (facts.isNotEmpty()) {
-        Text(facts.joinToString("  ·  "), style = MaterialTheme.typography.bodySmall, color = Brand.Text)
-    }
+    val style = MaterialTheme.typography.bodySmall
+    val parts = listOfNotNull<@Composable () -> Unit>(
+        item.releaseInfo?.let { { Text(it, style = style, color = Brand.Text) } },
+        item.imdbRating?.let { { Rating(it, style, Brand.Text) } },
+        item.genres.take(2).takeIf { it.isNotEmpty() }?.let { { Text(it.joinToString(FACT_SEPARATOR), style = style, color = Brand.Text) } },
+    )
+    FactRow(parts, style)
 }
 
+const val FACT_SEPARATOR = "  ·  "
+
 @Composable
-fun RowHeader(title: String, subtitle: String?) {
-    Column(Modifier.padding(horizontal = 16.dp)) {
-        Text(title, style = MaterialTheme.typography.titleMedium, color = Brand.TextBright)
-        if (subtitle != null) {
-            Text(subtitle, style = MaterialTheme.typography.labelSmall, color = Brand.TextDim)
+fun FactRow(parts: List<@Composable () -> Unit>, style: androidx.compose.ui.text.TextStyle, color: Color = Brand.TextDim) {
+    if (parts.isEmpty()) return
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        parts.forEachIndexed { index, part ->
+            if (index > 0) Text(FACT_SEPARATOR, style = style, color = color)
+            part()
         }
     }
 }
@@ -185,17 +189,10 @@ fun RowHeader(title: String, subtitle: String?) {
 @Composable
 fun CatalogRow(row: RowView, images: Images, onOpen: (PosterView) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        RowHeader(catalogTitle(row), row.addonName)
+        SectionHeader(catalogTitle(row), trailing = row.addonName)
         when (val items = row.items) {
             is RowItems.Loading -> PlaceholderStrip()
-            is RowItems.Failed -> Row(
-                Modifier.padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                CineoIcon(Icon.ALERT_CIRCLE, tint = Brand.Warning, size = MaterialTheme.typography.bodyMedium.fontSize)
-                Text(problemText(items.problem), color = Brand.TextDim, style = MaterialTheme.typography.bodySmall)
-            }
+            is RowItems.Failed -> ErrorText(problemText(items.problem))
             is RowItems.Ready -> LazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -280,19 +277,16 @@ fun InstallAddon(install: InstallView?, onInstall: (String) -> Unit) {
     var url by rememberSaveable { mutableStateOf("") }
     val busy = install is InstallView.Installing
     val submit = { if (!busy && url.isNotBlank()) onInstall(url.trim()) }
-    Column(
-        modifier = Modifier.padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(stringResource(R.string.addons_install), style = MaterialTheme.typography.titleMedium, color = Brand.TextBright)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionHeader(stringResource(R.string.addons_install))
         CineoField(
             value = url,
             onValueChange = { url = it },
             placeholder = "https://…/manifest.json",
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             leading = Icon.WORLD,
             trailing = {
-                Button(
+                PrimaryButton(
                     onClick = submit,
                     enabled = !busy && url.isNotBlank(),
                     modifier = Modifier.padding(end = 6.dp),
@@ -301,23 +295,25 @@ fun InstallAddon(install: InstallView?, onInstall: (String) -> Unit) {
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { submit() }),
         )
-        when (install) {
-            is InstallView.Installing -> Text(stringResource(R.string.installing))
-            is InstallView.Installed -> Text(
-                stringResource(R.string.installed_addon, install.name),
-                color = MaterialTheme.colorScheme.primary,
-            )
-            is InstallView.Failed -> {
-                Text(problemText(install.problem), color = MaterialTheme.colorScheme.error)
-                val problem = install.problem
-                if (problem is ProblemView.ConfigurationRequired) {
-                    val uri = LocalUriHandler.current
-                    OutlinedButton(onClick = { uri.openUri(problem.configureUrl) }) {
-                        Text(stringResource(R.string.configure))
+        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            when (install) {
+                is InstallView.Installing -> Text(stringResource(R.string.installing), color = Brand.TextDim)
+                is InstallView.Installed -> Text(
+                    stringResource(R.string.installed_addon, install.name),
+                    color = Brand.Success,
+                )
+                is InstallView.Failed -> {
+                    Text(problemText(install.problem), color = Brand.Danger)
+                    val problem = install.problem
+                    if (problem is ProblemView.ConfigurationRequired) {
+                        val uri = LocalUriHandler.current
+                        SecondaryButton(onClick = { uri.openUri(problem.configureUrl) }) {
+                            Text(stringResource(R.string.configure))
+                        }
                     }
                 }
+                null -> Unit
             }
-            null -> Unit
         }
     }
 }
@@ -346,7 +342,7 @@ fun Notices(view: AppView?, aboveTabs: Boolean, onDismissNotice: () -> Unit) {
                 Modifier
                     .padding(12.dp)
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(Brand.Shape)
                     .background(Brand.SurfaceHover)
                     .clickable(enabled = detail != null) { expanded = !expanded }
                     .padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
@@ -375,6 +371,16 @@ fun Notices(view: AppView?, aboveTabs: Boolean, onDismissNotice: () -> Unit) {
             }
         }
     }
+}
+
+@Composable
+fun EmptyText(text: String, modifier: Modifier = Modifier) {
+    Text(text, color = Brand.TextDim, style = MaterialTheme.typography.bodyMedium, modifier = modifier.padding(horizontal = 16.dp))
+}
+
+@Composable
+fun ErrorText(text: String, modifier: Modifier = Modifier) {
+    Text(text, color = Brand.Danger, style = MaterialTheme.typography.bodySmall, modifier = modifier.padding(horizontal = 16.dp))
 }
 
 @Composable

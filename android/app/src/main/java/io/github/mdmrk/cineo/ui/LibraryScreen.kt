@@ -43,7 +43,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.text.style.TextAlign
 import io.github.mdmrk.cineo.R
 import io.github.mdmrk.cineo.rust.AppView
 import io.github.mdmrk.cineo.rust.LibraryItemView
@@ -79,7 +78,7 @@ fun LibraryScreen(view: AppView?, images: Images, actions: LibraryActions, paddi
     ) {
         item(key = "title", span = { GridItemSpan(maxLineSpan) }, contentType = "title") {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.page_library), style = MaterialTheme.typography.headlineMedium, color = Brand.TextBright)
+                Text(stringResource(R.string.page_library), style = PageTitleStyle, color = Brand.TextBright)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(
                         stringResource(R.string.recently_played) to recent.size,
@@ -92,18 +91,11 @@ fun LibraryScreen(view: AppView?, images: Images, actions: LibraryActions, paddi
         }
         if (shown.isEmpty()) {
             item(key = "empty", span = { GridItemSpan(maxLineSpan) }, contentType = "empty") {
-                Column(
-                    Modifier.fillMaxWidth().padding(top = 64.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    CineoIcon(if (tab == 0) Icon.MOVIE else Icon.HEART, tint = Brand.TextFaint, size = 48.sp)
-                    Text(
-                        stringResource(if (tab == 0) R.string.library_empty else R.string.favourites_empty),
-                        color = Brand.TextDim,
-                        textAlign = TextAlign.Center,
-                    )
-                }
+                Text(
+                    stringResource(if (tab == 0) R.string.library_empty else R.string.favourites_empty),
+                    color = Brand.TextDim,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
             }
         }
         items(shown, key = { "$tab/${it.id}" }, contentType = { "card" }) {
@@ -115,7 +107,7 @@ fun LibraryScreen(view: AppView?, images: Images, actions: LibraryActions, paddi
 @Composable
 fun ContinueWatching(items: List<LibraryItemView>, images: Images, actions: LibraryActions) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        RowHeader(stringResource(R.string.continue_watching), null)
+        SectionHeader(stringResource(R.string.continue_watching))
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),

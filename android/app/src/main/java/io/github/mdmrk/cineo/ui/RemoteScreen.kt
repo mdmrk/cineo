@@ -15,7 +15,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
@@ -37,13 +36,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
@@ -275,7 +272,7 @@ private fun ComputerPicker(peer: RemotePeerView, computers: List<ComputerView>, 
     Box {
         Row(
             Modifier
-                .clip(RoundedCornerShape(8.dp))
+                .clip(Brand.Shape)
                 .clickable(enabled = several) { open = true }
                 .padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -346,10 +343,7 @@ private fun Loading(title: String, computer: String, onStop: () -> Unit) {
 
 @Composable
 private fun StopButton(onStop: () -> Unit) {
-    OutlinedButton(
-        onClick = onStop,
-        border = BorderStroke(1.dp, Brand.Danger.copy(alpha = 0.6f)),
-    ) {
+    SecondaryButton(onClick = onStop, ink = Brand.Danger) {
         CineoIcon(Icon.PLAYER_STOP, filled = true, tint = Brand.Danger, size = 18.sp)
         Text(stringResource(R.string.remote_stop), color = Brand.Danger, modifier = Modifier.padding(start = 8.dp))
     }
@@ -532,7 +526,7 @@ private fun TrackPicker(
     }
     val current = choices.firstOrNull { it.second }?.first ?: label
     Box {
-        OutlinedButton(
+        SecondaryButton(
             onClick = { open = true },
             enabled = tracks.isNotEmpty(),
             modifier = Modifier.semantics { contentDescription = "$label: $current" },
@@ -573,7 +567,7 @@ private fun SpeedPicker(speed: Double, onPick: (Double) -> Unit) {
         if (value == 1.0) stringResource(R.string.remote_speed_normal) else "${value}×"
     }
     Box {
-        OutlinedButton(onClick = { open = true }, contentPadding = PickerPadding) {
+        SecondaryButton(onClick = { open = true }, contentPadding = PickerPadding) {
             CineoIcon(Icon.GAUGE, tint = Brand.TextBright, size = 18.sp)
             Text(speedText(speed), color = Brand.TextBright, modifier = Modifier.padding(start = 6.dp))
         }
@@ -606,7 +600,7 @@ private fun SubtitleDelay(delayS: Double, onSet: (Double) -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(title, color = Brand.TextDim, style = MaterialTheme.typography.labelMedium)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            OutlinedButton(
+            SecondaryButton(
                 onClick = { onSet(rounded - DELAY_STEP_S) },
                 modifier = Modifier.size(48.dp).semantics { contentDescription = "$title −0.1 s" },
                 contentPadding = PaddingValues(0.dp),
@@ -622,7 +616,7 @@ private fun SubtitleDelay(delayS: Double, onSet: (Double) -> Unit) {
                     style = MaterialTheme.typography.titleMedium,
                 )
             }
-            OutlinedButton(
+            SecondaryButton(
                 onClick = { onSet(rounded + DELAY_STEP_S) },
                 modifier = Modifier.size(48.dp).semantics { contentDescription = "$title +0.1 s" },
                 contentPadding = PaddingValues(0.dp),

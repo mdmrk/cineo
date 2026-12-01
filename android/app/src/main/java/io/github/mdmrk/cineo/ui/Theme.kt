@@ -37,9 +37,14 @@ object Brand {
     val TextDim = Color(0xFF8B98A8)
     val TextFaint = Color(0xFF606C7B)
     val Accent = Color(0xFF34C77B)
+    val AccentHover = Color(0xFF52D691)
     val OnAccent = Color(0xFF06180E)
     val Danger = Color(0xFFFF6B6B)
     val Warning = Color(0xFFF2A14B)
+    val Success = Color(0xFF7FDCA5)
+    val Scrim = Color.Black.copy(alpha = 170f / 255f)
+    val Radius = 4.dp
+    val Shape = RoundedCornerShape(Radius)
 }
 
 val Inter = FontFamily(
@@ -101,11 +106,11 @@ private val typography = Typography(
 )
 
 private val shapes = Shapes(
-    extraSmall = RoundedCornerShape(4.dp),
-    small = RoundedCornerShape(4.dp),
-    medium = RoundedCornerShape(6.dp),
-    large = RoundedCornerShape(8.dp),
-    extraLarge = RoundedCornerShape(12.dp),
+    extraSmall = Brand.Shape,
+    small = Brand.Shape,
+    medium = Brand.Shape,
+    large = Brand.Shape,
+    extraLarge = Brand.Shape,
 )
 
 @Composable

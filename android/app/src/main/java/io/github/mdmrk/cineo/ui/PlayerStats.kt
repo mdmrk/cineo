@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -52,7 +51,7 @@ fun StatsPanel(torrent: TorrentView?, stats: PlayerStatsView, modifier: Modifier
     if (rows.isEmpty()) return
     Column(
         modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(Brand.Shape)
             .background(Color.Black.copy(alpha = 0.67f))
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),

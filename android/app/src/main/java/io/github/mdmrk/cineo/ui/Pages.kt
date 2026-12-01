@@ -55,7 +55,7 @@ fun Pages(
                         icon = { CineoIcon(entry.icon, filled = selected) },
                         label = { Text(stringResource(entry.label), style = MaterialTheme.typography.labelSmall) },
                         colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = Brand.Accent,
+                            selectedIconColor = Brand.TextBright,
                             selectedTextColor = Brand.TextBright,
                             unselectedIconColor = Brand.TextDim,
                             unselectedTextColor = Brand.TextDim,

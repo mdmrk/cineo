@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -126,7 +125,7 @@ internal fun <T : Any> QrScanner(hint: String, read: (String) -> T?, onFound: (T
                     style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center,
                 )
-                OutlinedButton(onClick = onClose) { Text(stringResource(R.string.close), color = Brand.TextBright) }
+                SecondaryButton(onClick = onClose) { Text(stringResource(R.string.close)) }
             }
         }
     }
