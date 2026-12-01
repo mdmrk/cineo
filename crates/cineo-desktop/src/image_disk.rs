@@ -1,3 +1,4 @@
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
@@ -21,11 +22,11 @@ impl ImageDisk {
     }
 
     fn path(&self, url: &str) -> PathBuf {
-        let name: String = digest(&SHA256, url.as_bytes())
-            .as_ref()
-            .iter()
-            .map(|byte| format!("{byte:02x}"))
-            .collect();
+        let hash = digest(&SHA256, url.as_bytes());
+        let mut name = String::with_capacity(2 * hash.as_ref().len());
+        for byte in hash.as_ref() {
+            let _ = write!(name, "{byte:02x}");
+        }
         self.dir.join(name)
     }
 

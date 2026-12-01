@@ -355,12 +355,11 @@ fn episodes(
         ui.add_space(theme::GAP);
     }
     ui.spacing_mut().item_spacing.y = 0.0;
-    let shown: Vec<&Video> = meta
+    let shown = meta
         .videos
         .iter()
-        .filter(|v| season.is_none() || v.season == season)
-        .collect();
-    let rich = shown.iter().any(|v| v.thumbnail.is_some());
+        .filter(|v| season.is_none() || v.season == season);
+    let rich = shown.clone().any(|v| v.thumbnail.is_some());
     for video in shown {
         let number = match (video.season, video.episode) {
             (Some(_), Some(e)) => Some(e.to_string()),
