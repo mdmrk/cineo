@@ -42,6 +42,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -81,6 +82,8 @@ import io.github.mdmrk.cineo.rust.ToggleView
 import io.github.mdmrk.cineo.rust.version
 import java.text.Collator
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private val GroupShape = RoundedCornerShape(10.dp)
 private const val DATA_ITEM = 6
@@ -472,13 +475,17 @@ private fun Licenses() {
         CineoIcon(Icon.CHEVRON_RIGHT, tint = Brand.TextDim, size = 20.sp)
     }
     if (listing) {
-        val files = remember { assets.list(LICENSES).orEmpty().sorted() }
+        val files by produceState(emptyList<String>()) {
+            value = withContext(Dispatchers.IO) { assets.list(LICENSES).orEmpty().sorted() }
+        }
         PickerDialog(stringResource(R.string.licenses), files.map { it to it }, null, onDismiss = { listing = false }) {
             shown = it
         }
     }
     shown?.let { name ->
-        val text = remember(name) { assets.open("$LICENSES/$name").bufferedReader().use { it.readText() } }
+        val text by produceState("", name) {
+            value = withContext(Dispatchers.IO) { assets.open("$LICENSES/$name").bufferedReader().use { it.readText() } }
+        }
         Dialog(onDismissRequest = { shown = null }) {
             Column(
                 Modifier
