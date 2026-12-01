@@ -58,7 +58,7 @@ fun SearchScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
-        item(key = "field") {
+        item(key = "field", contentType = "field") {
             CineoField(
                 value = query,
                 onValueChange = { query = it },
@@ -81,13 +81,13 @@ fun SearchScreen(
         }
         val rows = view?.search.orEmpty()
         when {
-            view?.searchQuery.isNullOrEmpty() -> item(key = "help") {
+            view?.searchQuery.isNullOrEmpty() -> item(key = "help", contentType = "empty") {
                 EmptyState(Icon.SEARCH, stringResource(R.string.search_help))
             }
-            rows.isEmpty() -> item(key = "unsupported") {
+            rows.isEmpty() -> item(key = "unsupported", contentType = "empty") {
                 EmptyState(Icon.ALERT_CIRCLE, stringResource(R.string.search_unsupported))
             }
-            else -> items(rows, key = { it.key }) { row -> CatalogRow(row, images, onOpen) }
+            else -> items(rows, key = { it.key }, contentType = { "catalog" }) { row -> CatalogRow(row, images, onOpen) }
         }
     }
 }

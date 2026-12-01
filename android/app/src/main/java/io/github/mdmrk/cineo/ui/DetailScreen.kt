@@ -546,18 +546,18 @@ private fun StreamFilters(detail: DetailView, actions: StreamFilterActions) {
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         )
         LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            item {
+            item(contentType = "chip") {
                 Chip(stringResource(R.string.streams_all), filter.quality == null && filter.addon == null) {
                     actions.quality(null)
                     actions.addon(null)
                 }
             }
-            items(detail.qualities) { resolution ->
+            items(detail.qualities, contentType = { "chip" }) { resolution ->
                 val selected = filter.quality == resolution
                 Chip(resolutionLabel(resolution), selected) { actions.quality(if (selected) null else resolution) }
             }
             if (groups.size > 1) {
-                items(groups) { (index, group) ->
+                items(groups, contentType = { "chip" }) { (index, group) ->
                     val selected = filter.addon?.toInt() == index
                     Chip(group.addonName, selected) { actions.addon(if (selected) null else index.toUInt()) }
                 }
@@ -568,10 +568,10 @@ private fun StreamFilters(detail: DetailView, actions: StreamFilterActions) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            item {
+            item(contentType = "label") {
                 Text(stringResource(R.string.sort_by), style = MaterialTheme.typography.labelMedium, color = Brand.TextDim)
             }
-            items(StreamSort.entries) { sort ->
+            items(StreamSort.entries, contentType = { "chip" }) { sort ->
                 Chip(stringResource(sortLabel(sort)), filter.sort == sort) { actions.sort(sort) }
             }
         }

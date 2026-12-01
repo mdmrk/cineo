@@ -368,10 +368,10 @@ fun SettingsScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        item(key = "title") {
+        item(key = "title", contentType = "title") {
             Text(stringResource(R.string.page_settings), style = MaterialTheme.typography.headlineMedium, color = Brand.TextBright)
         }
-        item(key = "search") {
+        item(key = "search", contentType = "search") {
             CineoField(
                 value = query,
                 onValueChange = { query = it },
@@ -389,9 +389,9 @@ fun SettingsScreen(
                 keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
             )
         }
-        items(shown, key = { it.key }) { Group(it) }
+        items(shown, key = { it.key }, contentType = { "group" }) { Group(it) }
         if (shown.isEmpty()) {
-            item(key = "empty") {
+            item(key = "empty", contentType = "empty") {
                 Text(
                     stringResource(R.string.settings_search_empty),
                     color = Brand.TextDim,
