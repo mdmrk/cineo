@@ -356,4 +356,6 @@
     <string name="remote_by_hand">Digitar o endereço e o código</string>
     <string name="remote_bar_playing">Tocando em %1$s</string>
     <string name="remote_bar_loading">Carregando em %1$s…</string>
+    <string name="directed_by">Direção de</string>
+    <string name="cast">Elenco</string>
 </resources>

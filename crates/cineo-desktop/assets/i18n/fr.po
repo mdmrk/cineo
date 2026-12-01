@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cineo\n"
 "Report-Msgid-Bugs-To: https://github.com/mdmrk/cineo/issues\n"
-"POT-Creation-Date: 2026-11-27 23:33+0100\n"
+"POT-Creation-Date: 2026-12-01 16:25+0100\n"
 "PO-Revision-Date: 2026-11-12 00:00+0000\n"
 "Last-Translator: Cineo contributors\n"
 "Language-Team: Cineo contributors\n"
@@ -13,7 +13,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: crates/cineo-desktop/src/app/mod.rs:649
+#: crates/cineo-desktop/src/app/mod.rs:650
 #, rust-format
 msgid ""
 "On Windows on ARM, the OpenGL that Cineo draws with comes from Microsoft's "
@@ -32,7 +32,7 @@ msgstr ""
 "\n"
 "Ouvrir sa page dans le Microsoft Store ?"
 
-#: crates/cineo-desktop/src/app/mod.rs:653
+#: crates/cineo-desktop/src/app/mod.rs:654
 msgid ""
 "Install your graphics card's driver, from its maker or from Windows Update, "
 "then open Cineo again. Remote Desktop and virtual machines need 3D "
@@ -42,7 +42,7 @@ msgstr ""
 "Windows Update, puis rouvrez Cineo. Le Bureau à distance et les machines "
 "virtuelles nécessitent l'accélération 3D activée."
 
-#: crates/cineo-desktop/src/app/mod.rs:657
+#: crates/cineo-desktop/src/app/mod.rs:658
 msgid ""
 "Install your graphics card's driver or Mesa, then open Cineo again. Remote "
 "sessions and virtual machines need 3D acceleration turned on."
@@ -51,7 +51,7 @@ msgstr ""
 "Les sessions à distance et les machines virtuelles nécessitent "
 "l'accélération 3D activée."
 
-#: crates/cineo-desktop/src/app/mod.rs:660
+#: crates/cineo-desktop/src/app/mod.rs:661
 #, rust-format
 msgid ""
 "Cineo needs your graphics driver to draw its window (OpenGL 2 or later), and "
@@ -68,275 +68,275 @@ msgstr ""
 "\n"
 "Détails : {details}"
 
-#: crates/cineo-desktop/src/app/mod.rs:663
+#: crates/cineo-desktop/src/app/mod.rs:664
 msgid "Cineo cannot open its window"
 msgstr "Cineo ne peut pas ouvrir sa fenêtre"
 
-#: crates/cineo-desktop/src/app/mod.rs:665
+#: crates/cineo-desktop/src/app/mod.rs:666
 msgid "Open Microsoft Store"
 msgstr "Ouvrir le Microsoft Store"
 
-#: crates/cineo-desktop/src/app/mod.rs:666
+#: crates/cineo-desktop/src/app/mod.rs:667
 msgid "Close"
 msgstr "Fermer"
 
-#: crates/cineo-desktop/src/i18n.rs:200
+#: crates/cineo-desktop/src/i18n.rs:215
 msgid "Arabic"
 msgstr "Arabe"
 
-#: crates/cineo-desktop/src/i18n.rs:201
+#: crates/cineo-desktop/src/i18n.rs:216
 msgid "Bulgarian"
 msgstr "Bulgare"
 
-#: crates/cineo-desktop/src/i18n.rs:202
+#: crates/cineo-desktop/src/i18n.rs:217
 msgid "Catalan"
 msgstr "Catalan"
 
-#: crates/cineo-desktop/src/i18n.rs:203
+#: crates/cineo-desktop/src/i18n.rs:218
 msgid "Chinese"
 msgstr "Chinois"
 
-#: crates/cineo-desktop/src/i18n.rs:204
+#: crates/cineo-desktop/src/i18n.rs:219
 msgid "Croatian"
 msgstr "Croate"
 
-#: crates/cineo-desktop/src/i18n.rs:205
+#: crates/cineo-desktop/src/i18n.rs:220
 msgid "Czech"
 msgstr "Tchèque"
 
-#: crates/cineo-desktop/src/i18n.rs:206
+#: crates/cineo-desktop/src/i18n.rs:221
 msgid "Danish"
 msgstr "Danois"
 
-#: crates/cineo-desktop/src/i18n.rs:207
+#: crates/cineo-desktop/src/i18n.rs:222
 msgid "Dutch"
 msgstr "Néerlandais"
 
-#: crates/cineo-desktop/src/i18n.rs:208
+#: crates/cineo-desktop/src/i18n.rs:223
 msgid "English"
 msgstr "Anglais"
 
-#: crates/cineo-desktop/src/i18n.rs:209
+#: crates/cineo-desktop/src/i18n.rs:224
 msgid "Finnish"
 msgstr "Finnois"
 
-#: crates/cineo-desktop/src/i18n.rs:210
+#: crates/cineo-desktop/src/i18n.rs:225
 msgid "French"
 msgstr "Français"
 
-#: crates/cineo-desktop/src/i18n.rs:211
+#: crates/cineo-desktop/src/i18n.rs:226
 msgid "German"
 msgstr "Allemand"
 
-#: crates/cineo-desktop/src/i18n.rs:212
+#: crates/cineo-desktop/src/i18n.rs:227
 msgid "Greek"
 msgstr "Grec"
 
-#: crates/cineo-desktop/src/i18n.rs:213
+#: crates/cineo-desktop/src/i18n.rs:228
 msgid "Hebrew"
 msgstr "Hébreu"
 
-#: crates/cineo-desktop/src/i18n.rs:214
+#: crates/cineo-desktop/src/i18n.rs:229
 msgid "Hindi"
 msgstr "Hindi"
 
-#: crates/cineo-desktop/src/i18n.rs:215
+#: crates/cineo-desktop/src/i18n.rs:230
 msgid "Hungarian"
 msgstr "Hongrois"
 
-#: crates/cineo-desktop/src/i18n.rs:216
+#: crates/cineo-desktop/src/i18n.rs:231
 msgid "Indonesian"
 msgstr "Indonésien"
 
-#: crates/cineo-desktop/src/i18n.rs:217
+#: crates/cineo-desktop/src/i18n.rs:232
 msgid "Italian"
 msgstr "Italien"
 
-#: crates/cineo-desktop/src/i18n.rs:218
+#: crates/cineo-desktop/src/i18n.rs:233
 msgid "Japanese"
 msgstr "Japonais"
 
-#: crates/cineo-desktop/src/i18n.rs:219
+#: crates/cineo-desktop/src/i18n.rs:234
 msgid "Korean"
 msgstr "Coréen"
 
-#: crates/cineo-desktop/src/i18n.rs:220
+#: crates/cineo-desktop/src/i18n.rs:235
 msgid "Norwegian"
 msgstr "Norvégien"
 
-#: crates/cineo-desktop/src/i18n.rs:221
+#: crates/cineo-desktop/src/i18n.rs:236
 msgid "Persian"
 msgstr "Persan"
 
-#: crates/cineo-desktop/src/i18n.rs:222
+#: crates/cineo-desktop/src/i18n.rs:237
 msgid "Polish"
 msgstr "Polonais"
 
-#: crates/cineo-desktop/src/i18n.rs:223
+#: crates/cineo-desktop/src/i18n.rs:238
 msgid "Portuguese"
 msgstr "Portugais"
 
-#: crates/cineo-desktop/src/i18n.rs:224
+#: crates/cineo-desktop/src/i18n.rs:239
 msgid "Romanian"
 msgstr "Roumain"
 
-#: crates/cineo-desktop/src/i18n.rs:225
+#: crates/cineo-desktop/src/i18n.rs:240
 msgid "Russian"
 msgstr "Russe"
 
-#: crates/cineo-desktop/src/i18n.rs:226
+#: crates/cineo-desktop/src/i18n.rs:241
 msgid "Serbian"
 msgstr "Serbe"
 
-#: crates/cineo-desktop/src/i18n.rs:227
+#: crates/cineo-desktop/src/i18n.rs:242
 msgid "Spanish"
 msgstr "Espagnol"
 
-#: crates/cineo-desktop/src/i18n.rs:228
+#: crates/cineo-desktop/src/i18n.rs:243
 msgid "Swedish"
 msgstr "Suédois"
 
-#: crates/cineo-desktop/src/i18n.rs:229
+#: crates/cineo-desktop/src/i18n.rs:244
 msgid "Thai"
 msgstr "Thaï"
 
-#: crates/cineo-desktop/src/i18n.rs:230
+#: crates/cineo-desktop/src/i18n.rs:245
 msgid "Turkish"
 msgstr "Turc"
 
-#: crates/cineo-desktop/src/i18n.rs:231
+#: crates/cineo-desktop/src/i18n.rs:246
 msgid "Ukrainian"
 msgstr "Ukrainien"
 
-#: crates/cineo-desktop/src/i18n.rs:232
+#: crates/cineo-desktop/src/i18n.rs:247
 msgid "Vietnamese"
 msgstr "Vietnamien"
 
-#: crates/cineo-desktop/src/player/bars.rs:40
-#: crates/cineo-desktop/src/view/detail.rs:68
+#: crates/cineo-desktop/src/player/bars.rs:47
+#: crates/cineo-desktop/src/view/detail.rs:69
 msgid "Back"
 msgstr "Retour"
 
-#: crates/cineo-desktop/src/player/bars.rs:122
-#: crates/cineo-desktop/src/player/bars.rs:391
-#: crates/cineo-desktop/src/view/detail.rs:681
+#: crates/cineo-desktop/src/player/bars.rs:141
+#: crates/cineo-desktop/src/player/bars.rs:403
+#: crates/cineo-desktop/src/view/detail.rs:803
 msgid "Play"
 msgstr "Lire"
 
-#: crates/cineo-desktop/src/player/bars.rs:124
+#: crates/cineo-desktop/src/player/bars.rs:143
 msgid "Pause"
 msgstr "Pause"
 
-#: crates/cineo-desktop/src/player/bars.rs:135
-#: crates/cineo-desktop/src/player/bars.rs:369
+#: crates/cineo-desktop/src/player/bars.rs:154
+#: crates/cineo-desktop/src/player/bars.rs:381
 msgid "Next episode"
 msgstr "Épisode suivant"
 
-#: crates/cineo-desktop/src/player/bars.rs:147
+#: crates/cineo-desktop/src/player/bars.rs:164
 #, rust-format
 msgid "Seek back {seconds} seconds"
 msgstr "Reculer de {seconds} secondes"
 
-#: crates/cineo-desktop/src/player/bars.rs:159
+#: crates/cineo-desktop/src/player/bars.rs:174
 #, rust-format
 msgid "Seek forward {seconds} seconds"
 msgstr "Avancer de {seconds} secondes"
 
-#: crates/cineo-desktop/src/player/bars.rs:198
+#: crates/cineo-desktop/src/player/bars.rs:211
 msgid "Exit fullscreen"
 msgstr "Quitter le plein écran"
 
-#: crates/cineo-desktop/src/player/bars.rs:200
+#: crates/cineo-desktop/src/player/bars.rs:213
 #: crates/cineo-desktop/src/settings/keyboard.rs:78
 msgid "Fullscreen"
 msgstr "Plein écran"
 
-#: crates/cineo-desktop/src/player/bars.rs:207
+#: crates/cineo-desktop/src/player/bars.rs:220
 msgid "Streaming stats"
 msgstr "Statistiques de streaming"
 
-#: crates/cineo-desktop/src/player/bars.rs:214
+#: crates/cineo-desktop/src/player/bars.rs:226
 msgid "Playback speed"
 msgstr "Vitesse de lecture"
 
-#: crates/cineo-desktop/src/player/bars.rs:220
+#: crates/cineo-desktop/src/player/bars.rs:232
 #: crates/cineo-desktop/src/settings/mod.rs:65
 msgid "Subtitles"
 msgstr "Sous-titres"
 
-#: crates/cineo-desktop/src/player/bars.rs:226
+#: crates/cineo-desktop/src/player/bars.rs:238
 #: crates/cineo-desktop/src/settings/mod.rs:66
 msgid "Audio"
 msgstr "Audio"
 
-#: crates/cineo-desktop/src/player/bars.rs:244
+#: crates/cineo-desktop/src/player/bars.rs:256
 msgid "Unmute"
 msgstr "Rétablir le son"
 
-#: crates/cineo-desktop/src/player/bars.rs:246
+#: crates/cineo-desktop/src/player/bars.rs:258
 msgid "Mute"
 msgstr "Couper le son"
 
-#: crates/cineo-desktop/src/player/bars.rs:367
+#: crates/cineo-desktop/src/player/bars.rs:379
 #, rust-format
 msgid "Next episode in {seconds} s"
 msgstr "Épisode suivant dans {seconds} s"
 
-#: crates/cineo-desktop/src/player/bars.rs:419
-#: crates/cineo-desktop/src/view/mod.rs:375
+#: crates/cineo-desktop/src/player/bars.rs:431
+#: crates/cineo-desktop/src/view/mod.rs:378
 msgid "Dismiss"
 msgstr "Fermer"
 
-#: crates/cineo-desktop/src/player/bars.rs:566
+#: crates/cineo-desktop/src/player/bars.rs:579
 msgid "Position"
 msgstr "Position"
 
-#: crates/cineo-desktop/src/player/bars.rs:633
+#: crates/cineo-desktop/src/player/bars.rs:648
 msgid "Volume"
 msgstr "Volume"
 
-#: crates/cineo-desktop/src/player/stats.rs:140
+#: crates/cineo-desktop/src/player/stats.rs:141
 msgid "Download"
 msgstr "Téléchargement"
 
-#: crates/cineo-desktop/src/player/stats.rs:141
+#: crates/cineo-desktop/src/player/stats.rs:142
 msgid "Peers"
 msgstr "Pairs"
 
-#: crates/cineo-desktop/src/player/stats.rs:143
+#: crates/cineo-desktop/src/player/stats.rs:144
 #, rust-format
 msgid "{done} of {total}"
 msgstr "{done} sur {total}"
 
-#: crates/cineo-desktop/src/player/stats.rs:154
+#: crates/cineo-desktop/src/player/stats.rs:155
 msgid "Downloaded"
 msgstr "Téléchargé"
 
-#: crates/cineo-desktop/src/player/stats.rs:158
+#: crates/cineo-desktop/src/player/stats.rs:159
 msgid "Network"
 msgstr "Réseau"
 
-#: crates/cineo-desktop/src/player/stats.rs:161
+#: crates/cineo-desktop/src/player/stats.rs:162
 msgid "Buffered"
 msgstr "En mémoire tampon"
 
-#: crates/cineo-desktop/src/player/stats.rs:165
+#: crates/cineo-desktop/src/player/stats.rs:166
 msgid "Resolution"
 msgstr "Résolution"
 
-#: crates/cineo-desktop/src/player/stats.rs:176
+#: crates/cineo-desktop/src/player/stats.rs:177
 msgid "Codec"
 msgstr "Codec"
 
-#: crates/cineo-desktop/src/player/stats.rs:180
+#: crates/cineo-desktop/src/player/stats.rs:181
 msgid "Software"
 msgstr "Logiciel"
 
-#: crates/cineo-desktop/src/player/stats.rs:184
+#: crates/cineo-desktop/src/player/stats.rs:185
 msgid "Decoder"
 msgstr "Décodeur"
 
-#: crates/cineo-desktop/src/player/stats.rs:187
+#: crates/cineo-desktop/src/player/stats.rs:188
 msgid "Dropped frames"
 msgstr "Images perdues"
 
@@ -354,36 +354,36 @@ msgctxt "playback-speed"
 msgid "Normal"
 msgstr "Normale"
 
-#: crates/cineo-desktop/src/player/tracks.rs:226
+#: crates/cineo-desktop/src/player/tracks.rs:227
 msgid "Style and delay"
 msgstr "Style et décalage"
 
-#: crates/cineo-desktop/src/player/tracks.rs:311
+#: crates/cineo-desktop/src/player/tracks.rs:312
 msgid "Delay"
 msgstr "Décalage"
 
-#: crates/cineo-desktop/src/player/tracks.rs:315
+#: crates/cineo-desktop/src/player/tracks.rs:316
 msgid "This video only."
 msgstr "Cette vidéo uniquement."
 
-#: crates/cineo-desktop/src/player/tracks.rs:322
-#: crates/cineo-desktop/src/player/tracks.rs:327
+#: crates/cineo-desktop/src/player/tracks.rs:323
+#: crates/cineo-desktop/src/player/tracks.rs:328
 #, rust-format
 msgid "Subtitles {amount} earlier"
 msgstr "Sous-titres {amount} plus tôt"
 
-#: crates/cineo-desktop/src/player/tracks.rs:333
-#: crates/cineo-desktop/src/player/tracks.rs:335
+#: crates/cineo-desktop/src/player/tracks.rs:334
+#: crates/cineo-desktop/src/player/tracks.rs:336
 #, rust-format
 msgid "Subtitles {amount} later"
 msgstr "Sous-titres {amount} plus tard"
 
-#: crates/cineo-desktop/src/player/tracks.rs:351
+#: crates/cineo-desktop/src/player/tracks.rs:352
 #, rust-format
 msgid "Subtitle delay {delay}, reset"
 msgstr "Décalage des sous-titres {delay}, réinitialiser"
 
-#: crates/cineo-desktop/src/player/tracks.rs:392
+#: crates/cineo-desktop/src/player/tracks.rs:393
 #, rust-format
 msgid "Track {number}"
 msgstr "Piste {number}"
@@ -734,7 +734,7 @@ msgid "Show and play torrent streams"
 msgstr "Afficher et lire les flux torrent"
 
 #: crates/cineo-desktop/src/settings/mod.rs:529
-#: crates/cineo-desktop/src/view/mod.rs:494
+#: crates/cineo-desktop/src/view/mod.rs:497
 msgid ""
 "Torrent streams come from other people's computers. While one plays, your IP "
 "address is visible to the peers and trackers it connects to, and Cineo "
@@ -891,41 +891,41 @@ msgstr "{count} s"
 msgid "None"
 msgstr "Aucune"
 
-#: crates/cineo-desktop/src/settings/mod.rs:783
+#: crates/cineo-desktop/src/settings/mod.rs:789
 msgid "Reset all settings?"
 msgstr "Réinitialiser tous les réglages ?"
 
-#: crates/cineo-desktop/src/settings/mod.rs:784
+#: crates/cineo-desktop/src/settings/mod.rs:790
 msgid ""
 "Every setting goes back to its default. Your addons and library are kept."
 msgstr ""
 "Chaque réglage revient à sa valeur par défaut. Vos extensions et votre "
 "bibliothèque sont conservées."
 
-#: crates/cineo-desktop/src/settings/mod.rs:785
+#: crates/cineo-desktop/src/settings/mod.rs:791
 msgid "Reset"
 msgstr "Réinitialiser"
 
-#: crates/cineo-desktop/src/settings/mod.rs:789
+#: crates/cineo-desktop/src/settings/mod.rs:795
 msgid "Clear watch history?"
 msgstr "Effacer l'historique ?"
 
-#: crates/cineo-desktop/src/settings/mod.rs:790
+#: crates/cineo-desktop/src/settings/mod.rs:796
 msgid "Every item and its progress leaves the Library. This cannot be undone."
 msgstr ""
 "Chaque élément et sa progression quittent la Bibliothèque. Cette action est "
 "irréversible."
 
-#: crates/cineo-desktop/src/settings/mod.rs:791
+#: crates/cineo-desktop/src/settings/mod.rs:797
 msgctxt "clear"
 msgid "Clear"
 msgstr "Effacer"
 
-#: crates/cineo-desktop/src/settings/mod.rs:795
+#: crates/cineo-desktop/src/settings/mod.rs:801
 msgid "Change the sync key?"
 msgstr "Changer la clé de synchronisation ?"
 
-#: crates/cineo-desktop/src/settings/mod.rs:797
+#: crates/cineo-desktop/src/settings/mod.rs:803
 msgid ""
 "Cineo makes a new code, moves your data to it and deletes the data under the "
 "old code. Your other devices stop syncing until you pair them with the new "
@@ -935,15 +935,15 @@ msgstr ""
 "l'ancien code. Vos autres appareils cessent de se synchroniser jusqu'à ce "
 "que vous les associiez au nouveau code."
 
-#: crates/cineo-desktop/src/settings/mod.rs:799
+#: crates/cineo-desktop/src/settings/mod.rs:805
 msgid "Change key"
 msgstr "Changer la clé"
 
-#: crates/cineo-desktop/src/settings/mod.rs:803
+#: crates/cineo-desktop/src/settings/mod.rs:809
 msgid "Turn off sync?"
 msgstr "Désactiver la synchronisation ?"
 
-#: crates/cineo-desktop/src/settings/mod.rs:805
+#: crates/cineo-desktop/src/settings/mod.rs:811
 msgid ""
 "This device stops syncing and keeps its library. The data on the server "
 "stays for your other devices."
@@ -951,16 +951,16 @@ msgstr ""
 "Cet appareil cesse de se synchroniser et garde sa bibliothèque. Les données "
 "sur le serveur restent disponibles pour vos autres appareils."
 
-#: crates/cineo-desktop/src/settings/mod.rs:807
+#: crates/cineo-desktop/src/settings/mod.rs:813
 #: crates/cineo-desktop/src/settings/remote.rs:38
 msgid "Turn off"
 msgstr "Désactiver"
 
-#: crates/cineo-desktop/src/settings/mod.rs:813
+#: crates/cineo-desktop/src/settings/mod.rs:819
 msgid "Turn off sync and delete the server data?"
 msgstr "Désactiver la synchronisation et supprimer les données du serveur ?"
 
-#: crates/cineo-desktop/src/settings/mod.rs:815
+#: crates/cineo-desktop/src/settings/mod.rs:821
 msgid ""
 "This device stops syncing and the data on the server is deleted. Your other "
 "devices keep their own copies but stop syncing."
@@ -969,7 +969,7 @@ msgstr ""
 "supprimées. Vos autres appareils gardent leur propre copie mais cessent de "
 "se synchroniser."
 
-#: crates/cineo-desktop/src/settings/mod.rs:817
+#: crates/cineo-desktop/src/settings/mod.rs:823
 msgid "Delete"
 msgstr "Supprimer"
 
@@ -1386,7 +1386,7 @@ msgstr "Installer une extension"
 #: crates/cineo-desktop/src/view/addons.rs:64
 #: crates/cineo-desktop/src/view/addons.rs:250
 #: crates/cineo-desktop/src/view/addons.rs:309
-#: crates/cineo-desktop/src/view/mod.rs:480
+#: crates/cineo-desktop/src/view/mod.rs:483
 msgid "Install"
 msgstr "Installer"
 
@@ -1496,12 +1496,12 @@ msgid "Scroll left"
 msgstr "Défiler vers la gauche"
 
 #: crates/cineo-desktop/src/view/cards.rs:229
-#: crates/cineo-desktop/src/view/detail.rs:164
+#: crates/cineo-desktop/src/view/detail.rs:208
 msgid "Remove from favourites"
 msgstr "Retirer des favoris"
 
 #: crates/cineo-desktop/src/view/cards.rs:231
-#: crates/cineo-desktop/src/view/detail.rs:171
+#: crates/cineo-desktop/src/view/detail.rs:215
 msgid "Add to favourites"
 msgstr "Ajouter aux favoris"
 
@@ -1514,176 +1514,182 @@ msgid "Remove from library"
 msgstr "Retirer de la bibliothèque"
 
 #: crates/cineo-desktop/src/view/cards.rs:277
+#: crates/cineo-desktop/src/view/pages.rs:92
 msgid "Details"
 msgstr "Détails"
 
-#: crates/cineo-desktop/src/view/detail.rs:126
+#: crates/cineo-desktop/src/view/detail.rs:133
 msgid "Where to watch"
 msgstr "Où regarder"
 
-#: crates/cineo-desktop/src/view/detail.rs:130
+#: crates/cineo-desktop/src/view/detail.rs:137
 msgid "No installed addon provides streams for this item."
 msgstr "Aucune extension installée ne fournit de flux pour cet élément."
 
-#: crates/cineo-desktop/src/view/detail.rs:163
+#: crates/cineo-desktop/src/view/detail.rs:167
+msgid "Resume"
+msgstr "Reprendre"
+
+#: crates/cineo-desktop/src/view/detail.rs:207
 msgid "Favourited"
 msgstr "En favori"
 
-#: crates/cineo-desktop/src/view/detail.rs:170
+#: crates/cineo-desktop/src/view/detail.rs:214
 msgid "Favourite"
 msgstr "Favori"
 
-#: crates/cineo-desktop/src/view/detail.rs:217
+#: crates/cineo-desktop/src/view/detail.rs:261
 msgid "Directed by"
 msgstr "Réalisé par"
 
-#: crates/cineo-desktop/src/view/detail.rs:247
+#: crates/cineo-desktop/src/view/detail.rs:291
 msgid "Genres"
 msgstr "Genres"
 
-#: crates/cineo-desktop/src/view/detail.rs:254
+#: crates/cineo-desktop/src/view/detail.rs:298
 msgid "Cast"
 msgstr "Distribution"
 
-#: crates/cineo-desktop/src/view/detail.rs:281
+#: crates/cineo-desktop/src/view/detail.rs:325
+#: crates/cineo-desktop/src/view/pages.rs:193
 #, rust-format
 msgid "{rating} IMDb"
 msgstr "{rating} IMDb"
 
-#: crates/cineo-desktop/src/view/detail.rs:301
+#: crates/cineo-desktop/src/view/detail.rs:345
 msgid "Episodes"
 msgstr "Épisodes"
 
-#: crates/cineo-desktop/src/view/detail.rs:383
+#: crates/cineo-desktop/src/view/detail.rs:511
 msgid "Addon order"
 msgstr "Ordre des extensions"
 
-#: crates/cineo-desktop/src/view/detail.rs:384
+#: crates/cineo-desktop/src/view/detail.rs:512
 msgid "Quality"
 msgstr "Qualité"
 
-#: crates/cineo-desktop/src/view/detail.rs:385
+#: crates/cineo-desktop/src/view/detail.rs:513
 msgid "Seeders"
 msgstr "Seeders"
 
-#: crates/cineo-desktop/src/view/detail.rs:386
+#: crates/cineo-desktop/src/view/detail.rs:514
 msgctxt "sort-size"
 msgid "Size"
 msgstr "Taille"
 
-#: crates/cineo-desktop/src/view/detail.rs:404
+#: crates/cineo-desktop/src/view/detail.rs:532
 msgid "Search streams"
 msgstr "Rechercher des flux"
 
-#: crates/cineo-desktop/src/view/detail.rs:448
+#: crates/cineo-desktop/src/view/detail.rs:576
 msgid "All"
 msgstr "Tous"
 
-#: crates/cineo-desktop/src/view/detail.rs:474
+#: crates/cineo-desktop/src/view/detail.rs:602
 msgid "Sort by"
 msgstr "Trier par"
 
-#: crates/cineo-desktop/src/view/detail.rs:512
+#: crates/cineo-desktop/src/view/detail.rs:640
 #, rust-format
 msgid "Streams: {count}"
 msgstr "Flux : {count}"
 
-#: crates/cineo-desktop/src/view/detail.rs:523
+#: crates/cineo-desktop/src/view/detail.rs:651
 msgid "No streams"
 msgstr "Aucun flux"
 
-#: crates/cineo-desktop/src/view/detail.rs:557
+#: crates/cineo-desktop/src/view/detail.rs:685
 msgid "No matching streams"
 msgstr "Aucun flux correspondant"
 
-#: crates/cineo-desktop/src/view/detail.rs:561
+#: crates/cineo-desktop/src/view/detail.rs:689
 #, rust-format
 msgid "Torrent streams hidden: {count} (peer-to-peer is off in Settings)"
 msgstr ""
 "Flux torrent masqués : {count} (le pair à pair est désactivé dans les "
 "Réglages)"
 
-#: crates/cineo-desktop/src/view/detail.rs:752
+#: crates/cineo-desktop/src/view/detail.rs:874
 msgid "Specials"
 msgstr "Épisodes spéciaux"
 
-#: crates/cineo-desktop/src/view/detail.rs:754
+#: crates/cineo-desktop/src/view/detail.rs:876
 #, rust-format
 msgid "Season {number}"
 msgstr "Saison {number}"
 
-#: crates/cineo-desktop/src/view/detail.rs:760
+#: crates/cineo-desktop/src/view/detail.rs:882
 msgid "HTTP"
 msgstr "HTTP"
 
-#: crates/cineo-desktop/src/view/detail.rs:761
+#: crates/cineo-desktop/src/view/detail.rs:883
 msgid "URL"
 msgstr "URL"
 
-#: crates/cineo-desktop/src/view/detail.rs:762
+#: crates/cineo-desktop/src/view/detail.rs:884
 msgid "YouTube"
 msgstr "YouTube"
 
-#: crates/cineo-desktop/src/view/detail.rs:763
+#: crates/cineo-desktop/src/view/detail.rs:885
 msgid "Torrent"
 msgstr "Torrent"
 
-#: crates/cineo-desktop/src/view/detail.rs:764
+#: crates/cineo-desktop/src/view/detail.rs:886
 msgid "External"
 msgstr "Externe"
 
-#: crates/cineo-desktop/src/view/detail.rs:765
+#: crates/cineo-desktop/src/view/detail.rs:887
 msgid "Archive"
 msgstr "Archive"
 
-#: crates/cineo-desktop/src/view/detail.rs:766
+#: crates/cineo-desktop/src/view/detail.rs:888
 msgid "Usenet"
 msgstr "Usenet"
 
 #: crates/cineo-desktop/src/view/mod.rs:55
-#: crates/cineo-desktop/src/view/pages.rs:33
+#: crates/cineo-desktop/src/view/pages.rs:39
 msgid "Home"
 msgstr "Accueil"
 
 #: crates/cineo-desktop/src/view/mod.rs:56
-#: crates/cineo-desktop/src/view/pages.rs:50
+#: crates/cineo-desktop/src/view/pages.rs:209
 msgid "Discover"
 msgstr "Découvrir"
 
 #: crates/cineo-desktop/src/view/mod.rs:57
-#: crates/cineo-desktop/src/view/pages.rs:134
+#: crates/cineo-desktop/src/view/pages.rs:293
 msgctxt "page-search"
 msgid "Search"
 msgstr "Recherche"
 
 #: crates/cineo-desktop/src/view/mod.rs:58
-#: crates/cineo-desktop/src/view/pages.rs:207
+#: crates/cineo-desktop/src/view/pages.rs:366
 msgid "Library"
 msgstr "Bibliothèque"
 
-#: crates/cineo-desktop/src/view/mod.rs:472
+#: crates/cineo-desktop/src/view/mod.rs:475
 msgid "Install this addon?"
 msgstr "Installer cette extension ?"
 
-#: crates/cineo-desktop/src/view/mod.rs:473
+#: crates/cineo-desktop/src/view/mod.rs:476
 msgid "A link asks to install the addon below. Only install addons you trust."
 msgstr ""
 "Un lien demande à installer l'extension ci-dessous. N'installez que des "
 "extensions en qui vous avez confiance."
 
-#: crates/cineo-desktop/src/view/mod.rs:492
+#: crates/cineo-desktop/src/view/mod.rs:495
 msgid "Peer-to-peer streaming"
 msgstr "Streaming pair à pair"
 
-#: crates/cineo-desktop/src/view/mod.rs:503
+#: crates/cineo-desktop/src/view/mod.rs:506
 msgid "Accept and play"
 msgstr "Accepter et lire"
 
-#: crates/cineo-desktop/src/view/mod.rs:515
+#: crates/cineo-desktop/src/view/mod.rs:518
 msgid "This addon is already installed"
 msgstr "Cette extension est déjà installée"
 
-#: crates/cineo-desktop/src/view/mod.rs:517
+#: crates/cineo-desktop/src/view/mod.rs:520
 msgid ""
 "This addon must be configured before it can be installed. Configure it, then "
 "install the link it gives you."
@@ -1691,75 +1697,75 @@ msgstr ""
 "Cette extension doit être configurée avant d'être installée. Configurez-la, "
 "puis installez le lien qu'elle vous donne."
 
-#: crates/cineo-desktop/src/view/mod.rs:520
+#: crates/cineo-desktop/src/view/mod.rs:523
 #, rust-format
 msgid "Invalid addon URL: {detail}"
 msgstr "URL d'extension non valide : {detail}"
 
-#: crates/cineo-desktop/src/view/mod.rs:522
+#: crates/cineo-desktop/src/view/mod.rs:525
 msgid "No installed addon provides details for this item"
 msgstr "Aucune extension installée ne fournit de détails pour cet élément"
 
-#: crates/cineo-desktop/src/view/mod.rs:523
+#: crates/cineo-desktop/src/view/mod.rs:526
 msgid "This catalog does not support that filter"
 msgstr "Ce catalogue ne prend pas en charge ce filtre"
 
-#: crates/cineo-desktop/src/view/mod.rs:532
+#: crates/cineo-desktop/src/view/mod.rs:535
 #, rust-format
 msgid "An addon could not be loaded: {detail}"
 msgstr "Une extension n'a pas pu être chargée : {detail}"
 
-#: crates/cineo-desktop/src/view/mod.rs:538
+#: crates/cineo-desktop/src/view/mod.rs:541
 #, rust-format
 msgid "Unsupported stream scheme `{scheme}`"
 msgstr "Schéma de flux non pris en charge `{scheme}`"
 
-#: crates/cineo-desktop/src/view/mod.rs:542
+#: crates/cineo-desktop/src/view/mod.rs:545
 msgid "Torrent streams are turned off in Settings"
 msgstr "Les flux torrent sont désactivés dans les Réglages"
 
-#: crates/cineo-desktop/src/view/mod.rs:545
+#: crates/cineo-desktop/src/view/mod.rs:548
 #, rust-format
 msgid "{kind} streams are not supported yet"
 msgstr "Les flux {kind} ne sont pas encore pris en charge"
 
-#: crates/cineo-desktop/src/view/mod.rs:557
+#: crates/cineo-desktop/src/view/mod.rs:560
 #, rust-format
 msgid "The torrent could not be played: {detail}"
 msgstr "Le torrent n'a pas pu être lu : {detail}"
 
-#: crates/cineo-desktop/src/view/mod.rs:564
+#: crates/cineo-desktop/src/view/mod.rs:567
 #, rust-format
 msgid "The last stream could not be played, pick another one. {reason}"
 msgstr "Le dernier flux n'a pas pu être lu, choisissez-en un autre. {reason}"
 
-#: crates/cineo-desktop/src/view/mod.rs:571
+#: crates/cineo-desktop/src/view/mod.rs:574
 msgid "The torrent engine returned an unexpected address"
 msgstr "Le moteur torrent a renvoyé une adresse inattendue"
 
-#: crates/cineo-desktop/src/view/mod.rs:573
+#: crates/cineo-desktop/src/view/mod.rs:576
 #, rust-format
 msgid "Could not load the subtitle: {detail}"
 msgstr "Impossible de charger le sous-titre : {detail}"
 
-#: crates/cineo-desktop/src/view/mod.rs:577
+#: crates/cineo-desktop/src/view/mod.rs:580
 #, rust-format
 msgid "Could not save changes: {detail}"
 msgstr "Impossible d'enregistrer les modifications : {detail}"
 
-#: crates/cineo-desktop/src/view/mod.rs:579
+#: crates/cineo-desktop/src/view/mod.rs:582
 msgid "Changes can no longer be saved"
 msgstr "Les modifications ne peuvent plus être enregistrées"
 
-#: crates/cineo-desktop/src/view/mod.rs:580
+#: crates/cineo-desktop/src/view/mod.rs:583
 msgid "That link cannot be opened by Cineo"
 msgstr "Ce lien ne peut pas être ouvert par Cineo"
 
-#: crates/cineo-desktop/src/view/pages.rs:24
+#: crates/cineo-desktop/src/view/pages.rs:30
 msgid "Continue watching"
 msgstr "Reprendre la lecture"
 
-#: crates/cineo-desktop/src/view/pages.rs:36
+#: crates/cineo-desktop/src/view/pages.rs:42
 msgid ""
 "No addons installed. Catalogs show up here once you add one by its manifest "
 "URL."
@@ -1767,67 +1773,67 @@ msgstr ""
 "Aucune extension installée. Les catalogues apparaissent ici dès que vous en "
 "ajoutez une par l'URL de son manifeste."
 
-#: crates/cineo-desktop/src/view/pages.rs:38
+#: crates/cineo-desktop/src/view/pages.rs:44
 msgid "Open Addons"
 msgstr "Ouvrir les extensions"
 
-#: crates/cineo-desktop/src/view/pages.rs:52
+#: crates/cineo-desktop/src/view/pages.rs:211
 msgid "No installed addon has a browsable catalog."
 msgstr "Aucune extension installée n'a de catalogue à parcourir."
 
-#: crates/cineo-desktop/src/view/pages.rs:76
+#: crates/cineo-desktop/src/view/pages.rs:235
 msgid "All genres"
 msgstr "Tous les genres"
 
-#: crates/cineo-desktop/src/view/pages.rs:139
+#: crates/cineo-desktop/src/view/pages.rs:298
 msgid "Search movies and series"
 msgstr "Rechercher des films et des séries"
 
-#: crates/cineo-desktop/src/view/pages.rs:194
+#: crates/cineo-desktop/src/view/pages.rs:353
 msgid "Results come from every installed addon that supports search."
 msgstr ""
 "Les résultats viennent de chaque extension installée qui prend en charge la "
 "recherche."
 
-#: crates/cineo-desktop/src/view/pages.rs:199
+#: crates/cineo-desktop/src/view/pages.rs:358
 msgid "No installed addon supports search."
 msgstr "Aucune extension installée ne prend en charge la recherche."
 
-#: crates/cineo-desktop/src/view/pages.rs:214
+#: crates/cineo-desktop/src/view/pages.rs:373
 msgid "Favourites"
 msgstr "Favoris"
 
-#: crates/cineo-desktop/src/view/pages.rs:215
-#: crates/cineo-desktop/src/view/pages.rs:222
+#: crates/cineo-desktop/src/view/pages.rs:374
+#: crates/cineo-desktop/src/view/pages.rs:381
 #, rust-format
 msgid "Titles: {count}"
 msgstr "Titres : {count}"
 
-#: crates/cineo-desktop/src/view/pages.rs:220
+#: crates/cineo-desktop/src/view/pages.rs:379
 msgid "Recently played"
 msgstr "Lus récemment"
 
-#: crates/cineo-desktop/src/view/pages.rs:226
+#: crates/cineo-desktop/src/view/pages.rs:385
 msgid "Anything you play shows up here."
 msgstr "Tout ce que vous lisez apparaît ici."
 
-#: crates/cineo-desktop/src/view/pages.rs:252
+#: crates/cineo-desktop/src/view/pages.rs:411
 msgid "Movies"
 msgstr "Films"
 
-#: crates/cineo-desktop/src/view/pages.rs:253
+#: crates/cineo-desktop/src/view/pages.rs:412
 msgid "Series"
 msgstr "Séries"
 
-#: crates/cineo-desktop/src/view/pages.rs:254
+#: crates/cineo-desktop/src/view/pages.rs:413
 msgid "Channels"
 msgstr "Chaînes"
 
-#: crates/cineo-desktop/src/view/pages.rs:255
+#: crates/cineo-desktop/src/view/pages.rs:414
 msgid "TV"
 msgstr "TV"
 
-#: crates/cineo-desktop/src/view/pages.rs:258
+#: crates/cineo-desktop/src/view/pages.rs:417
 #, rust-format
 msgid "{name} {kind}"
 msgstr "{name} {kind}"

@@ -7,9 +7,10 @@ use super::widgets::{
 use super::{StreamFacts, StreamFilter, ViewState, problem_text};
 use crate::i18n::{Text, pt, t};
 use crate::theme;
-use cineo_core::addon::{Meta, MetaPreview, SourceKind, Stream};
+use cineo_core::addon::{Meta, MetaPreview, SourceKind, Stream, Video};
 use cineo_core::app::{
-    Action, Detail, Loadable, Quality, Resolution, StreamGroup, StreamSort, Tier,
+    Action, Detail, LibraryItem, Loadable, Quality, Resolution, StreamGroup, StreamLines,
+    StreamSort, Tier,
 };
 use eframe::egui::{
     self, Align, Align2, Color32, CornerRadius, Frame, Label, Margin, Rect, Response, RichText,
@@ -21,7 +22,7 @@ pub(super) fn detail_page(
     ui: &mut Ui,
     detail: &Detail,
     p2p_enabled: bool,
-    favorite: bool,
+    (favorite, resume): (bool, Option<&LibraryItem>),
     view: &mut ViewState,
     out: &mut Vec<Action>,
 ) {
@@ -96,6 +97,12 @@ pub(super) fn detail_page(
                     true,
                 );
                 ui.add_space(6.0);
+                if let Some(item) = resume {
+                    if resume_button(ui, item.progress()) {
+                        out.push(Action::Resume(item.id.clone()));
+                    }
+                    ui.add_space(6.0);
+                }
                 if favorite_button(ui, favorite) {
                     out.push(Action::SetFavorite {
                         id: detail.id.clone(),
@@ -154,6 +161,43 @@ pub(super) fn detail_page(
             });
         });
     });
+}
+
+fn resume_button(ui: &mut Ui, progress: f32) -> bool {
+    let label = t!("Resume");
+    let (rect, response) = ui.allocate_exact_size(vec2(ui.available_width(), 34.0), Sense::click());
+    response.widget_info(|| WidgetInfo::labeled(Role::Button, true, &label));
+    let radius = CornerRadius::same(theme::RADIUS);
+    let fill = if response.hovered() {
+        theme::ACCENT_HOVER
+    } else {
+        theme::ACCENT
+    };
+    let painter = ui.painter();
+    painter.rect_filled(rect, radius, fill);
+    let galley = painter.layout_no_wrap(label.into_owned(), theme::strong(), theme::ON_ACCENT);
+    let left = rect.center().x - (16.0 + 6.0 + galley.size().x) / 2.0;
+    paint_icon(
+        painter,
+        Icon::Play,
+        pos2(left + 8.0, rect.center().y),
+        16.0,
+        theme::ON_ACCENT,
+    );
+    painter.galley(
+        pos2(left + 22.0, rect.center().y - galley.size().y / 2.0),
+        galley,
+        theme::ON_ACCENT,
+    );
+    let (track, _) = ui.allocate_exact_size(vec2(ui.available_width(), 3.0), Sense::hover());
+    let painter = ui.painter();
+    painter.rect_filled(track, 0.0, theme::SURFACE);
+    let mut done = track;
+    done.set_width(track.width() * progress.clamp(0.0, 1.0));
+    painter.rect_filled(done, 0.0, theme::ACCENT);
+    response
+        .on_hover_cursor(egui::CursorIcon::PointingHand)
+        .clicked()
 }
 
 fn favorite_button(ui: &mut Ui, favorite: bool) -> bool {
@@ -311,20 +355,104 @@ fn episodes(
         ui.add_space(theme::GAP);
     }
     ui.spacing_mut().item_spacing.y = 0.0;
-    for video in meta
+    let shown: Vec<&Video> = meta
         .videos
         .iter()
         .filter(|v| season.is_none() || v.season == season)
-    {
+        .collect();
+    let rich = shown.iter().any(|v| v.thumbnail.is_some());
+    for video in shown {
         let number = match (video.season, video.episode) {
             (Some(_), Some(e)) => Some(e.to_string()),
             _ => None,
         };
         let selected = detail.selected_video.as_deref() == Some(video.id.as_str());
-        if list_row(ui, number.as_deref(), &video.title, selected).clicked() && !selected {
+        let response = if rich {
+            episode_row(ui, number.as_deref(), video, selected)
+        } else {
+            list_row(ui, number.as_deref(), &video.title, selected)
+        };
+        if response.clicked() && !selected {
             out.push(Action::SelectVideo(video.id.clone()));
         }
     }
+}
+
+const THUMB_SIZE: Vec2 = vec2(112.0, 63.0);
+const THUMB_PAD: f32 = 6.0;
+
+fn episode_row(ui: &mut Ui, number: Option<&str>, video: &Video, selected: bool) -> Response {
+    let height = THUMB_SIZE.y + 2.0 * THUMB_PAD;
+    let (rect, response) =
+        ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::click());
+    response.widget_info(|| {
+        WidgetInfo::selected(Role::Button, ui.is_enabled(), selected, &video.title)
+    });
+    if ui.is_rect_visible(rect) {
+        let hover = ui
+            .ctx()
+            .animate_bool_with_time(response.id, response.hovered(), theme::ANIM);
+        let painter = ui.painter();
+        if hover > 0.0 {
+            painter.rect_filled(rect, 0.0, theme::PANEL.gamma_multiply(hover));
+        }
+        if selected {
+            painter.rect_filled(rect, 0.0, theme::SURFACE);
+        }
+        let radius = CornerRadius::same(theme::RADIUS);
+        let thumb = Rect::from_min_size(rect.min + Vec2::splat(THUMB_PAD), THUMB_SIZE);
+        painter.rect_filled(thumb, radius, theme::PANEL);
+        if let Some(url) = &video.thumbnail {
+            paint_cover(ui, url.as_str(), thumb, radius, Color32::WHITE, 0.5, false);
+        }
+        let painter = ui.painter();
+        if let Some(number) = number {
+            let galley =
+                painter.layout_no_wrap(number.to_owned(), theme::caption(), theme::TEXT_BRIGHT);
+            let badge = Rect::from_min_size(
+                pos2(thumb.min.x + 4.0, thumb.max.y - 4.0 - galley.size().y - 2.0),
+                galley.size() + vec2(10.0, 2.0),
+            );
+            let fill = if selected {
+                theme::ACCENT
+            } else {
+                theme::SCRIM
+            };
+            let ink = if selected {
+                theme::ON_ACCENT
+            } else {
+                theme::TEXT_BRIGHT
+            };
+            painter.rect_filled(badge, radius, fill);
+            painter.galley(badge.center() - galley.size() / 2.0, galley, ink);
+        }
+        let color = if selected {
+            theme::TEXT_BRIGHT
+        } else {
+            lerp_color(theme::TEXT, theme::TEXT_BRIGHT, hover)
+        };
+        let x = thumb.max.x + 12.0;
+        let width = (rect.max.x - x - 12.0).max(1.0);
+        let mut job = LayoutJob::simple(video.title.clone(), theme::strong(), color, width);
+        job.wrap.max_rows = 2;
+        let title = painter.layout_job(job);
+        let day = video
+            .released_day()
+            .map(|day| painter.layout_no_wrap(day.to_owned(), theme::caption(), theme::TEXT_DIM));
+        let text_height = title.size().y + day.as_ref().map_or(0.0, |d| d.size().y + 2.0);
+        let top = rect.center().y - text_height / 2.0;
+        let title_height = title.size().y;
+        painter.galley(pos2(x, top), title, color);
+        if let Some(day) = day {
+            painter.galley(pos2(x, top + title_height + 2.0), day, theme::TEXT_DIM);
+        }
+        painter.hline(
+            rect.x_range(),
+            rect.bottom() - 0.5,
+            Stroke::new(1.0, theme::RULE),
+        );
+    }
+    response.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
 fn list_row(ui: &mut Ui, number: Option<&str>, text: &str, selected: bool) -> Response {
@@ -569,16 +697,11 @@ fn stream_group(
 
 fn stream_card(ui: &mut Ui, stream: &Stream) -> (bool, Rect) {
     let playable = stream.source.is_playable();
-    let mut lines = stream
-        .description
-        .as_deref()
-        .unwrap_or_default()
-        .lines()
-        .map(str::trim)
-        .filter(|l| !l.is_empty());
-    let name = stream.name.as_deref().map(|n| n.replace('\n', " · "));
-    let title = lines.next().map(str::to_owned).or_else(|| name.clone());
-    let details: Vec<&str> = lines.collect();
+    let StreamLines {
+        title,
+        name,
+        details,
+    } = StreamLines::of(stream);
     let quality = Quality::of(stream);
 
     let background = ui.painter().add(egui::Shape::Noop);
@@ -619,8 +742,7 @@ fn stream_card(ui: &mut Ui, stream: &Stream) -> (bool, Rect) {
                                     );
                                 }
                             });
-                            if let Some(name) = name.as_ref().filter(|n| Some(*n) != title.as_ref())
-                            {
+                            if let Some(name) = &name {
                                 ui.add(
                                     Label::new(addon_text(
                                         name,

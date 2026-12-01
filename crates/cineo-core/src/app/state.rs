@@ -127,6 +127,14 @@ pub struct SubtitleGroup {
     pub subtitles: Loadable<Vec<Subtitle>>,
 }
 
+pub fn featured(board: &[Row]) -> Option<&MetaPreview> {
+    board
+        .iter()
+        .filter_map(|row| row.items.ready())
+        .flatten()
+        .find(|item| item.background.is_some())
+}
+
 pub fn find_subtitle(groups: &[SubtitleGroup], url: &Url) -> Option<(String, String)> {
     groups.iter().find_map(|group| {
         let subtitle = group.subtitles.ready()?.iter().find(|s| s.url == *url)?;

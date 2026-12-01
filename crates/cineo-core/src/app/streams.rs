@@ -216,6 +216,38 @@ impl Quality {
     }
 }
 
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Lines {
+    pub title: Option<String>,
+    pub name: Option<String>,
+    pub details: Vec<String>,
+}
+
+impl Lines {
+    pub fn of(stream: &Stream) -> Self {
+        let mut lines = stream
+            .description
+            .as_deref()
+            .unwrap_or_default()
+            .lines()
+            .map(str::trim)
+            .filter(|line| !line.is_empty())
+            .map(str::to_owned);
+        let name = stream
+            .name
+            .as_deref()
+            .map(|name| name.replace('\n', " · "))
+            .filter(|name| !name.trim().is_empty());
+        let title = lines.next().or_else(|| name.clone());
+        let name = name.filter(|name| Some(name) != title.as_ref());
+        Self {
+            title,
+            name,
+            details: lines.collect(),
+        }
+    }
+}
+
 fn words(text: &str) -> impl Iterator<Item = &str> + Clone {
     text.split(|c: char| !c.is_ascii_alphanumeric())
         .filter(|w| !w.is_empty())
@@ -248,6 +280,31 @@ mod tests {
             .unwrap()
             .value
             .remove(0)
+    }
+
+    #[test]
+    fn the_first_description_line_titles_a_stream() {
+        let lines = Lines::of(&stream(
+            Some("Torrentio\n4k DV"),
+            Some("Film.2026.2160p.REMUX\n\n  👤 374 💾 70 GB  \n⚙️ ThePirateBay"),
+        ));
+        assert_eq!(
+            lines,
+            Lines {
+                title: Some("Film.2026.2160p.REMUX".to_owned()),
+                name: Some("Torrentio · 4k DV".to_owned()),
+                details: vec!["👤 374 💾 70 GB".to_owned(), "⚙️ ThePirateBay".to_owned()],
+            }
+        );
+    }
+
+    #[test]
+    fn a_stream_without_a_description_is_titled_by_its_name() {
+        let lines = Lines::of(&stream(Some("Direct\n1080p"), None));
+        assert_eq!(lines.title.as_deref(), Some("Direct · 1080p"));
+        assert_eq!(lines.name, None, "the name is not repeated under itself");
+        assert!(lines.details.is_empty());
+        assert_eq!(Lines::of(&stream(None, Some("  "))), Lines::default());
     }
 
     #[test]

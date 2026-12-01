@@ -9,7 +9,7 @@ use crate::theme;
 use cineo_core::addon::{MetaPreview, ResourcePath, Stream, TransportUrl};
 use cineo_core::app::{
     Action, InterfaceScale, Notice, PlaybackFailure, Problem, Resolution, Route, StartPage, State,
-    StreamFacts as Facts, StreamSort, board_targets, stream_matcher,
+    StreamFacts as Facts, StreamSort, board_targets, continue_watching, stream_matcher,
 };
 use eframe::egui::{self, Frame, Key, Margin, Modifiers, ScrollArea, Sense, Stroke, Ui, vec2};
 
@@ -260,11 +260,14 @@ pub fn show(ui: &mut Ui, state: &State, view: &mut ViewState) -> Vec<Action> {
                             .library
                             .iter()
                             .any(|i| i.id == detail.id && i.is_favorite());
+                        let resume = continue_watching(&state.library, state.settings.watched_at)
+                            .into_iter()
+                            .find(|i| i.id == detail.id && i.stream.is_some());
                         detail_page(
                             ui,
                             detail,
                             state.settings.p2p_enabled,
-                            favorite,
+                            (favorite, resume),
                             view,
                             &mut out,
                         );

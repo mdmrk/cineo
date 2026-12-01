@@ -4,7 +4,7 @@ use cineo_core::addon::{AddonDescriptor, MetaPreview, PosterShape, SourceKind, T
 use cineo_core::app::{
     AddonList, CatalogTarget, HideControls, InstalledAddon, LibraryItem, Loadable, NextVideoNotice,
     Notice, PlayRequest, PlaybackFailure, Problem, Row, State, TorrentStatus, continue_watching,
-    release_page,
+    featured, release_page,
 };
 
 mod detail;
@@ -33,6 +33,7 @@ pub struct AppView {
     pub addon_lists: Vec<AddonListView>,
     pub install: Option<InstallView>,
     pub board: Vec<RowView>,
+    pub featured: Option<PosterView>,
     pub search_query: String,
     pub search: Vec<RowView>,
     pub continue_watching: Vec<LibraryItemView>,
@@ -255,6 +256,7 @@ pub(crate) fn view(state: &State, playing: Option<&ArtView>, filter: &StreamFilt
         addon_lists: Vec::new(),
         install: None,
         board: Vec::new(),
+        featured: None,
         search_query: String::new(),
         search: Vec::new(),
         continue_watching: Vec::new(),
@@ -338,6 +340,7 @@ fn fill_browsing(view: &mut AppView, state: &State, filter: &StreamFilterView) {
         },
     });
     view.board = state.board.iter().map(row).collect();
+    view.featured = featured(&state.board).map(poster);
     view.search_query.clone_from(&state.search_query);
     view.search = state.search.iter().map(row).collect();
     view.continue_watching = continue_watching(&state.library, state.settings.watched_at)

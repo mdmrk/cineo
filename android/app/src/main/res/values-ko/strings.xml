@@ -352,4 +352,6 @@
     <string name="remote_by_hand">주소와 코드를 직접 입력</string>
     <string name="remote_bar_playing">%1$s에서 재생 중</string>
     <string name="remote_bar_loading">%1$s에서 불러오는 중…</string>
+    <string name="directed_by">감독</string>
+    <string name="cast">출연</string>
 </resources>

@@ -361,6 +361,43 @@ fn catalog_results_fill_matching_rows_and_stale_ones_are_dropped() {
 }
 
 #[test]
+fn the_featured_item_is_the_first_loaded_one_with_a_backdrop() {
+    let backdrop = |at: usize| {
+        let mut items = catalog_items();
+        for (index, item) in items.iter_mut().enumerate() {
+            item.background = (index == at).then(|| "https://img.example/b.jpg".parse().unwrap());
+        }
+        items
+    };
+    let (mut state, _) = restored();
+    assert_eq!(featured(&state.board), None);
+    let later = state.board[1].target.clone();
+    update(
+        &mut state,
+        Action::CatalogLoaded {
+            addon: later.addon,
+            path: later.path,
+            result: Ok(backdrop(1)),
+        },
+    );
+    assert_eq!(featured(&state.board), Some(&backdrop(1)[1]));
+    let first = state.board[0].target.clone();
+    update(
+        &mut state,
+        Action::CatalogLoaded {
+            addon: first.addon,
+            path: first.path,
+            result: Ok(backdrop(0)),
+        },
+    );
+    assert_eq!(
+        featured(&state.board),
+        Some(&backdrop(0)[0]),
+        "earlier rows win"
+    );
+}
+
+#[test]
 fn retry_asks_again_only_for_the_rows_that_failed() {
     let (mut state, _) = restored();
     let failed = state.board[0].target.clone();

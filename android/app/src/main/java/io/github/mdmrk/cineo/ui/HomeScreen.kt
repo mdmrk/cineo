@@ -79,10 +79,7 @@ fun HomeScreen(
     library: LibraryActions,
     padding: PaddingValues,
 ) {
-    val featured = view?.board.orEmpty().asSequence()
-        .mapNotNull { (it.items as? RowItems.Ready)?.items }
-        .flatten()
-        .firstOrNull { it.background != null }
+    val featured = view?.featured
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = padding.calculateBottomPadding() + 24.dp),

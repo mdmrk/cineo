@@ -356,4 +356,6 @@
     <string name="remote_by_hand">Enter the address and code instead</string>
     <string name="remote_bar_playing">Playing on %1$s</string>
     <string name="remote_bar_loading">Loading on %1$s…</string>
+    <string name="directed_by">Directed by</string>
+    <string name="cast">Cast</string>
 </resources>

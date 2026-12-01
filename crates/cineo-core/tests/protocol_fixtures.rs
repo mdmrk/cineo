@@ -440,3 +440,27 @@ fn subtitles_require_http_urls() {
     assert_eq!(parsed.value[0].label.as_deref(), Some("English [CC]"));
     assert_eq!(parsed.warnings.len(), 2, "ignored url + skipped item");
 }
+
+#[test]
+fn release_times_show_only_their_day() {
+    let day = |released: Option<&str>| {
+        let video = cineo_core::addon::Video {
+            id: "v".to_owned(),
+            title: "V".to_owned(),
+            released: released.map(str::to_owned),
+            season: None,
+            episode: None,
+            thumbnail: None,
+            overview: None,
+        };
+        video.released_day().map(str::to_owned)
+    };
+    assert_eq!(
+        day(Some("2025-07-14T04:00:00.000Z")).as_deref(),
+        Some("2025-07-14")
+    );
+    assert_eq!(day(Some("2025-07-14")).as_deref(), Some("2025-07-14"));
+    assert_eq!(day(Some("July 2025")).as_deref(), Some("July 2025"));
+    assert_eq!(day(Some("2025T")).as_deref(), Some("2025T"));
+    assert_eq!(day(None), None);
+}

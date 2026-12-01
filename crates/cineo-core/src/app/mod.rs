@@ -33,10 +33,12 @@ pub use settings::{
 };
 pub use state::{
     Action, AddonList, Detail, Discover, Effect, InstalledAddon, Loadable, ManifestOrigin,
-    NextVideo, PlayRequest, Playing, Row, State, StreamGroup, SubtitleGroup, find_subtitle, update,
+    NextVideo, PlayRequest, Playing, Row, State, StreamGroup, SubtitleGroup, featured,
+    find_subtitle, update,
 };
 pub use streams::{
-    Facts as StreamFacts, Quality, Resolution, StreamSort, Tier, matcher as stream_matcher,
+    Facts as StreamFacts, Lines as StreamLines, Quality, Resolution, StreamSort, Tier,
+    matcher as stream_matcher,
 };
 pub use sync::{
     PUSH_ATTEMPTS, PulledPage, PushedBatch, RETRY_AFTER_FAILURE_MS, Round, SyncFailure,

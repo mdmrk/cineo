@@ -356,4 +356,6 @@
     <string name="remote_by_hand">Introducir la dirección y el código</string>
     <string name="remote_bar_playing">Reproduciendo en %1$s</string>
     <string name="remote_bar_loading">Cargando en %1$s…</string>
+    <string name="directed_by">Dirigida por</string>
+    <string name="cast">Reparto</string>
 </resources>

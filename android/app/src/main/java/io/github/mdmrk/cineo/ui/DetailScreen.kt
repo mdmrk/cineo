@@ -41,7 +41,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -105,6 +104,14 @@ fun DetailScreen(
         ) {
             item(key = "header", contentType = "header") { Header(detail, images) }
             section("actions") { Actions(resume, target.computer, onResume) }
+            if (detail.cast.isNotEmpty()) {
+                section("cast") {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        SectionHeader(stringResource(R.string.cast))
+                        Box(Modifier.padding(horizontal = 16.dp)) { Tags(detail.cast) }
+                    }
+                }
+            }
             if (detail.meta is MetaStatus.Failed) {
                 section("meta-failed") {
                     ErrorText(problemText((detail.meta as MetaStatus.Failed).problem))
@@ -330,6 +337,18 @@ private fun Header(detail: DetailView, images: Images) {
                         style = MaterialTheme.typography.headlineMedium,
                         color = Brand.TextBright,
                     )
+                    if (detail.director.isNotEmpty()) {
+                        Text(
+                            buildAnnotatedString {
+                                withStyle(SpanStyle(color = Brand.TextDim)) { append(stringResource(R.string.directed_by)) }
+                                append(" ")
+                                withStyle(SpanStyle(color = Brand.TextBright, fontWeight = FontWeight.SemiBold)) {
+                                    append(detail.director.joinToString(", "))
+                                }
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
                     val style = MaterialTheme.typography.bodyMedium
                     FactRow(
                         listOfNotNull<@Composable () -> Unit>(
@@ -455,7 +474,6 @@ private fun Episode(video: VideoView, selected: Boolean, images: Images, onClick
 @Composable
 private fun StreamCard(stream: StreamView, addonName: String, onComputer: Boolean, onPlay: () -> Unit) {
     val playable = stream.kind == SourceKind.HTTP || stream.kind == SourceKind.TORRENT
-    val icon = if (stream.kind == SourceKind.TORRENT) Icon.MAGNET else Icon.WORLD
     Row(
         Modifier
             .padding(horizontal = 16.dp)
@@ -463,49 +481,56 @@ private fun StreamCard(stream: StreamView, addonName: String, onComputer: Boolea
             .clip(Rounded)
             .background(Brand.Panel)
             .clickable(enabled = playable, onClick = onPlay)
-            .alpha(if (playable) 1f else 0.5f)
-            .padding(14.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(horizontal = 10.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Box(Modifier.size(36.dp).clip(CircleShape).background(Brand.Surface), contentAlignment = Alignment.Center) {
-            CineoIcon(icon, tint = if (playable) Brand.Accent else Brand.TextDim, size = MaterialTheme.typography.titleMedium.fontSize)
+        Box(
+            Modifier.size(32.dp).clip(CircleShape).background(if (playable) Brand.Accent else Brand.Surface),
+            contentAlignment = Alignment.Center,
+        ) {
+            CineoIcon(
+                if (onComputer) Icon.DEVICE_DESKTOP else Icon.PLAYER_PLAY,
+                filled = true,
+                tint = if (playable) Brand.OnAccent else Brand.TextFaint,
+                size = 16.sp,
+            )
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            val quality = stream.quality
+            if (quality != null || stream.kind == SourceKind.HTTP) {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (quality != null) {
+                        QualityBadge(quality)
+                        quality.flags.forEach { Tag(it, Brand.TextDim, Color.Transparent, Brand.Rule) }
+                    }
+                    if (stream.kind == SourceKind.HTTP) Tag(HTTP, Brand.TextDim, Color.Transparent, Brand.Rule)
+                }
+            }
             Text(
-                (stream.name ?: addonName).replace('\n', ' '),
+                stream.title ?: addonName,
                 style = MaterialTheme.typography.titleSmall,
-                color = Brand.TextBright,
+                color = if (playable) Brand.TextBright else Brand.TextDim,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            val quality = stream.quality
-            if (quality != null) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    QualityBadge(quality)
-                    quality.flags.forEach { Tag(it, Brand.TextDim, Color.Transparent, Brand.Rule) }
-                }
+            stream.name?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = Brand.TextDim, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            val text = if (playable) stream.description else unsupportedSourceText(stream.kind)
+            val text = if (playable) stream.details.joinToString("\n").ifEmpty { null } else unsupportedSourceText(stream.kind)
             text?.let {
                 Text(
                     it,
                     style = MaterialTheme.typography.bodySmall,
-                    color = Brand.TextDim,
+                    color = Brand.TextFaint,
                     maxLines = 4,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
         }
-        if (playable) {
-            CineoIcon(
-                if (onComputer) Icon.DEVICE_DESKTOP else Icon.PLAYER_PLAY,
-                filled = true,
-                tint = if (onComputer) Brand.Accent else Brand.TextBright,
-                modifier = Modifier.align(Alignment.CenterVertically),
-            )
-        }
     }
 }
+
+private const val HTTP = "HTTP"
 
 private const val STREAM_SEARCH_DELAY_MS = 200L
 

@@ -246,6 +246,19 @@ The full evidence for the rows above whose notes do not fit in the table.
   `sizes_may_touch_their_unit_or_use_a_decimal_comma`,
   `sorting_puts_larger_values_first_and_unknown_last_keeping_ties_in_order`,
   `sorting_by_seeders_reorders_the_list_and_plays_the_right_stream`).
+- Desktop and Android title a stream with the first line of its
+  description, else its name, show the name under it when it differs and
+  the remaining lines as details
+  (`the_first_description_line_titles_a_stream`,
+  `a_stream_without_a_description_is_titled_by_its_name`).
+- Desktop and Android open Home with the first catalog item that has a
+  backdrop, earlier rows first
+  (`the_featured_item_is_the_first_loaded_one_with_a_backdrop`; seen on
+  Linux, 2026-12-01).
+- The detail page shows the director and cast on both, a Resume button with
+  the watch progress on both, and episodes with their thumbnail and release
+  day on both (`the_director_and_cast_come_from_the_meta`,
+  `release_times_show_only_their_day`; desktop seen on Linux, 2026-12-01).
 
 ### Playback
 

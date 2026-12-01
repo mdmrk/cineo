@@ -27,6 +27,22 @@ pub struct Video {
     pub overview: Option<String>,
 }
 
+impl Video {
+    pub fn released_day(&self) -> Option<&str> {
+        let released = self.released.as_deref()?;
+        let date = released.split('T').next().unwrap_or(released);
+        let is_day = date.len() == 10
+            && date.bytes().enumerate().all(|(i, b)| {
+                if i == 4 || i == 7 {
+                    b == b'-'
+                } else {
+                    b.is_ascii_digit()
+                }
+            });
+        Some(if is_day { date } else { released })
+    }
+}
+
 impl Meta {
     pub fn seasons(&self) -> Vec<u32> {
         let mut seasons: Vec<u32> = self.videos.iter().filter_map(|v| v.season).collect();

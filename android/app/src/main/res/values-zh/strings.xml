@@ -352,4 +352,6 @@
     <string name="remote_by_hand">改为输入地址和代码</string>
     <string name="remote_bar_playing">正在 %1$s 上播放</string>
     <string name="remote_bar_loading">正在 %1$s 上加载…</string>
+    <string name="directed_by">导演</string>
+    <string name="cast">演员</string>
 </resources>

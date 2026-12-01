@@ -352,4 +352,6 @@
     <string name="remote_by_hand">アドレスとコードを入力する</string>
     <string name="remote_bar_playing">%1$s で再生中</string>
     <string name="remote_bar_loading">%1$s で読み込み中…</string>
+    <string name="directed_by">監督</string>
+    <string name="cast">キャスト</string>
 </resources>

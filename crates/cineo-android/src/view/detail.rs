@@ -1,7 +1,7 @@
 use cineo_core::addon::{Meta, MetaPreview, SourceKind, Stream, Video};
 use cineo_core::app::{
-    Detail, LibraryItem, Loadable, Resolution, StreamFacts, StreamGroup, StreamSort, Tier,
-    stream_matcher,
+    Detail, LibraryItem, Loadable, Resolution, StreamFacts, StreamGroup, StreamLines, StreamSort,
+    Tier, stream_matcher,
 };
 
 use super::{ProblemView, problem_view};
@@ -18,6 +18,8 @@ pub struct DetailView {
     pub release_info: Option<String>,
     pub runtime: Option<String>,
     pub genres: Vec<String>,
+    pub director: Vec<String>,
+    pub cast: Vec<String>,
     pub imdb_rating: Option<String>,
     pub meta: MetaStatus,
     pub videos: Vec<VideoView>,
@@ -107,8 +109,9 @@ pub enum StreamItems {
 
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct StreamView {
+    pub title: Option<String>,
     pub name: Option<String>,
-    pub description: Option<String>,
+    pub details: Vec<String>,
     pub kind: SourceKind,
     pub quality: Option<QualityView>,
 }
@@ -145,6 +148,8 @@ pub(super) fn detail(
         release_info: text(|p| p.release_info.as_ref()),
         runtime: meta.and_then(|m: &Meta| m.runtime.clone()),
         genres: preview.map_or_default(|p| p.genres.clone()),
+        director: meta.map_or_default(|m| m.director.clone()),
+        cast: meta.map_or_default(|m| m.cast.clone()),
         imdb_rating: text(|p| p.imdb_rating.as_ref()),
         meta: match &detail.meta {
             Loadable::Loading => MetaStatus::Loading,
@@ -193,22 +198,9 @@ fn video(video: &Video) -> VideoView {
         title: video.title.clone(),
         season: video.season,
         episode: video.episode,
-        released: video.released.as_deref().map(day),
+        released: video.released_day().map(str::to_owned),
         thumbnail: video.thumbnail.as_ref().map(ToString::to_string),
     }
-}
-
-fn day(released: &str) -> String {
-    let date = released.split('T').next().unwrap_or(released);
-    let is_day = date.len() == 10
-        && date.bytes().enumerate().all(|(i, b)| {
-            if i == 4 || i == 7 {
-                b == b'-'
-            } else {
-                b.is_ascii_digit()
-            }
-        });
-    if is_day { date } else { released }.to_owned()
 }
 
 fn stream_group(
@@ -253,9 +245,11 @@ fn stream_group(
 }
 
 fn stream((stream, facts): (&Stream, &StreamFacts)) -> StreamView {
+    let lines = StreamLines::of(stream);
     StreamView {
-        name: stream.name.clone(),
-        description: stream.description.clone(),
+        title: lines.title,
+        name: lines.name,
+        details: lines.details,
         kind: stream.source.kind(),
         quality: facts.quality.map(|q| QualityView {
             resolution: q.resolution,
@@ -267,13 +261,29 @@ fn stream((stream, facts): (&Stream, &StreamFacts)) -> StreamView {
 
 #[cfg(test)]
 mod tests {
-    use super::day;
+    use super::{StreamFilterView, detail};
+    use cineo_core::addon::{ContentType, parse_meta_response};
+    use cineo_core::app::{Detail, Loadable};
 
     #[test]
-    fn release_times_show_only_their_day() {
-        assert_eq!(day("2025-07-14T04:00:00.000Z"), "2025-07-14");
-        assert_eq!(day("2025-07-14"), "2025-07-14");
-        assert_eq!(day("July 2025"), "July 2025");
-        assert_eq!(day("2025T"), "2025T");
+    fn the_director_and_cast_come_from_the_meta() {
+        let meta = parse_meta_response(
+            br#"{"meta":{"id":"tt1","type":"movie","name":"Film","director":["Ana"],"cast":["Bo","Cy"]}}"#,
+        )
+        .unwrap()
+        .value;
+        let shown = Detail {
+            content_type: ContentType::new("movie").unwrap(),
+            id: "tt1".to_owned(),
+            preview: None,
+            meta: Loadable::Ready(meta),
+            meta_fallbacks: Vec::new(),
+            meta_request: None,
+            selected_video: None,
+            streams: Vec::new(),
+        };
+        let view = detail(&shown, &[], &StreamFilterView::default(), true);
+        assert_eq!(view.director, ["Ana"]);
+        assert_eq!(view.cast, ["Bo", "Cy"]);
     }
 }

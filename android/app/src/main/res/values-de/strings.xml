@@ -354,4 +354,6 @@
     <string name="remote_by_hand">Stattdessen Adresse und Code eingeben</string>
     <string name="remote_bar_playing">Läuft auf %1$s</string>
     <string name="remote_bar_loading">Wird auf %1$s geladen…</string>
+    <string name="directed_by">Regie</string>
+    <string name="cast">Besetzung</string>
 </resources>
