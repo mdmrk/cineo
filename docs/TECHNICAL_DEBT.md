@@ -153,6 +153,19 @@ Format:
 - Exit: a Durable Object per space, or the paid plan's CPU limits. New
   spaces also cost a 20-bit proof of work, which slows CPUs but not GPUs.
 
+### Sync: the Worker reads a body without a length before checking its size
+- Where: [worker_host.rs](../crates/cineo-sync-server/src/worker_host.rs) (`fetch`)
+- Gap: a request without `Content-Length` (a chunked body) is read whole
+  by `req.bytes()` before it is compared with the 256 KiB batch limit.
+  The native host stops reading at the limit (`Limited`).
+- Why: the Worker code builds only for wasm32, so the native tests do not
+  reach it, and a streamed read could not be tested here.
+- Instead: such a request still gets 413, but only after its whole body is
+  in memory. How large a body Cloudflare lets through, and what happens
+  to the isolate near its memory limit, are UNKNOWN.
+- Exit: read `req.stream()` and stop at the limit, with a test that runs
+  in a Worker runtime.
+
 ### Sync: a device with a wrong clock cannot sync
 - Where: [handler.rs](../crates/cineo-sync-server/src/handler.rs) (`authenticate`)
 - Gap: a signed request whose time is more than 10 minutes from the
