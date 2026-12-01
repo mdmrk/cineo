@@ -71,6 +71,8 @@ import io.github.mdmrk.cineo.ui.pictureInPictureParams
 import androidx.lifecycle.Lifecycle
 import io.github.mdmrk.cineo.ui.SettingsScreen
 import io.github.mdmrk.cineo.ui.StartFailed
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 private fun PlaybackForeground(active: Boolean) {
@@ -81,7 +83,8 @@ private fun PlaybackForeground(active: Boolean) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
                     PackageManager.PERMISSION_GRANTED
-                if (askForNotifications(granted, PlaybackNotificationAsk.asked(context))) {
+                val asked = withContext(Dispatchers.IO) { PlaybackNotificationAsk.asked(context) }
+                if (askForNotifications(granted, asked)) {
                     PlaybackNotificationAsk.markAsked(context)
                     ask.launch(Manifest.permission.POST_NOTIFICATIONS)
                 }

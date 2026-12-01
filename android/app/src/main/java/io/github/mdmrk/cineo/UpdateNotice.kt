@@ -18,6 +18,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import io.github.mdmrk.cineo.rust.UpdateView
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 fun UpdateNotification(update: UpdateView?, canAsk: Boolean) {
@@ -26,7 +28,8 @@ fun UpdateNotification(update: UpdateView?, canAsk: Boolean) {
         if (granted && update != null) UpdateNotice.post(context, update)
     }
     LaunchedEffect(update?.version, canAsk) {
-        if (update == null || UpdateNotice.posted(context, update.version)) return@LaunchedEffect
+        if (update == null) return@LaunchedEffect
+        if (withContext(Dispatchers.IO) { UpdateNotice.posted(context, update.version) }) return@LaunchedEffect
         val allowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
             PackageManager.PERMISSION_GRANTED
