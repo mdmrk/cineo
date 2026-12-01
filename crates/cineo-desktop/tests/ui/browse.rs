@@ -276,3 +276,45 @@ fn sidebar_items_do_not_overlap_in_the_smallest_window() {
         }
     }
 }
+
+#[test]
+fn row_arrows_show_centered_on_a_row_scrolled_into_view() {
+    let mut state = board_state();
+    let Loadable::Ready(items) = &mut state.board[0].items else {
+        panic!("the first row is loaded");
+    };
+    let base = items[0].clone();
+    *items = (0..30)
+        .map(|i| MetaPreview {
+            id: format!("tt{i}"),
+            name: format!("Film {i}"),
+            background: Some("https://img.example/b.jpg".parse().unwrap()),
+            ..base.clone()
+        })
+        .collect();
+    let mut harness = Harness::builder()
+        .with_size([1280.0, 500.0])
+        .build_ui_state(
+            |ui, (state, view, actions): &mut Ui| actions.extend(show(ui, state, view)),
+            (state, ViewState::default(), Vec::new()),
+        );
+    harness.run_steps(3);
+    harness.hover_at(pos2(1100.0, 30.0));
+    harness.event(Event::MouseWheel {
+        unit: MouseWheelUnit::Point,
+        source: MouseWheelSource::Wheel,
+        delta: vec2(0.0, -400.0),
+        modifiers: Modifiers::NONE,
+        phase: TouchPhase::Move,
+    });
+    harness.run_steps(20);
+    let card = harness.get_by_label("Film 3").rect();
+    assert!(card.max.y < 500.0, "{card:?}");
+    harness.hover_at(pos2(card.center().x, card.center().y));
+    harness.run_steps(3);
+    let arrow = harness.get_by_label("Scroll right").rect();
+    assert!(
+        (arrow.center().y - card.center().y).abs() < 1.0,
+        "{arrow:?} {card:?}"
+    );
+}

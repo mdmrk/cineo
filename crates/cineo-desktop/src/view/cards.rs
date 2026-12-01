@@ -96,10 +96,7 @@ pub(super) fn poster_strip(
         });
     let inner = Rect::from_min_size(
         output.inner_rect.min,
-        vec2(
-            output.inner_rect.width(),
-            output.content_size.y.min(output.inner_rect.height()),
-        ),
+        vec2(output.inner_rect.width(), output.content_size.y),
     );
     let max_offset = (output.content_size.x - inner.width()).max(0.0);
     let offset = output.state.clamped_offset().x;

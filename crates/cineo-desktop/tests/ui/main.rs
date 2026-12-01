@@ -5,13 +5,14 @@
 )]
 
 use cineo_core::addon::{
-    ContentType, ResourceName, ResourcePath, TransportUrl, parse_addon_catalog_response,
-    parse_catalog_response, parse_manifest, parse_meta_response, parse_stream_response,
+    ContentType, MetaPreview, ResourceName, ResourcePath, TransportUrl,
+    parse_addon_catalog_response, parse_catalog_response, parse_manifest, parse_meta_response,
+    parse_stream_response,
 };
 use cineo_core::app::{
-    Action, DownloadLimit, Effect, InterfaceScale, Language, LibraryItem, ManifestOrigin, SeekStep,
-    Setting, Settings, StartPage, State, SubtitleColor, SubtitleSize, TorrentPort, UiLanguage,
-    update,
+    Action, DownloadLimit, Effect, InterfaceScale, Language, LibraryItem, Loadable, ManifestOrigin,
+    SeekStep, Setting, Settings, StartPage, State, SubtitleColor, SubtitleSize, TorrentPort,
+    UiLanguage, update,
 };
 use cineo_desktop::i18n::Locale;
 use cineo_desktop::view::{Page, ViewState, show};
