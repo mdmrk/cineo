@@ -286,7 +286,7 @@ pub(crate) struct SyncRequest {
     pub url: Url,
     pub authorization: String,
     pub work: Option<u64>,
-    pub body: Option<Vec<u8>>,
+    pub body: Option<bytes::Bytes>,
     pub limit: usize,
 }
 

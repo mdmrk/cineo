@@ -1,5 +1,6 @@
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use bytes::Bytes;
 use cineo_core::sync::protocol::{
     MAX_BATCH_BYTES, MAX_BATCH_RECORDS, MAX_BLOB_BYTES, MAX_PULL_BYTES, MAX_WORK_BITS,
     PULL_PAGE_RECORDS, PullPage, PushRequest, PushResponse, Write, parse_conflicts,
@@ -166,7 +167,7 @@ impl SyncClient {
             writes: batch.iter().map(|(_, w)| w.clone()).collect(),
         };
         let url = self.url("v1/records")?;
-        let json = request.to_json().into_bytes();
+        let json = Bytes::from(request.to_json());
         let mut reply = self
             .exchange(
                 "push",
@@ -243,7 +244,7 @@ impl SyncClient {
         op: &'static str,
         method: Method,
         url: Url,
-        body: Option<Vec<u8>>,
+        body: Option<Bytes>,
         limit: usize,
         work: Option<u64>,
     ) -> Result<(StatusCode, Option<u64>, Vec<u8>), SyncError> {
@@ -277,7 +278,7 @@ impl SyncClient {
         op: &'static str,
         method: Method,
         url: Url,
-        body: Option<Vec<u8>>,
+        body: Option<Bytes>,
         limit: usize,
     ) -> Result<Vec<u8>, SyncError> {
         let (status, retry_after_s, body) =
