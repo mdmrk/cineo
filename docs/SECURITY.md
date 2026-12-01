@@ -138,9 +138,10 @@ mpv never sees an addon subtitle URL. When the user picks an addon subtitle:
 - All paths are derived from the XDG data and cache directories. Addon data never
   forms a path; ids are stored as data, never used as file names.
 - The desktop keeps downloaded images in `<cache dir>/images` (mode 0700,
-  files 0600, `cached_images_are_private`), named by a hash of the URL so no
-  addon data or token forms a path
-  (`an_image_comes_back_under_a_name_that_hides_its_url`). They are fetched
+  files 0600, `cached_images_are_private`), named by the SHA-256 of the URL
+  so no addon data or token forms a path and the name does not change with
+  the Rust version (`an_image_comes_back_under_a_name_that_hides_its_url`,
+  `an_image_keeps_its_name_across_toolchains`). They are fetched
   through `cineo-net`, saved only after decoding, and decoded again with the
   same limits on every read (`what_does_not_decode_is_not_saved`,
   `a_corrupt_file_is_replaced_from_the_network`). A cached image is shown

@@ -1,7 +1,7 @@
-use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
+use aws_lc_rs::digest::{SHA256, digest};
 use cineo_net::MAX_IMAGE_BYTES;
 use cineo_store::create_private_dir;
 
@@ -21,9 +21,12 @@ impl ImageDisk {
     }
 
     fn path(&self, url: &str) -> PathBuf {
-        let mut hasher = DefaultHasher::new();
-        url.hash(&mut hasher);
-        self.dir.join(format!("{:016x}", hasher.finish()))
+        let name: String = digest(&SHA256, url.as_bytes())
+            .as_ref()
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect();
+        self.dir.join(name)
     }
 
     pub(crate) fn read(&self, url: &str) -> Option<Vec<u8>> {
@@ -120,6 +123,18 @@ mod tests {
             .unwrap()
             .file_name();
         assert!(!name.to_string_lossy().contains("secret"));
+    }
+
+    #[test]
+    fn an_image_keeps_its_name_across_toolchains() {
+        let dir = tempfile::tempdir().unwrap();
+        let disk = ImageDisk::new(dir.path());
+        assert_eq!(
+            disk.path(URL),
+            dir.path()
+                .join("images")
+                .join("7426ee1bbe96e15a0fdcb454b2816fd9dc2053a0ba53e6c4388d96dd4d9730c6")
+        );
     }
 
     #[cfg(unix)]
