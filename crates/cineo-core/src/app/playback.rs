@@ -171,7 +171,8 @@ fn start_stream(
         stream,
     } = start;
     let name = preview.as_ref().map_or_default(|p| p.name.clone());
-    let title = title.unwrap_or_else(|| video_title(&name, preview.as_ref(), meta.as_ref(), &video_id));
+    let title =
+        title.unwrap_or_else(|| video_title(&name, preview.as_ref(), meta.as_ref(), &video_id));
     let subtitles = subtitle_groups(
         state,
         &content_type,
