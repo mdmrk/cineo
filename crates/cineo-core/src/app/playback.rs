@@ -119,7 +119,28 @@ fn episode_title(video: &Video) -> String {
     }
 }
 
-fn video_title(name: &str, meta: Option<&Meta>, video_id: &str) -> String {
+fn first_year(release_info: &str) -> Option<&str> {
+    let start = release_info.find(|c: char| c.is_ascii_digit())?;
+    let digits = &release_info[start..];
+    let end = digits
+        .find(|c: char| !c.is_ascii_digit())
+        .unwrap_or(digits.len());
+    (end == 4).then(|| &digits[..4])
+}
+
+fn video_title(
+    name: &str,
+    preview: Option<&MetaPreview>,
+    meta: Option<&Meta>,
+    video_id: &str,
+) -> String {
+    let year = preview
+        .and_then(|p| p.release_info.as_deref())
+        .and_then(first_year);
+    let name = match year {
+        Some(year) => format!("{name} ({year})"),
+        None => name.to_owned(),
+    };
     let episode = meta.and_then(|m| {
         m.videos
             .iter()
@@ -128,7 +149,7 @@ fn video_title(name: &str, meta: Option<&Meta>, video_id: &str) -> String {
     });
     match episode {
         Some(ep) => format!("{name} — {ep}"),
-        None => name.to_owned(),
+        None => name,
     }
 }
 
@@ -150,7 +171,7 @@ fn start_stream(
         stream,
     } = start;
     let name = preview.as_ref().map_or_default(|p| p.name.clone());
-    let title = title.unwrap_or_else(|| video_title(&name, meta.as_ref(), &video_id));
+    let title = title.unwrap_or_else(|| video_title(&name, preview.as_ref(), meta.as_ref(), &video_id));
     let subtitles = subtitle_groups(
         state,
         &content_type,
@@ -256,7 +277,7 @@ pub fn sent_play(state: &State, group: usize, stream_index: usize) -> Option<Sen
         duration_ms: 0,
         saved: SavedStream {
             addon: source_group.addon.clone(),
-            title: video_title(&name, meta, &video_id),
+            title: video_title(&name, preview, meta, &video_id),
             logo: preview.and_then(|p| p.logo.clone()),
             background: preview.and_then(|p| p.background.clone()),
             stream,
@@ -510,7 +531,7 @@ fn advance_to_next(state: &mut State, playing: &Playing) -> Option<Effect> {
         .map(|stream| {
             Box::new(SavedStream {
                 addon: playing.addon.clone(),
-                title: video_title(&item.name, meta, &next.video.id),
+                title: video_title(&item.name, preview, meta, &next.video.id),
                 logo: preview.and_then(|p| p.logo.clone()),
                 background: preview.and_then(|p| p.background.clone()),
                 stream,

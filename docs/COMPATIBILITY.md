@@ -286,6 +286,10 @@ The full evidence for the rows above whose notes do not fit in the table.
   page of what played, at its episode, keeping a detail page already open
   for it (`the_player_opens_the_detail_of_what_plays_at_its_episode`,
   `the_title_stops_and_asks_for_the_details`; Android has no test).
+  It shows the year in parentheses after the name, the first year of the
+  `releaseInfo` for a series, also for the next episode it binges into
+  (`the_player_title_shows_the_first_year_of_a_series`); a stream saved
+  before this keeps its title without a year.
 - Video in the window seen under Wayland and X11 (XWayland), 2026-10-07,
   with a test build; the full app is covered by the [manual
   test](DEVELOPMENT.md#manual-gui-test).

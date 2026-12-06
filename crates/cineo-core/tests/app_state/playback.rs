@@ -294,6 +294,42 @@ fn the_next_episode_counts_down_only_with_binge_watching_and_its_stream() {
 }
 
 #[test]
+fn the_player_title_shows_the_first_year_of_a_series() {
+    let mut state = series_playing(true);
+    let title = |state: &State| {
+        state
+            .playing
+            .as_ref()
+            .and_then(|p| p.stream.as_ref())
+            .map(|s| s.title.clone())
+    };
+    assert_eq!(
+        title(&state).as_deref(),
+        Some("Example Series (2001) — S01E01 Pilot")
+    );
+    let effects = update(&mut state, episode_progress(60_000));
+    let Some(Effect::FetchStreams { addon, path }) = effects
+        .iter()
+        .find(|e| matches!(e, Effect::FetchStreams { .. }))
+        .cloned()
+    else {
+        panic!("{effects:?}");
+    };
+    update(
+        &mut state,
+        Action::StreamsLoaded {
+            addon,
+            path,
+            result: Ok(binge_streams("e2")),
+        },
+    );
+    update(&mut state, episode_progress(990_000));
+    let effects = update(&mut state, Action::PlaybackEnded);
+    let play = play_effect(&effects).expect("the next episode plays");
+    assert_eq!(play.title, "Example Series (2001) — S01E02 Pilot, Part Two");
+}
+
+#[test]
 fn the_next_episode_card_keeps_the_show_background_behind_its_thumbnail() {
     let mut state = series_playing(true);
     update(&mut state, episode_progress(60_000));
