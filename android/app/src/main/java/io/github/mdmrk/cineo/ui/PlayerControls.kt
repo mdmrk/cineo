@@ -66,6 +66,8 @@ internal fun Controls(
     onAudio: (Long) -> Unit,
     onSubtitle: (Long?) -> Unit,
     onAddonSubtitle: (String) -> Unit,
+    speed: Double,
+    onSpeed: (Double) -> Unit,
     onMenu: (Boolean) -> Unit,
 ) {
     val (back, forward) = when (seekStep) {
@@ -101,6 +103,7 @@ internal fun Controls(
             )
             AudioMenu(status, onTrack = onAudio, onOpen = onMenu)
             SubtitlesMenu(status, onTrack = onSubtitle, onAddon = onAddonSubtitle, onOpen = onMenu)
+            SpeedMenu(speed, onSpeed = onSpeed, onOpen = onMenu)
             val statsLabel = stringResource(R.string.player_stats)
             IconButton(onClick = onToggleStats, modifier = Modifier.semantics { contentDescription = statsLabel }) {
                 CineoIcon(Icon.ACTIVITY, tint = Color.White)

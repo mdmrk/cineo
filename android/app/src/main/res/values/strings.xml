@@ -220,6 +220,7 @@
     <string name="player_rotate">Rotate screen</string>
     <string name="player_subtitles">Subtitles</string>
     <string name="player_audio">Audio</string>
+    <string name="player_speed">Playback speed</string>
     <string name="subtitles_off">Off</string>
     <string name="no_audio_tracks">No audio tracks</string>
     <string name="track">Track %1$d</string>

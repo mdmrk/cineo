@@ -210,6 +210,7 @@
     <string name="player_rotate">Повернуть экран</string>
     <string name="player_subtitles">Субтитры</string>
     <string name="player_audio">Аудио</string>
+    <string name="player_speed">Скорость воспроизведения</string>
     <string name="subtitles_off">Выкл.</string>
     <string name="no_audio_tracks">Нет звуковых дорожек</string>
     <string name="track">Дорожка %1$d</string>

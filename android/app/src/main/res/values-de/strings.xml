@@ -210,6 +210,7 @@
     <string name="player_rotate">Bildschirm drehen</string>
     <string name="player_subtitles">Untertitel</string>
     <string name="player_audio">Audio</string>
+    <string name="player_speed">Wiedergabegeschwindigkeit</string>
     <string name="subtitles_off">Aus</string>
     <string name="no_audio_tracks">Keine Audiospuren</string>
     <string name="track">Spur %1$d</string>

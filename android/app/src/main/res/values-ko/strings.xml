@@ -216,6 +216,7 @@
     <string name="player_rotate">화면 회전</string>
     <string name="player_subtitles">자막</string>
     <string name="player_audio">오디오</string>
+    <string name="player_speed">재생 속도</string>
     <string name="subtitles_off">끄기</string>
     <string name="no_audio_tracks">오디오 트랙 없음</string>
     <string name="track">트랙 %1$d</string>

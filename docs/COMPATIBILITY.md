@@ -1113,6 +1113,12 @@ local network (ADR-0044). On by default on the desktop.
   tests do not have; not yet tried on a phone).
 - Holding a finger on the video plays it at 2× until the finger lifts
   (`commands_are_built_from_typed_values`; seen on the Redmi 9, 2026-11-15).
+- A speed menu in the player's top bar picks 0.5×, 0.75×, normal, 1.25×,
+  1.5× or 2× for the playing video, and the next episode starts at normal
+  speed; letting go of a held finger goes back to the picked speed, and
+  leaving the player goes back to normal
+  (`theSpeedMenuNamesNormalSpeedAndTheRestByTheirFactor` covers the labels;
+  the menu has no UI test and is not yet seen on a phone).
 - The controls fade in and out, show whenever the video is paused or the
   app comes back, and stay while they are being used (seen on the Redmi 9,
   2026-11-15; no automated test).

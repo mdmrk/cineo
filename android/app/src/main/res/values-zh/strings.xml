@@ -216,6 +216,7 @@
     <string name="player_rotate">旋转屏幕</string>
     <string name="player_subtitles">字幕</string>
     <string name="player_audio">音频</string>
+    <string name="player_speed">播放速度</string>
     <string name="subtitles_off">关闭</string>
     <string name="no_audio_tracks">没有音轨</string>
     <string name="track">轨道 %1$d</string>

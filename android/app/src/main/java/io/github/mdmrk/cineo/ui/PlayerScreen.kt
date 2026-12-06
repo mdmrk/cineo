@@ -27,6 +27,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -81,6 +82,7 @@ fun PlayerScreen(
     var stats by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     var fast by remember { mutableStateOf(false) }
+    var speed by remember(playback.art.title) { mutableDoubleStateOf(1.0) }
     val started by remember { derivedStateOf(structuralEqualityPolicy()) { status.value?.started == true } }
     val paused by remember { derivedStateOf(structuralEqualityPolicy()) { status.value?.paused == true } }
     val waiting by remember { derivedStateOf(structuralEqualityPolicy()) { status.value?.waiting == true } }
@@ -123,7 +125,7 @@ fun PlayerScreen(
     DisposableEffect(Unit) {
         onDispose {
             onPip(Pip.Off)
-            if (fast) player.speed(1.0)
+            if (fast || speed != 1.0) player.speed(1.0)
         }
     }
 
@@ -142,7 +144,7 @@ fun PlayerScreen(
                         tryAwaitRelease()
                         if (fast) {
                             fast = false
-                            player.speed(1.0)
+                            player.speed(speed)
                         }
                     },
                     onLongPress = {
@@ -215,6 +217,11 @@ fun PlayerScreen(
                     onAudio = { cineo.selectAudio(it) },
                     onSubtitle = { cineo.selectSubtitle(it) },
                     onAddonSubtitle = { cineo.selectAddonSubtitle(it) },
+                    speed = speed,
+                    onSpeed = {
+                        speed = it
+                        player.speed(it)
+                    },
                     onMenu = { menu = it },
                 )
             }

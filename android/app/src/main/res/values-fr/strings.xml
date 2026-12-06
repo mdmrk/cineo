@@ -210,6 +210,7 @@
     <string name="player_rotate">Pivoter l\'écran</string>
     <string name="player_subtitles">Sous-titres</string>
     <string name="player_audio">Audio</string>
+    <string name="player_speed">Vitesse de lecture</string>
     <string name="subtitles_off">Désactivés</string>
     <string name="no_audio_tracks">Aucune piste audio</string>
     <string name="track">Piste %1$d</string>

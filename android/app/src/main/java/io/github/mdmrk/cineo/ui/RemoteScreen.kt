@@ -109,7 +109,7 @@ private const val SEEK_STEP_S = 10.0
 private const val DELAY_STEP_S = 0.1
 private val PULL_TO_CLOSE = 120.dp
 private const val PULL_CLOSE_VELOCITY = 1500f
-private val SPEEDS = listOf(0.5, 0.75, 1.0, 1.25, 1.5, 2.0)
+internal val SPEEDS = listOf(0.5, 0.75, 1.0, 1.25, 1.5, 2.0)
 private val PickerPadding = PaddingValues(start = 14.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
 
 @Composable

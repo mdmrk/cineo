@@ -47,6 +47,17 @@ fun AudioMenu(status: PlayerStatusView, onTrack: (Long) -> Unit, onOpen: (Boolea
 }
 
 @Composable
+fun SpeedMenu(speed: Double, onSpeed: (Double) -> Unit, onOpen: (Boolean) -> Unit) {
+    val normal = stringResource(R.string.remote_speed_normal)
+    val choices = SPEEDS.map { value ->
+        Choice(speedLabel(value, normal), value == speed) { onSpeed(value) }
+    }
+    TrackMenu(Icon.GAUGE, stringResource(R.string.player_speed), choices, onOpen)
+}
+
+internal fun speedLabel(speed: Double, normal: String): String = if (speed == 1.0) normal else speedText(speed)
+
+@Composable
 private fun trackLabel(track: TrackView): String =
     track.label ?: stringResource(R.string.track, track.number.toInt())
 
