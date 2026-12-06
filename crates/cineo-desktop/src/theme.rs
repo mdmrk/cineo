@@ -163,7 +163,6 @@ fn desktop_fonts(rendering: &TextRendering, fallbacks: &[Fallback]) -> FontDefin
         let mut data = FontData::from_static(fallback.bytes);
         data.index = fallback.index;
         data.tweak.scale = fallback.scale;
-        data.tweak.y_offset_factor = fallback.y_offset_factor;
         fonts.font_data.insert(fallback.name.clone(), data.into());
         for family in fonts.families.values_mut() {
             family.push(fallback.name.clone());
@@ -294,7 +293,6 @@ mod tests {
             bytes: b"",
             index: 2,
             scale: 1.1,
-            y_offset_factor: 0.25,
         };
         let fonts = desktop_fonts(&TextRendering::platform_default(), &[fallback]);
         let proportional = &fonts.families[&FontFamily::Proportional];
@@ -306,7 +304,6 @@ mod tests {
         let data = &fonts.font_data["fallback-han"];
         assert_eq!(data.index, 2);
         assert_eq!(data.tweak.scale, 1.1);
-        assert_eq!(data.tweak.y_offset_factor, 0.25);
     }
 
     fn left_to_installed_fonts(locale: crate::i18n::Locale, c: char) -> bool {

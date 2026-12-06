@@ -637,6 +637,7 @@ fn answer_power_events(events: Vec<fastframe_power::Event>, mut pause: impl FnMu
                 ack.done();
             }
             Event::Resumed => woke = true,
+            _ => {}
         }
     }
     woke

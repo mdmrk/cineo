@@ -235,7 +235,7 @@ impl ImageLoader for NetImageLoader {
                 tracing::debug!(%origin, %err, "image not loaded");
             }
             if let Ok(image) = &result {
-                textures.lock().decoded(uri.clone(), image.size);
+                textures.lock().decoded(uri.clone(), image.resolution());
             }
             let result = result.map(Arc::new);
             cache.lock().insert(uri, Poll::Ready(result));
@@ -257,7 +257,7 @@ impl ImageLoader for NetImageLoader {
             .lock()
             .values()
             .map(|entry| match entry {
-                Poll::Ready(Ok(image)) => image.pixels.len() * size_of::<egui::Color32>(),
+                Poll::Ready(Ok(image)) => size_of_val(image.pixels()),
                 _ => 0,
             })
             .sum()
@@ -417,7 +417,7 @@ mod tests {
         let (cache, textures) = (Arc::clone(&loader.cache), Arc::clone(&loader.textures));
         let uri = "https://img.example/poster.png";
         let image = ColorImage::filled([2, 2], egui::Color32::WHITE);
-        textures.lock().decoded(uri.to_owned(), image.size);
+        textures.lock().decoded(uri.to_owned(), image.resolution());
         cache
             .lock()
             .insert(uri.to_owned(), Poll::Ready(Ok(Arc::new(image))));
@@ -511,7 +511,7 @@ mod tests {
             let loader = NetImageLoader::new(client, self.runtime.handle().clone(), self.disk());
             for _ in 0..500 {
                 match loader.load(&self.ctx, uri, HINT) {
-                    Ok(ImagePoll::Ready { image }) => return Ok(image.size),
+                    Ok(ImagePoll::Ready { image }) => return Ok(image.resolution()),
                     Ok(ImagePoll::Pending { .. }) => {
                         std::thread::sleep(std::time::Duration::from_millis(10));
                     }
@@ -579,7 +579,7 @@ mod tests {
         assert_eq!(decoded_size(1000, 1500, hint), (256, 384));
         assert_eq!(decoded_size(3000, 1500, hint), (768, 384));
         let decoded = decode(&png(1000, 1500), hint).unwrap();
-        assert_eq!(decoded.size, [256, 384]);
+        assert_eq!(decoded.resolution(), [256, 384]);
     }
 
     #[test]
@@ -594,9 +594,9 @@ mod tests {
             maintain_aspect_ratio: true,
         };
         let rgb = decode(&out.into_inner(), hint).unwrap();
-        assert_eq!(rgb.size, [100, 150]);
+        assert_eq!(rgb.resolution(), [100, 150]);
         assert!(
-            rgb.pixels
+            rgb.pixels()
                 .iter()
                 .all(|p| *p == egui::Color32::from_rgb(200, 40, 10))
         );
@@ -605,8 +605,8 @@ mod tests {
             .write_to(&mut out, image::ImageFormat::Png)
             .unwrap();
         let clear = decode(&out.into_inner(), hint).unwrap();
-        assert_eq!(clear.size, [100, 150]);
-        assert!(clear.pixels.iter().all(|p| p.a() == 0));
+        assert_eq!(clear.resolution(), [100, 150]);
+        assert!(clear.pixels().iter().all(|p| p.a() == 0));
     }
 
     #[test]

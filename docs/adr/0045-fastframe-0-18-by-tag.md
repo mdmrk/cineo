@@ -3,6 +3,7 @@
 - Status: Accepted
 - Date: 2026-11-29
 - Amends: 0042 (fastframe by tag, not by commit)
+- Amended by: 0046 (fastframe v0.19.0)
 
 ## Context
 ADR-0042 took fastframe from its `main` branch at commit

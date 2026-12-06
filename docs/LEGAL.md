@@ -59,15 +59,15 @@ Statements below reflect the maintainers' understanding as of 2026-10-06.
   point to the source. The Kotlin that `uniffi-bindgen` writes is
   generated from our crate and is built into the app.
 - Crate-scoped exception for MPRIS (2026-11-08, ADR-0031): `mpris-server`
-  0.10.0 is MPL-2.0. It reaches the Linux desktop build through
+  0.11.0 is MPL-2.0. It reaches the Linux desktop build through
   `fastframe-now-playing` (MIT), unmodified. The same MPL-2.0 terms apply as
   for `option-ext`: ship the notice and point to the source.
 - Crate-scoped exception for fonts (2026-11-08, ADR-0033): `fastframe-fonts`
-  0.18.0 is `MIT AND OFL-1.1`, the OFL covering the Inter font in its
+  0.19.0 is `MIT AND OFL-1.1`, the OFL covering the Inter font in its
   source. Cineo builds it without the `inter` feature, so that font is not
   in the binary.
 - Crate-scoped exceptions for the Windows clipboard (2026-11-08, ADR-0033,
-  ADR-0042): `clipboard-win` 5.4.3 and `error-code` 3.4.0 are BSL-1.0.
+  ADR-0042): `clipboard-win` 5.5.0 and `error-code` 3.4.0 are BSL-1.0.
   eframe builds the clipboard, through `arboard`, with its `clipboard`
   feature. BSL-1.0 asks for no
   notice in binary distributions.
