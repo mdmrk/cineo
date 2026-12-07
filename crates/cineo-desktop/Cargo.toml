@@ -45,6 +45,7 @@ flate2.workspace = true
 gethostname.workspace = true
 iconflow.workspace = true
 image.workspace = true
+mimalloc.workspace = true
 minisign-verify.workspace = true
 qrcode.workspace = true
 raw-window-handle.workspace = true
