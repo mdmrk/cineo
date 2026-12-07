@@ -728,7 +728,7 @@ checks, and `publish` waits for both:
   workspace version: Gradle takes it from `version-code` in `Cargo.toml`
   (`[workspace.metadata.android]`) and fails if it is not that number
   (ADR-0030).
-- `build (android)` always uses the release profile's `lto = "thin"` and
+- `build (android)` always uses the release profile's `lto = "fat"` and
   `codegen-units = 1`, so the prerelease APK is built the way F-Droid
   builds a tag. Of the other builds, only tags use it; the prerelease's
   desktop builds and `check (android)` use `lto = "off"` and

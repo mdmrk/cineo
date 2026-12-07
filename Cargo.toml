@@ -124,7 +124,7 @@ empty_drop = "warn"
 exit = "warn"
 
 [profile.release]
-lto = "thin"
+lto = "fat"
 codegen-units = 1
 strip = "symbols"
 panic = "abort"
