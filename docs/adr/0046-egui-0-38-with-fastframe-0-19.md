@@ -3,6 +3,7 @@
 - Status: Accepted
 - Date: 2026-12-06
 - Amends: 0042 (the egui version), 0045 (the fastframe tag)
+- Amended by: 0047 (fastframe v0.20.0)
 
 ## Context
 The owner asked to update every dependency to its latest version

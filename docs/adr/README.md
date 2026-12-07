@@ -61,7 +61,8 @@ old one *Superseded by NNNN*.
 | [0043](0043-end-to-end-encrypted-sync.md) | End-to-end encrypted sync through our own server | Accepted |
 | [0044](0044-lan-remote-control.md) | Remote control from the phone over the local network | Accepted |
 | [0045](0045-fastframe-0-18-by-tag.md) | fastframe v0.18.0 by tag | Accepted (the tag: superseded by 0046) |
-| [0046](0046-egui-0-38-with-fastframe-0-19.md) | egui 0.38 with fastframe v0.19.0 | Accepted |
+| [0046](0046-egui-0-38-with-fastframe-0-19.md) | egui 0.38 with fastframe v0.19.0 | Accepted (the fastframe tag: superseded by 0047) |
+| [0047](0047-fastframe-0-20.md) | fastframe v0.20.0 | Accepted |
 
 ## What we took from the reference projects
 

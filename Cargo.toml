@@ -30,24 +30,24 @@ clap = { version = "4.6.10", features = ["derive"] }
 data-encoding = "2.11.1"
 eframe = { version = "0.38.0", default-features = false, features = ["glow", "default_fonts", "clipboard", "x11", "wayland", "accesskit", "links"] }
 fast_image_resize = "6.2.0"
-fastframe-dirs = { git = "https://github.com/crmne/fastframe", tag = "v0.19.0" }
-fastframe-emoji = { git = "https://github.com/crmne/fastframe", tag = "v0.19.0" }
-fastframe-file = { git = "https://github.com/crmne/fastframe", tag = "v0.19.0" }
-fastframe-fonts = { git = "https://github.com/crmne/fastframe", tag = "v0.19.0", default-features = false }
-fastframe-graphics = { git = "https://github.com/crmne/fastframe", tag = "v0.19.0" }
-fastframe-i18n = { git = "https://github.com/crmne/fastframe", tag = "v0.19.0" }
-fastframe-instance = { git = "https://github.com/crmne/fastframe", tag = "v0.19.0" }
-fastframe-log = { git = "https://github.com/crmne/fastframe", tag = "v0.19.0", default-features = false }
-fastframe-now-playing = { git = "https://github.com/crmne/fastframe", tag = "v0.19.0" }
-fastframe-power = { git = "https://github.com/crmne/fastframe", tag = "v0.19.0" }
-fastframe-scroll = { git = "https://github.com/crmne/fastframe", tag = "v0.19.0" }
-fastframe-text = { git = "https://github.com/crmne/fastframe", tag = "v0.19.0", features = ["watch"] }
+fastframe-dirs = { git = "https://github.com/crmne/fastframe", tag = "v0.20.0" }
+fastframe-emoji = { git = "https://github.com/crmne/fastframe", tag = "v0.20.0" }
+fastframe-file = { git = "https://github.com/crmne/fastframe", tag = "v0.20.0" }
+fastframe-fonts = { git = "https://github.com/crmne/fastframe", tag = "v0.20.0", default-features = false }
+fastframe-graphics = { git = "https://github.com/crmne/fastframe", tag = "v0.20.0" }
+fastframe-i18n = { git = "https://github.com/crmne/fastframe", tag = "v0.20.0" }
+fastframe-instance = { git = "https://github.com/crmne/fastframe", tag = "v0.20.0" }
+fastframe-log = { git = "https://github.com/crmne/fastframe", tag = "v0.20.0", default-features = false }
+fastframe-now-playing = { git = "https://github.com/crmne/fastframe", tag = "v0.20.0" }
+fastframe-power = { git = "https://github.com/crmne/fastframe", tag = "v0.20.0" }
+fastframe-scroll = { git = "https://github.com/crmne/fastframe", tag = "v0.20.0" }
+fastframe-text = { git = "https://github.com/crmne/fastframe", tag = "v0.20.0", features = ["watch"] }
 flate2 = "1.1.11"
 futures-util = { version = "0.3.34", default-features = false }
 gethostname = "1.1.0"
-getrandom = "0.4.3"
+getrandom = "0.4.4"
 http-body-util = "0.1.5"
-hyper = { version = "1.13.0", features = ["server", "http1"] }
+hyper = { version = "1.13.1", features = ["server", "http1"] }
 hyper-util = { version = "0.1.21", features = ["tokio"] }
 iconflow = { version = "2.1.0", default-features = false, features = ["pack-tabler"] }
 image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp"] }
@@ -64,7 +64,7 @@ reqwest = { version = "0.13.5", default-features = false, features = ["rustls", 
 rusqlite = { version = "0.43.0", default-features = false, features = ["bundled"] }
 rustls-platform-verifier = "0.7.1"
 semver = "1.0.28"
-serde_json = "1.0.154"
+serde_json = "1.0.157"
 sha2 = "0.11.3"
 ed25519-dalek = { version = "3.0.0", default-features = false }
 thiserror = "2.0.21"
