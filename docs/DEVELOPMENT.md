@@ -658,7 +658,6 @@ pinned commit in `.github/` is not in this table.
 | ----------------------------- | ------- | ------------------------------------------ |
 | `Swatinem/rust-cache`         | v2.9.3  | `d1527c8f67ef9af357290475d4af4b0fab8f12e0` |
 | `taiki-e/install-action`      | v2.90.11 | `073e1fd0bc889c9aee68dbaaa927cde1b5653a83` |
-| `samypr100/setup-dev-drive`   | v4.1.0  | `562171fe8df7401fdf582d766cd3b6ab80d5b1a0` |
 | `gradle/actions/setup-gradle` | v6.4.1  | `8da46b539cd8fe6ab27ca75128919a18d757604c` |
 
 ## Releasing
@@ -680,23 +679,15 @@ checks, and `publish` waits for both:
 **Checks.**
 - `check (linux)` runs `scripts/check.sh` (`scripts/fmt.sh --check`,
   clippy, nextest with the `ci` profile, the static checks, the release
-  script tests, cargo-deny),
-  then the player tests that need libmpv (`--run-ignored only`) with the
-  system `libmpv2`.
-- `check (windows)` runs clippy and nextest on `windows-latest`, in a copy
-  of the checkout on a Dev Drive (`samypr100/setup-dev-drive`), and
-  `check (macos)` runs them on `macos-latest`. Both leave out
-  `cineo-android`: its host tests have nothing specific to either system
-  and run in `check (linux)`.
+  script tests, cargo-deny).
+- `check (windows)` and `check (macos)` run clippy and nextest. Both leave
+  out `cineo-android`: its host tests have nothing specific to either
+  system and run in `check (linux)`.
 - `check (android)` runs `cargo ndk … clippy -p cineo-android` at
   `ANDROID_API`, then `./gradlew -Pcineo.werror testDebugUnitTest lintDebug`,
   plus `assembleDebug` outside pushes: on a push `build (android)` already
   packages the APK.
-- CI builds the dev profile without debug info (`CARGO_PROFILE_DEV_DEBUG=0`),
-  and the linux, windows and macos checks add a profile to `.cargo/config.toml` that
-  builds the dependencies at `opt-level = 0` instead of the `Cargo.toml`'s
-  2: a cold test build went from 173 s to 54 s and the tests from 6 s to
-  9 s (measured locally on 2026-11-12).
+- CI builds the dev profile without debug info (`CARGO_PROFILE_DEV_DEBUG=0`).
 
 **Builds.**
 - `build` builds `cineo-desktop` for Linux x86_64 on `ubuntu-24.04`, never
@@ -707,13 +698,14 @@ checks, and `publish` waits for both:
   the binary links anything but `libc`, `libm`, `libgcc_s` and the loader
   (`check_linked` in `scripts/common.sh`).
 - `build` builds `cineo-desktop` for Linux x86_64 and Windows x86_64 at the
-  `x86-64-v2` level (Windows with `bundled-libmpv`, after
+  `x86-64-v2` level (Linux with `static-libmpv`, Windows with `bundled-libmpv`, after
   `scripts/fetch-libmpv.sh windows` checks the pinned archive), and one universal
   macOS binary for `aarch64-apple-darwin` and `x86_64-apple-darwin`, its
   x86_64 half also at `x86-64-v2`
   (`MACOSX_DEPLOYMENT_TARGET=11.0`, after `scripts/fetch-libmpv.sh macos`).
-  The level is set per target with `CARGO_TARGET_<TRIPLE>_RUSTFLAGS`, not
-  `RUSTFLAGS`, which would also reach the arm64 half.
+  `.cargo/config.toml` sets the level, for local builds too. The Linux build
+  first builds libmpv, or restores it from its cache, and runs every
+  `cineo-player` test with it, the ones that need libmpv included.
   It puts the files into `dist/` with
   `scripts/package.sh <linux|windows|macos>`, which fails if the binary's
   `--version` is not `cineo` followed by the workspace version, and
@@ -743,24 +735,15 @@ checks, and `publish` waits for both:
   workspace version: Gradle takes it from `version-code` in `Cargo.toml`
   (`[workspace.metadata.android]`) and fails if it is not that number
   (ADR-0030).
-- `build (android)` always uses the release profile's `lto = "fat"` and
-  `codegen-units = 1`, so the prerelease APK is built the way F-Droid
-  builds a tag. Of the other builds, only tags use it; the prerelease's
-  desktop builds and `check (android)` use `lto = "off"` and
-  `codegen-units = 16`.
-  The `CARGO_PROFILE_RELEASE_*` variables that choose this are set on the
-  build steps, never in the workflow's `env`: `Swatinem/rust-cache` hashes
-  every `CARGO*` variable into its key, so a workflow-wide value that
-  differs on tags made the checks on tags miss `main`'s cache.
+- Every build uses the release profile (`lto = "fat"`,
+  `codegen-units = 1`), so a prerelease is built like a release. Only
+  `check (android)` turns LTO off.
 
 **Caches.** Only runs on `main` save the Rust caches. `check (android)`
 saves `shared-key: android` and `build (android)` saves
 `shared-key: android-release`, because their release profiles differ; tag
-builds start without a Rust cache. libmpv for
-Android is cached by the hash of its script and `.env`, restored on tags
-too and saved only by `build (android)` on `main`. After each run on
-`main`, `prune caches` deletes all but the newest Rust and libmpv cache of
-each job, so the repository stays under GitHub's 10 GB cache limit.
+builds start without a Rust cache. libmpv for Linux and Android is cached
+by the hash of its scripts. GitHub evicts old caches by itself.
 
 **Publishing.** `publish` runs `scripts/release.sh assets dist`,
 which fails if a file of the table below is missing or `dist/` holds any

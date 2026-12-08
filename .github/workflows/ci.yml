@@ -30,9 +30,6 @@ jobs:
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - &unoptimized-deps
-        name: Build the dependencies unoptimized
-        run: printf '\n[profile.dev.package."*"]\nopt-level = 0\n' >> .cargo/config.toml
       - run: scripts/install-rust.sh wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
         with:
@@ -43,45 +40,20 @@ jobs:
       - &minisign
         run: scripts/release.sh tool "$RUNNER_TEMP/bin" && echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - run: scripts/check.sh
-      - run: sudo apt-get -o Acquire::Retries=5 update -qq && sudo apt-get -o Acquire::Retries=5 install -y -qq --no-install-recommends libmpv2 > /dev/null
-      - run: cargo nextest run -p cineo-player --locked --run-ignored only
 
-  windows:
-    name: check (windows)
-    runs-on: windows-latest
+  desktop:
+    name: check (${{ matrix.platform }})
+    strategy:
+      matrix:
+        platform: [windows, macos]
+    runs-on: ${{ matrix.platform }}-latest
     timeout-minutes: 45
     defaults:
       run:
         shell: bash
     steps:
       - *checkout
-      - *unoptimized-deps
-      - uses: samypr100/setup-dev-drive@562171fe8df7401fdf582d766cd3b6ab80d5b1a0
-        with:
-          drive-size: 14GB
-          workspace-copy: true
-      - &install-rust
-        run: scripts/install-rust.sh
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
-        with:
-          workspaces: ${{ env.DEV_DRIVE_WORKSPACE }}
-          save-if: ${{ github.ref == 'refs/heads/main' }}
-      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83
-        with:
-          tool: cargo-nextest@0.9.152
-      - run: cargo clippy --workspace --exclude cineo-android --all-targets --locked -- -D warnings
-        working-directory: ${{ env.DEV_DRIVE_WORKSPACE }}
-      - run: cargo nextest run --workspace --exclude cineo-android --locked
-        working-directory: ${{ env.DEV_DRIVE_WORKSPACE }}
-
-  macos:
-    name: check (macos)
-    runs-on: macos-latest
-    timeout-minutes: 45
-    steps:
-      - *checkout
-      - *unoptimized-deps
-      - *install-rust
+      - run: scripts/install-rust.sh
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
@@ -121,11 +93,11 @@ jobs:
       fail-fast: true
       matrix:
         include:
-          - { platform: linux, os: ubuntu-24.04, features: static-libmpv }
-          - { platform: windows, os: windows-latest, features: bundled-libmpv }
-          - { platform: macos, os: macos-latest, targets: aarch64-apple-darwin x86_64-apple-darwin }
+          - { platform: linux, os: ubuntu-24.04, args: --features static-libmpv }
+          - { platform: windows, os: windows-latest, args: --features bundled-libmpv }
+          - { platform: macos, os: macos-latest, args: --target aarch64-apple-darwin --target x86_64-apple-darwin }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 75
     permissions: &attest
       contents: read
       id-token: write
@@ -133,6 +105,8 @@ jobs:
     defaults:
       run:
         shell: bash
+    env:
+      CINEO_LIBMPV_STATIC: ${{ github.workspace }}/target/libmpv-linux/out/lib
     steps:
       - *checkout
       - &check-tag
@@ -140,9 +114,7 @@ jobs:
         run: scripts/release.sh version "$TAG" && scripts/release.sh notes
         env:
           TAG: ${{ github.ref_name }}
-      - run: scripts/install-rust.sh $TARGETS
-        env:
-          TARGETS: ${{ matrix.targets }}
+      - run: scripts/install-rust.sh ${{ matrix.platform == 'macos' && 'aarch64-apple-darwin x86_64-apple-darwin' || '' }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         with:
@@ -163,37 +135,20 @@ jobs:
       - name: Test the player with the built-in libmpv (Linux)
         if: matrix.platform == 'linux'
         run: |
-          echo "CINEO_LIBMPV_STATIC=$PWD/target/libmpv-linux/out/lib" >> "$GITHUB_ENV"
-          export CINEO_LIBMPV_STATIC=$PWD/target/libmpv-linux/out/lib
           cargo clippy -p cineo-player --all-targets --locked --features static-libmpv -- -D warnings
           cargo test -p cineo-player --locked --features static-libmpv -- --include-ignored
-      - name: Fetch libmpv
-        if: matrix.features == 'bundled-libmpv'
+      - name: Fetch libmpv (Windows)
+        if: matrix.platform == 'windows'
         run: |
           scripts/fetch-libmpv.sh windows libmpv
           echo "CINEO_LIBMPV_DLL_GZ=$(cygpath -m "$PWD/libmpv/libmpv-2.dll.gz")" >> "$GITHUB_ENV"
       - name: Fetch libmpv (macOS)
         if: matrix.platform == 'macos'
         run: scripts/fetch-libmpv.sh macos target/libmpv-macos
-      - name: Build
-        run: |
-          if [[ -n "$TARGETS" ]]; then
-            cargo build -p cineo-desktop --locked --release $(printf -- '--target %s ' $TARGETS)
-          else
-            cargo build -p cineo-desktop --locked --release ${FEATURES:+--features "$FEATURES"}
-          fi
+      - run: cargo build -p cineo-desktop --release --locked ${{ matrix.args }}
         env:
-          CARGO_PROFILE_RELEASE_LTO: ${{ startsWith(github.ref, 'refs/tags/') && 'fat' || 'off' }}
-          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: ${{ startsWith(github.ref, 'refs/tags/') && '1' || '16' }}
-          CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS: &x86-64-v2 -C target-cpu=x86-64-v2
-          CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: *x86-64-v2
-          CARGO_TARGET_X86_64_APPLE_DARWIN_RUSTFLAGS: *x86-64-v2
-          FEATURES: ${{ matrix.features }}
-          TARGETS: ${{ matrix.targets }}
           MACOSX_DEPLOYMENT_TARGET: "11.0"
-      - run: scripts/package.sh "$PLATFORM"
-        env:
-          PLATFORM: ${{ matrix.platform }}
+      - run: scripts/package.sh ${{ matrix.platform }}
       - uses: actions/attest-build-provenance@v4.2.2
         with:
           subject-path: dist/*
@@ -220,12 +175,12 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - uses: ./.github/actions/setup-android
       - id: libmpv
-        uses: actions/cache/restore@v6.1.0
+        uses: actions/cache@v6.1.0
         with:
-          path: &libmpv-android-paths |
+          path: |
             target/libmpv-android/out
             target/libmpv-android/pins
-          key: &libmpv-android-key libmpv-android-${{ hashFiles('scripts/build-libmpv-android.sh', 'scripts/libmpv-android.env') }}
+          key: libmpv-android-${{ hashFiles('scripts/build-libmpv-android.sh', 'scripts/libmpv-android.env') }}
       - if: steps.libmpv.outputs.cache-hit != 'true'
         run: sudo apt-get -o Acquire::Retries=5 update -qq && sudo apt-get -o Acquire::Retries=5 install -y -qq ninja-build > /dev/null
       - run: base64 -d <<<"$ANDROID_KEYSTORE_BASE64" > "$RUNNER_TEMP/cineo-release.jks"
@@ -237,11 +192,6 @@ jobs:
           CINEO_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           CINEO_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           CINEO_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-      - if: github.ref == 'refs/heads/main' && steps.libmpv.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6.1.0
-        with:
-          path: *libmpv-android-paths
-          key: *libmpv-android-key
       - uses: actions/attest-build-provenance@v4.2.2
         with:
           subject-path: dist/*
@@ -253,7 +203,7 @@ jobs:
 
   publish:
     name: publish
-    needs: [linux, windows, macos, android, build, build-android]
+    needs: [linux, desktop, android, build, build-android]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: release-signing
@@ -309,23 +259,3 @@ jobs:
       - run: docker run --rm -v "$PWD:/cineo:ro" registry.gitlab.com/fdroid/fdroidserver:buildserver /cineo/scripts/check-fdroid-build.sh "$GITHUB_SHA" "$RELEASE"
         env:
           RELEASE: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'prerelease' }}
-
-  prune-caches:
-    name: prune caches
-    needs: [linux, windows, macos, android, build, build-android]
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      actions: write
-    steps:
-      - name: Delete the superseded Rust and libmpv caches
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          gh cache list --ref refs/heads/main --limit 1000 --json id,key,createdAt --jq '
-            map(select(.key | test("^(v0-rust-|libmpv-android-)")))
-            | group_by(.key | sub("(-[0-9a-f]{8}){2}$|-[0-9a-f]{64}$"; ""))
-            | map(sort_by(.createdAt) | .[:-1][]) | .[].id' |
-            while read -r id; do gh cache delete "$id" || true; done

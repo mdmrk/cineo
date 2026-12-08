@@ -407,9 +407,7 @@ in the browser requires a user confirmation and an `http(s)` scheme.
   pinned by SHA-256. Their security fixes need a Cineo release. mpv verifies
   TLS certificates against `SSL_CERT_FILE` or the distro's CA bundle
   (`the_first_existing_certificate_file_is_used`); without one, HTTPS streams
-  fail. A `libmpv.so.2` next to the executable is loaded instead. The build
-  is cached by the hash of its scripts; a cache saved by a tag is visible to
-  that tag only.
+  fail. A `libmpv.so.2` next to the executable is loaded instead.
 - The macOS release carries libmpv and its libraries from a third-party
   build (media-kit/libmpv-darwin-build), pinned by SHA-256 in
   `scripts/libmpv-macos.env` and checked before every build, inside
@@ -438,17 +436,10 @@ in the browser requires a user confirmation and an `http(s)` scheme.
   The prerelease build reuses `main`'s cache, but a tag build never
   restores one, so a release binary is always built from a clean target
   directory.
-- The Android libmpv build is cached with `actions/cache/save`, keyed by the
-  hash of `scripts/build-libmpv-android.sh` and its `.env`, and saved only
-  by `build (android)` on pushes to `main`, which builds it from the pinned,
-  hash-checked sources. Tag builds restore that cache and rebuild libmpv
-  only when no cache matches the key (ADR-0029, amended 2026-11-13), so a
-  release APK can carry a libmpv that a run on `main` built, never one that
-  a pull request or a tag built.
-- `prune caches` runs after runs on `main` and is the only job with
-  `actions: write`: it deletes every `v0-rust-*` and `libmpv-android-*`
-  cache on `main` except the newest per key prefix, so the repository stays
-  under GitHub's cache limit and the libmpv build is not evicted.
+- The Linux and Android libmpv builds are cached by the hash of their
+  scripts and pins, only by the build jobs, which never run for pull
+  requests. GitHub shows a tag's caches to that tag only, so a release
+  carries a libmpv built by `main` or by its own tag.
 - The build jobs run alongside the checks; `publish` needs every check and
   build, so nothing is released unless all checks pass. A failed check can
   still leave build attestations for artifacts that are never published.
