@@ -8,16 +8,37 @@ source "$root/scripts/libmpv-android.env"
 ndk=${ANDROID_NDK_HOME:?set ANDROID_NDK_HOME to NDK $NDK_VERSION}
 grep -qx "Pkg.Revision = $NDK_VERSION" "$ndk/source.properties" || die "expected NDK $NDK_VERSION at $ndk"
 
+abi=${1:-arm64-v8a}
 stage=/tmp/cineo-libmpv-android
+case $abi in
+  arm64-v8a)
+    out=$root/target/libmpv-android/out
+    apk=cineo-arm64-android.apk
+    script=scripts/build-libmpv-android.sh
+    triple=aarch64-linux-android
+    cpu_family=aarch64
+    cpu=armv8-a
+    openssl_target=android-arm64
+    ;;
+  armeabi-v7a)
+    stage+=-$abi
+    out=$root/target/libmpv-android/out-$abi
+    apk=cineo-arm32-android.apk
+    script="scripts/build-libmpv-android.sh $abi"
+    triple=armv7a-linux-androideabi
+    cpu_family=arm
+    cpu=armv7-a
+    openssl_target=android-arm
+    ;;
+  *) die "unknown ABI $abi: arm64-v8a or armeabi-v7a" ;;
+esac
 src=$stage/src
 build=$stage/build
 prefix=$stage/prefix
-out=$root/target/libmpv-android/out
 rm -rf "$build" "$prefix" "$out"
 mkdir -p "$src" "$build" "$prefix" "$out/lib" "$out/licenses"
 
 toolchain=$ndk/toolchains/llvm/prebuilt/linux-x86_64
-triple=aarch64-linux-android
 cc=$toolchain/bin/$triple$ANDROID_API-clang
 cxx=$toolchain/bin/$triple$ANDROID_API-clang++
 export PATH="$toolchain/bin:$PATH"
@@ -66,8 +87,8 @@ pkg-config = 'pkg-config'
 
 [host_machine]
 system = 'android'
-cpu_family = 'aarch64'
-cpu = 'armv8-a'
+cpu_family = '$cpu_family'
+cpu = '$cpu'
 endian = 'little'
 EOF
 
@@ -84,7 +105,7 @@ step "openssl"
 mkdir -p "$build/openssl"
 (
   cd "$build/openssl"
-  ANDROID_NDK_ROOT=$ndk "$src/openssl/Configure" android-arm64 \
+  ANDROID_NDK_ROOT=$ndk "$src/openssl/Configure" "$openssl_target" \
     "-D__ANDROID_API__=$ANDROID_API" -Wno-macro-redefined --prefix="$prefix" --libdir=lib \
     no-shared no-tests no-apps no-docs no-module >/dev/null
   make -j"$jobs" build_libs >/dev/null
@@ -110,7 +131,7 @@ mkdir -p "$build/ffmpeg"
 (
   cd "$build/ffmpeg"
   "$src/ffmpeg/configure" --prefix="$prefix" \
-    --target-os=android --arch=aarch64 --cpu=armv8-a --enable-cross-compile \
+    --target-os=android --arch="$cpu_family" --cpu="$cpu" --enable-cross-compile \
     --cc="$(basename "$cc")" --cxx="$(basename "$cxx")" --nm=llvm-nm --ar=llvm-ar --ranlib=llvm-ranlib --strip=llvm-strip \
     --pkg-config=pkg-config --pkg-config-flags=--static \
     --enable-shared --disable-static --enable-pic \
@@ -183,7 +204,7 @@ belong to the libraries they link.
 
 ## Files
 
-The APK carries these, unmodified, in lib/arm64-v8a/:
+The APK carries these, unmodified, in lib/$abi/:
 
 EOF
   for lib in "${libs[@]}"; do
@@ -205,20 +226,20 @@ The script that built them is scripts/build-libmpv-android.sh with
 scripts/libmpv-android.env, at the tag of this release in
 https://github.com/mdmrk/cineo. With NDK $NDK_VERSION, python3 with venv,
 perl, make, ninja, pkg-config, git, curl and strings, it downloads those
-sources, checks their hashes and writes the libraries to target/libmpv-android/out/lib/:
+sources, checks their hashes and writes the libraries to ${out#"$root/"}/lib/:
 
-    ANDROID_NDK_HOME=/path/to/ndk/$NDK_VERSION scripts/build-libmpv-android.sh
+    ANDROID_NDK_HOME=/path/to/ndk/$NDK_VERSION $script
 
 ## Using your own build
 
 Cineo loads libmpv.so at runtime. A replacement must be built for
-arm64-v8a, Android API level $ANDROID_API, with the same mpv client API.
+$abi, Android API level $ANDROID_API, with the same mpv client API.
 With zip and the Android SDK build tools:
 
-    mkdir -p lib/arm64-v8a
-    cp /path/to/your/libmpv.so lib/arm64-v8a/
-    cp cineo-arm64-android.apk cineo-own.apk
-    zip -0 cineo-own.apk lib/arm64-v8a/libmpv.so
+    mkdir -p lib/$abi
+    cp /path/to/your/libmpv.so lib/$abi/
+    cp $apk cineo-own.apk
+    zip -0 cineo-own.apk lib/$abi/libmpv.so
     zipalign -f -P 16 4 cineo-own.apk cineo-own-aligned.apk
     apksigner sign --ks your-key.jks cineo-own-aligned.apk
     adb uninstall io.github.mdmrk.cineo

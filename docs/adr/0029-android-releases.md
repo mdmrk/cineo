@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-11-04
-- Amended by: 0049 (Android TV)
+- Amended by: 0049 (Android TV), 0050 (32-bit ARM)
 - Amends: 0028 (the LGPL question it left UNKNOWN)
 
 ## Context

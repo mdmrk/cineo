@@ -818,16 +818,16 @@ Format:
   checksum and a user cannot get that source from us.
 - Exit: none planned; move the pin to a source that is still published.
 
-### Android: arm64 only
+### Android: only arm64 is released
 - Where: [build.gradle.kts](../android/app/build.gradle.kts)
   (`abiFilters`), [build-libmpv-android.sh](../scripts/build-libmpv-android.sh)
-- Gap: the APK holds only `arm64-v8a` libraries, so 32-bit ARM and
+- Gap: the released APK holds only `arm64-v8a` libraries, so 32-bit ARM and
   x86_64 devices (most emulators) cannot install it. Many TV devices run a
   32-bit Android (INFERRED).
-- Why: ADR-0029. Each ABI doubles the libmpv build, and there is no other
-  device to test on.
+- Why: ADR-0050. A 32-bit ARM APK builds locally and played video on a
+  Redmi 9, but CI does not build, check or sign it.
 - Instead: 32-bit TV devices and older phones are unsupported.
-- Exit: more ABIs if someone can test them.
+- Exit: CI releases `cineo-arm32-android.apk`.
 
 ### Android TV: never run on a device
 - Where: [Tv.kt](../android/app/src/main/java/io/github/mdmrk/cineo/ui/Tv.kt),

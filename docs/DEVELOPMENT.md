@@ -92,6 +92,13 @@ Android. Gradle copies `out/lib/` into the APK, and `out/licenses/` and
 `libmpv.md` into `assets/licenses/`. A debug build without them only
 warns; a release build fails.
 
+**32-bit ARM.** `scripts/build-libmpv-android.sh armeabi-v7a` builds in
+`/tmp/cineo-libmpv-android-armeabi-v7a` and writes
+`target/libmpv-android/out-armeabi-v7a/`. With the Rust target
+`armv7-linux-androideabi`, `./gradlew assembleDebug -Pcineo.abi=armeabi-v7a`
+then builds an APK with only that ABI. Both default to `arm64-v8a`, the only
+one CI builds (ADR-0050).
+
 **Release APK.** Set `CINEO_KEYSTORE` (the `.jks` file),
 `CINEO_KEYSTORE_PASSWORD`, `CINEO_KEY_ALIAS` and `CINEO_KEY_PASSWORD`, then
 run `scripts/release-android.sh`, the same steps as CI's `build (android)`.

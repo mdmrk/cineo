@@ -910,7 +910,8 @@ local network (ADR-0044). On by default on the desktop.
   `cineo-arm64-android.apk`, the only Android file (ADR-0029); from
   2026-11-05 it carries no libmpv source, which `libmpv.md` names upstream,
   and is about 23 MB.
-- It is for arm64-v8a only. The same APK has a TV interface for Android TV
+- It is for arm64-v8a only; a 32-bit ARM build exists for local use
+  (ADR-0050). The same APK has a TV interface for Android TV
   and Google TV (ADR-0049), experimental: never run on a TV or a TV
   emulator (UNKNOWN). With the player's controls hidden, left and right seek, OK
   pauses, and up and down show the controls; leaving the app pauses,

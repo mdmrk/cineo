@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-08
+- Amended by: 0050 (32-bit ARM)
 - Amends: 0029 ("Android TV is left for later")
 
 ## Context

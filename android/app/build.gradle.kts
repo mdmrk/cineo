@@ -8,6 +8,8 @@ plugins {
 
 val cargoWorkspace: Directory = rootProject.layout.projectDirectory.dir("..")
 val minApi = rootProject.extra["minApi"] as Int
+val targetAbi = providers.gradleProperty("cineo.abi").getOrElse("arm64-v8a")
+val libmpvOut = if (targetAbi == "arm64-v8a") "out" else "out-$targetAbi"
 
 fun cargoLockVersion(crate: String): String {
     val lines = cargoWorkspace.file("Cargo.lock").asFile.readLines()
@@ -29,6 +31,7 @@ abstract class CargoNdk : DefaultTask() {
     @get:Inject abstract val exec: ExecOperations
     @get:Internal abstract val workspace: DirectoryProperty
     @get:Internal abstract val ndk: DirectoryProperty
+    @get:Input abstract val abi: Property<String>
     @get:Input abstract val api: Property<Int>
     @get:Input abstract val profile: Property<String>
     @get:OutputDirectory abstract val jniLibs: DirectoryProperty
@@ -49,7 +52,7 @@ abstract class CargoNdk : DefaultTask() {
             ).map { (from, to) -> "--remap-path-prefix=${File(from).canonicalPath}=$to" }
             environment("CARGO_ENCODED_RUSTFLAGS", remaps.joinToString("\u001f"))
             commandLine(
-                "cargo", "ndk", "-t", "arm64-v8a", "-P", api.get().toString(),
+                "cargo", "ndk", "-t", abi.get(), "-P", api.get().toString(),
                 "-o", jniLibs.get().asFile.path,
                 "build", "-p", "cineo-android", "--profile", profile.get(), "--locked",
             )
@@ -60,12 +63,13 @@ abstract class CargoNdk : DefaultTask() {
 abstract class UniffiBindgen : DefaultTask() {
     @get:Inject abstract val exec: ExecOperations
     @get:Internal abstract val workspace: DirectoryProperty
+    @get:Input abstract val abi: Property<String>
     @get:InputFiles abstract val jniLibs: DirectoryProperty
     @get:OutputDirectory abstract val kotlin: DirectoryProperty
 
     @TaskAction
     fun generate() {
-        val library = jniLibs.get().file("arm64-v8a/libcineo_android.so").asFile
+        val library = jniLibs.get().file("${abi.get()}/libcineo_android.so").asFile
         exec.exec {
             workingDir = workspace.get().asFile
             commandLine(
@@ -80,13 +84,15 @@ abstract class UniffiBindgen : DefaultTask() {
 val cargoNdk = tasks.register<CargoNdk>("cargoNdk") {
     workspace.set(cargoWorkspace)
     ndk.set(androidComponents.sdkComponents.ndkDirectory)
+    abi.set(targetAbi)
     api.set(minApi)
     profile.set(env("CINEO_CARGO_PROFILE") ?: "release")
-    jniLibs.set(layout.buildDirectory.dir("generated/rust/jniLibs"))
+    jniLibs.set(layout.buildDirectory.dir("generated/rust/$targetAbi/jniLibs"))
     outputs.upToDateWhen { false }
 }
 
 abstract class Libmpv : DefaultTask() {
+    @get:Input abstract val abi: Property<String>
     @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) abstract val built: DirectoryProperty
     @get:Input abstract val required: Property<Boolean>
     @get:OutputDirectory abstract val jniLibs: DirectoryProperty
@@ -95,16 +101,16 @@ abstract class Libmpv : DefaultTask() {
     @TaskAction
     fun copy() {
         val out = built.get().asFile
-        val abi = jniLibs.get().dir("arm64-v8a").asFile
+        val libDir = jniLibs.get().dir(abi.get()).asFile
         val licenses = assets.get().dir("licenses").asFile
-        listOf(abi, licenses).forEach { it.deleteRecursively(); it.mkdirs() }
+        listOf(libDir, licenses).forEach { it.deleteRecursively(); it.mkdirs() }
         val libs = out.resolve("lib").listFiles { file -> file.name.endsWith(".so") }.orEmpty()
         val notice = out.resolve("libmpv.md")
-        libs.forEach { it.copyTo(abi.resolve(it.name)) }
+        libs.forEach { it.copyTo(libDir.resolve(it.name)) }
         out.resolve("licenses").listFiles().orEmpty().forEach { it.copyTo(licenses.resolve(it.name)) }
         if (notice.isFile) notice.copyTo(licenses.resolve(notice.name))
         if (libs.none { it.name == "libmpv.so" } || !notice.isFile) {
-            val message = "No libmpv build at $out. Run scripts/build-libmpv-android.sh."
+            val message = "No libmpv build at $out. Run scripts/build-libmpv-android.sh ${abi.get()}."
             if (required.get()) throw GradleException(message)
             logger.warn("$message The app will build, but cannot play.")
         }
@@ -138,6 +144,7 @@ kotlin {
 
 val uniffiBindgen = tasks.register<UniffiBindgen>("uniffiBindgen") {
     workspace.set(cargoWorkspace)
+    abi.set(targetAbi)
     jniLibs.set(cargoNdk.flatMap { it.jniLibs })
     kotlin.set(layout.buildDirectory.dir("generated/rust/kotlin"))
 }
@@ -160,7 +167,7 @@ android {
         targetSdk = 37
         versionName = cargoTomlValue("workspace.package", "version")
         versionCode = versionCode(cargoTomlValue("workspace.package", "version"))
-        ndk { abiFilters += "arm64-v8a" }
+        ndk { abiFilters += targetAbi }
     }
 
     signingConfigs {
@@ -212,10 +219,11 @@ composeCompiler {
 androidComponents {
     onVariants { variant ->
         val libmpv = tasks.register<Libmpv>("libmpv${variant.name.replaceFirstChar { it.uppercase() }}") {
-            built.set(cargoWorkspace.dir("target/libmpv-android/out"))
+            abi.set(targetAbi)
+            built.set(cargoWorkspace.dir("target/libmpv-android/$libmpvOut"))
             required.set(variant.buildType == "release")
-            jniLibs.set(layout.buildDirectory.dir("generated/libmpv/${variant.name}/jniLibs"))
-            assets.set(layout.buildDirectory.dir("generated/libmpv/${variant.name}/assets"))
+            jniLibs.set(layout.buildDirectory.dir("generated/libmpv/$targetAbi/${variant.name}/jniLibs"))
+            assets.set(layout.buildDirectory.dir("generated/libmpv/$targetAbi/${variant.name}/assets"))
         }
         variant.sources.jniLibs?.addGeneratedSourceDirectory(cargoNdk, CargoNdk::jniLibs)
         variant.sources.jniLibs?.addGeneratedSourceDirectory(libmpv, Libmpv::jniLibs)
