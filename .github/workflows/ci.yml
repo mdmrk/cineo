@@ -40,7 +40,7 @@ jobs:
         with:
           persist-credentials: false
       - run: scripts/install-rust.sh ${{ matrix.platform == 'linux' && 'wasm32-unknown-unknown' || '' }}
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+      - uses: Swatinem/rust-cache@v2.9.3
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - &libmpv-packages
@@ -59,7 +59,7 @@ jobs:
         with:
           path: target/libmpv
           key: libmpv-${{ github.job }}-${{ matrix.platform }}-${{ hashFiles('crates/cineo-player/build.rs') }}
-      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83
+      - uses: taiki-e/install-action@v2.90.11
         if: matrix.platform == 'linux'
         with:
           tool: cargo-deny@0.22.1
@@ -73,7 +73,7 @@ jobs:
       - *checkout
       - &install-rust-android
         run: scripts/install-rust.sh aarch64-linux-android
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+      - uses: Swatinem/rust-cache@v2.9.3
         with:
           shared-key: android
           save-if: ${{ github.ref == 'refs/heads/main' }}
@@ -111,7 +111,7 @@ jobs:
         env:
           TAG: ${{ github.ref_name }}
       - run: scripts/install-rust.sh ${{ matrix.platform == 'macos' && 'aarch64-apple-darwin x86_64-apple-darwin' || '' }}
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+      - uses: Swatinem/rust-cache@v2.9.3
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
@@ -136,7 +136,7 @@ jobs:
       - *checkout
       - *check-tag
       - *install-rust-android
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+      - uses: Swatinem/rust-cache@v2.9.3
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         with:
           shared-key: android-release

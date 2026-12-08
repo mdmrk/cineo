@@ -616,17 +616,6 @@ alpha (`colour_and_transparency_survive_downscaling`).
 | worker-build  | 0.9.0   | Builds the sync server's Worker host to `build/worker/shim.mjs` (run by wrangler, ADR-0043) |
 | wrangler      | 4.161.0 | Runs the sync Worker locally and deploys it (`npx wrangler@4.161.0`, [SYNC_SERVER.md](SYNC_SERVER.md)); not used by CI |
 
-### CI actions
-
-`actions/*` are referenced by version tag; other actions by commit, with
-the version here (`docs/SECURITY.md`).
-
-| Action                        | Version | Commit                                     |
-| ----------------------------- | ------- | ------------------------------------------ |
-| `Swatinem/rust-cache`         | v2.9.3  | `d1527c8f67ef9af357290475d4af4b0fab8f12e0` |
-| `taiki-e/install-action`      | v2.90.11 | `073e1fd0bc889c9aee68dbaaa927cde1b5653a83` |
-| `gradle/actions/setup-gradle` | v6.4.1  | `8da46b539cd8fe6ab27ca75128919a18d757604c` |
-
 ## Releasing
 
 - **Versioning:** SemVer. The workspace version in the root `Cargo.toml` is
