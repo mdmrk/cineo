@@ -132,5 +132,11 @@ panic = "abort"
 [profile.dev.package."*"]
 opt-level = 2
 
+[profile.prerelease]
+inherits = "dev"
+debug = false
+debug-assertions = false
+strip = "symbols"
+
 [patch.crates-io]
 librqbit = { git = "https://github.com/mdmrk/rqbit", rev = "984d0a4f1c3bff2817cce3d64597e6c53d22734c" }

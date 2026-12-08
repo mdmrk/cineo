@@ -629,7 +629,7 @@ checks, and `publish` waits for both:
 | Trigger                  | Jobs                                                                   |
 | ------------------------ | ---------------------------------------------------------------------- |
 | pull request, manual run | check (linux), check (windows), check (macos), check (android)         |
-| push to `main`           | the checks and build → publish `prerelease` → reproduce (android)      |
+| push to `main`           | the checks and build → publish `prerelease`                            |
 | tag `vX.Y.Z`             | the checks and build → publish `vX.Y.Z` → reproduce (android)          |
 
 **Checks.**
@@ -673,8 +673,9 @@ checks, and `publish` waits for both:
   `scripts/release-android.sh`: it builds libmpv if needed, a signed
   `assembleRelease`, and runs `scripts/package.sh android`, which checks
   that the APK holds libmpv, FFmpeg, `libmpv.md` and the license texts,
-  that each `.so` matches its hash, that no `.so` holds a build path or an
-  OpenSSL build date (they would make the build unreproducible), that every
+  that each `.so` matches its hash, that in a release no `.so` holds a
+  build path or an OpenSSL build date (they would make the build
+  unreproducible), that every
   `.so` has its LOAD segments aligned to at least 16 KB (`readelf`), that
   `apksigner verify` passes and the signer is the certificate the F-Droid
   recipe allows (`AllowedAPKSigningKeys`), and that the signing block has
@@ -686,23 +687,27 @@ checks, and `publish` waits for both:
   workspace version: Gradle takes it from `version-code` in `Cargo.toml`
   (`[workspace.metadata.android]`) and fails if it is not that number
   (ADR-0030).
-- Every build uses the release profile (`lto = "fat"`,
-  `codegen-units = 1`), so a prerelease is built like a release. Only
-  `check (android)` turns LTO off.
+- `CINEO_CARGO_PROFILE` names the Cargo profile that the build jobs,
+  `scripts/package.sh` and Gradle use; unset, it is `release`. Tags build
+  `release` (`lto = "fat"`, `codegen-units = 1`). Pushes to `main` build
+  `prerelease`: the dev profile without debug info, symbols or debug
+  assertions (with them, Windows would open a console), so the workspace's
+  own crates are not optimized. The prerelease APK is still Gradle's signed
+  `assembleRelease`; only its Rust library changes. `check (android)`
+  builds `release` with LTO off.
 
 **Caches.** Only runs on `main` save the Rust caches. `check (android)`
 saves `shared-key: android` and `build (android)` saves
-`shared-key: android-release`, because their release profiles differ; tag
+`shared-key: android-release`, because their profiles differ; tag
 builds start without a Rust cache. libmpv for Linux and Android is cached
 by the hash of what builds it. GitHub evicts old caches by itself.
 
 **Publishing.** `publish` runs `scripts/release.sh assets dist`,
 which fails if a file of the table below is missing or `dist/` holds any
 other file, then writes `SHA256SUMS`. It is the only job
-that can write to the repository. `reproduce (android)` then builds the
-pushed commit as F-Droid does and fails if it does not match the APK just
-published, the release's on tags and the prerelease's on `main`
-([F-Droid](#f-droid)).
+that can write to the repository. On tags, `reproduce (android)` then
+builds the commit as F-Droid does and fails if it does not match the APK
+just published ([F-Droid](#f-droid)).
 
 The Android store listing (title, short and full description) lives in
 `fastlane/metadata/android/en-US/` and six more locales (es-ES, pt-BR, ru-RU, it-IT, de-DE, fr-FR; only en-US has images), the layout F-Droid and Play read
@@ -726,8 +731,7 @@ Every release has these files, with the same names in every release so that
 
 ### Steps
 
-1. On `main` with green CI, `reproduce (android)` included: bump `version`
-   in `Cargo.toml`, and
+1. On `main` with green CI: bump `version` in `Cargo.toml`, and
    `version-code` to `MAJOR * 10000 + MINOR * 100 + PATCH`, and write the
    release notes in `docs/releases/vX.Y.Z.md` (what changed, for users;
    no download links or changelog link, those are added).
@@ -816,8 +820,8 @@ written into `openssl.pc` so that every `pkg-config` orders them the same
 
 **Checking a build.** `scripts/check-fdroid-build.sh <commit> <release>`
 builds a commit as F-Droid does and fails unless the result matches
-`cineo-arm64-android.apk` of the GitHub release `<release>` (a tag, or
-`prerelease`). It runs as root in fdroidserver's `buildserver` image:
+`cineo-arm64-android.apk` of the GitHub release `<release>` (a tag; the
+prerelease is not a release build, so it never matches). It runs as root in fdroidserver's `buildserver` image:
 `docker run --rm -v "$PWD:/cineo:ro" registry.gitlab.com/fdroid/fdroidserver:buildserver /cineo/scripts/check-fdroid-build.sh vX.Y.Z vX.Y.Z`.
 It installs fdroidserver 2.4.5, writes the commit's recipe with the
 commit's version and `versionCode` and that release's APK as `Binaries`
@@ -832,7 +836,7 @@ version missing from F-Droid's
 listed there (Gradle 9.9.3 was not, VERIFIED 2026-11-27). For v1.9.6 it matched, with the
 recipe that installs Rust through `scripts/install-rust.sh` (VERIFIED
 2026-11-17, about 15 minutes on 12 CPUs). CI runs it after `publish` on
-every push, against the tag's release or the prerelease
+every tag, against that tag's release
 (`reproduce (android)`); v1.9.7 matched there in 18 minutes (VERIFIED
 2026-11-17). Install Rust in `~/.cargo` and
 `~/.rustup`, not behind a symlink, when building by hand: `CargoNdk` maps

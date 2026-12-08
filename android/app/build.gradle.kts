@@ -30,6 +30,7 @@ abstract class CargoNdk : DefaultTask() {
     @get:Internal abstract val workspace: DirectoryProperty
     @get:Internal abstract val ndk: DirectoryProperty
     @get:Input abstract val api: Property<Int>
+    @get:Input abstract val profile: Property<String>
     @get:OutputDirectory abstract val jniLibs: DirectoryProperty
 
     @TaskAction
@@ -37,8 +38,9 @@ abstract class CargoNdk : DefaultTask() {
         exec.exec {
             workingDir = workspace.get().asFile
             environment("ANDROID_NDK_HOME", ndk.get().asFile.path)
-            environment("CARGO_PROFILE_RELEASE_STRIP", "debuginfo")
-            environment("CARGO_PROFILE_RELEASE_PANIC", "unwind")
+            val settings = "CARGO_PROFILE_${profile.get().uppercase()}"
+            environment("${settings}_STRIP", "debuginfo")
+            environment("${settings}_PANIC", "unwind")
             val home = System.getProperty("user.home")
             val remaps = listOf(
                 (System.getenv("CARGO_HOME") ?: "$home/.cargo") to "/cargo",
@@ -49,7 +51,7 @@ abstract class CargoNdk : DefaultTask() {
             commandLine(
                 "cargo", "ndk", "-t", "arm64-v8a", "-P", api.get().toString(),
                 "-o", jniLibs.get().asFile.path,
-                "build", "-p", "cineo-android", "--release", "--locked",
+                "build", "-p", "cineo-android", "--profile", profile.get(), "--locked",
             )
         }
     }
@@ -79,6 +81,7 @@ val cargoNdk = tasks.register<CargoNdk>("cargoNdk") {
     workspace.set(cargoWorkspace)
     ndk.set(androidComponents.sdkComponents.ndkDirectory)
     api.set(minApi)
+    profile.set(env("CINEO_CARGO_PROFILE") ?: "release")
     jniLibs.set(layout.buildDirectory.dir("generated/rust/jniLibs"))
     outputs.upToDateWhen { false }
 }

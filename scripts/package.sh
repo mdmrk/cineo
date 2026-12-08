@@ -6,6 +6,7 @@ rm -rf dist
 mkdir -p dist
 linux_glibc_max=2.39
 version=$(workspace_version)
+profile=${CINEO_CARGO_PROFILE:-release}
 
 check_version() {
   local reported
@@ -75,7 +76,7 @@ case "${1:-linux}" in
     licenses dist/cineo-licenses x86_64-unknown-linux-gnu
     (cd dist && python3 -I -m zipfile -c cineo-licenses.zip cineo-licenses)
     rm -rf dist/cineo-licenses
-    cp target/release/cineo dist/cineo-x86_64-linux
+    cp "target/$profile/cineo" dist/cineo-x86_64-linux
     check_version dist/cineo-x86_64-linux
     check_glibc dist/cineo-x86_64-linux
     check_linked dist/cineo-x86_64-linux
@@ -83,7 +84,7 @@ case "${1:-linux}" in
     cp scripts/install.sh scripts/install.ps1 dist/
     ;;
   windows)
-    cp target/release/cineo.exe dist/cineo-x86_64-windows.exe
+    cp "target/$profile/cineo.exe" dist/cineo-x86_64-windows.exe
     check_version dist/cineo-x86_64-windows.exe
     ;;
   android)
@@ -105,11 +106,13 @@ case "${1:-linux}" in
     for so in "$libs"/lib/arm64-v8a/*.so; do
       text=$(strings -n 8 "$so")
       name=$(basename "$so")
-      for leak in "$PWD" "$HOME" "${CARGO_HOME:-$HOME/.cargo}" "${RUSTUP_HOME:-$HOME/.rustup}"; do
-        ! grep -qF -- "$leak" <<<"$text" || die "$apk: $name holds the build path $leak, so the build is not reproducible"
-      done
-      ! grep 'built on: ' <<<"$text" | grep -qv 'built on: Thu Jan  1 00:00:00 1970 UTC' ||
-        die "$apk: $name holds a build date, so the build is not reproducible"
+      if [[ $profile == release ]]; then
+        for leak in "$PWD" "$HOME" "${CARGO_HOME:-$HOME/.cargo}" "${RUSTUP_HOME:-$HOME/.rustup}"; do
+          ! grep -qF -- "$leak" <<<"$text" || die "$apk: $name holds the build path $leak, so the build is not reproducible"
+        done
+        ! grep 'built on: ' <<<"$text" | grep -qv 'built on: Thu Jan  1 00:00:00 1970 UTC' ||
+          die "$apk: $name holds a build date, so the build is not reproducible"
+      fi
       aligns=$(readelf -lW "$so" | awk '$1 == "LOAD" { print $NF }')
       [[ -n $aligns ]] || die "$apk: $name has no LOAD segment"
       for align in $aligns; do
@@ -142,8 +145,8 @@ PY
     app=$work/stage/Cineo.app
     contents=$app/Contents
     mkdir -p "$contents/MacOS" "$contents/Resources/licenses"
-    lipo -create target/aarch64-apple-darwin/release/cineo \
-      target/x86_64-apple-darwin/release/cineo -output "$contents/MacOS/cineo"
+    lipo -create "target/aarch64-apple-darwin/$profile/cineo" \
+      "target/x86_64-apple-darwin/$profile/cineo" -output "$contents/MacOS/cineo"
     check_version "$contents/MacOS/cineo"
     sed -e "s/__VERSION__/$version/g" -e "s/__BUILD__/${version%%-*}/g" \
       scripts/macos/Info.plist >"$contents/Info.plist"
