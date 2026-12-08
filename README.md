@@ -7,7 +7,12 @@
 [![License](https://img.shields.io/github/license/mdmrk/cineo)](LICENSE)
 
 A fast, native media center for Linux, Windows, macOS and Android phones.
-It works with Stremio addons. No account, no cloud.
+It works with Stremio addons. No account, no ads, no analytics.
+
+- Plays with mpv: HTTP streams and torrents, subtitles and audio tracks.
+- Your Android phone can be the remote control for your computer.
+- Optional sync between your devices, end-to-end encrypted and off by default.
+- Ships no content: you choose the addons.
 
 [Install](#install) · [Uninstall](#uninstall) · [Build](#build) · [Architecture](#architecture) · [License](#license)
 
@@ -55,6 +60,8 @@ It works with Stremio addons. No account, no cloud.
 
 1. Download `cineo-universal-macos.dmg` from the [latest release](https://github.com/mdmrk/cineo/releases/latest).
 2. Open it and drag Cineo to Applications.
+3. Open Cineo. macOS blocks it the first time, because the app is not notarized.
+4. Go to System Settings → Privacy & Security and click **Open Anyway**.
 
 **Android**
 
