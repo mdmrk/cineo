@@ -58,7 +58,7 @@ jobs:
         uses: actions/cache@v6.1.0
         with:
           path: target/libmpv
-          key: libmpv-${{ github.job }}-${{ matrix.platform }}-${{ hashFiles('crates/cineo-player/build.rs') }}
+          key: libmpv-${{ matrix.platform }}${{ matrix.args && '-universal' || '' }}-${{ hashFiles('crates/cineo-player/build.rs') }}
       - uses: taiki-e/install-action@v2.90.11
         if: matrix.platform == 'linux'
         with:
@@ -188,28 +188,9 @@ jobs:
         env:
           CINEO_MINISIGN_KEY: ${{ secrets.CINEO_MINISIGN_KEY }}
           RELEASE: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'prerelease' }}
-      - name: Publish the release or the prerelease
+      - run: scripts/release.sh publish dist
         env:
           GH_TOKEN: ${{ github.token }}
-          REF: ${{ github.ref }}
-          TAG: ${{ github.ref_name }}
-        run: |
-          if [[ "$REF" == refs/tags/* ]]; then
-            prerelease=""
-            [[ "$TAG" == *-* ]] && prerelease="--prerelease"
-            previous=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName 2>/dev/null || true)
-            scripts/release.sh body "$TAG" "$previous" > "$RUNNER_TEMP/notes.md"
-            gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag $prerelease \
-              --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
-          else
-            if gh release view prerelease --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-              gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/prerelease" -f sha="$GITHUB_SHA" -F force=true > /dev/null
-              gh release upload prerelease dist/* --repo "$GITHUB_REPOSITORY" --clobber
-            else
-              gh release create prerelease dist/* --repo "$GITHUB_REPOSITORY" --prerelease \
-                --target "$GITHUB_SHA" --title prerelease --notes ""
-            fi
-          fi
 
   reproduce-android:
     name: reproduce (android)

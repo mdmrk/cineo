@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source scripts/common.sh
-usage="usage: release.sh version TAG | assets DIR | notes | key | body TAG [PREVIOUS_TAG] | sign DIR TAG | tool DIR"
+usage="usage: release.sh version TAG | assets DIR | notes | key | body TAG [PREVIOUS_TAG] | sign DIR TAG | publish DIR | tool DIR"
 minisign_url=${CINEO_MINISIGN_URL:-https://github.com/jedisct1/minisign/releases/download/0.12/minisign-0.12-linux.tar.gz}
 minisign_sha256=9a599b48ba6eb7b1e80f12f36b94ceca7c00b7a5173c95c3efc88d9822957e73
 check_version() {
@@ -84,6 +84,20 @@ sign() {
   minisign -S -s "$key" -m "$sums" -x "$sums.minisig" -t "cineo $tag SHA256SUMS" >/dev/null
   minisign -V -q -p minisign.pub -m "$sums" -x "$sums.minisig"
 }
+publish() {
+  local dir=${1:?$usage} repo=$GITHUB_REPOSITORY tag=$GITHUB_REF_NAME previous notes flags=()
+  if [[ $GITHUB_REF == refs/tags/* ]]; then
+    [[ $tag != *-* ]] || flags=(--prerelease)
+    previous=$(gh release view --repo "$repo" --json tagName --jq .tagName 2>/dev/null || true)
+    notes=$(body "$tag" "$previous")
+    gh release create "$tag" "$dir"/* --repo "$repo" --verify-tag "${flags[@]}" --title "$tag" --notes "$notes"
+  elif gh release view prerelease --repo "$repo" >/dev/null 2>&1; then
+    gh api -X PATCH "repos/$repo/git/refs/tags/prerelease" -f sha="$GITHUB_SHA" -F force=true >/dev/null
+    gh release upload prerelease "$dir"/* --repo "$repo" --clobber
+  else
+    gh release create prerelease "$dir"/* --repo "$repo" --prerelease --target "$GITHUB_SHA" --title prerelease --notes ""
+  fi
+}
 tool() {
   local dir=${1:?$usage}
   work=$(mktemp -d)
@@ -102,6 +116,7 @@ case "$command" in
   key) check_key ;;
   body) body "$@" ;;
   sign) sign "$@" ;;
+  publish) publish "$@" ;;
   tool) tool "$@" ;;
   *) die "$usage" ;;
 esac
