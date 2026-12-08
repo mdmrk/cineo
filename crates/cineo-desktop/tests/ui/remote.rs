@@ -102,3 +102,39 @@ fn a_remote_link_opens_the_remote_settings() {
     assert_eq!(view.page, Page::Settings);
     assert_eq!(view.settings_jump, Some(Section::Remote));
 }
+
+#[test]
+fn the_sidebar_shows_the_remote_control_and_opens_its_settings() {
+    let on = RemoteListener::On {
+        ip: Some(IpAddr::V4(Ipv4Addr::new(192, 168, 1, 20))),
+        port: 18_765,
+    };
+    let no_network = RemoteListener::On { ip: None, port: 1 };
+    let failed = RemoteListener::Failed("port in use".into());
+    for (state, remote_listener, phone_connected, status) in [
+        (State::default(), RemoteListener::Off, false, "Off"),
+        (hosting(), on.clone(), false, "Listening on port 18765."),
+        (hosting(), on, true, "Phone connected"),
+        (hosting(), no_network, false, "This computer has no address"),
+        (
+            hosting(),
+            failed,
+            false,
+            "The remote control could not start",
+        ),
+    ] {
+        let view = ViewState {
+            remote_listener,
+            phone_connected,
+            ..ViewState::default()
+        };
+        let mut harness = harness(state, view);
+        harness.run();
+        harness
+            .get_by_label_contains(&format!("Remote control: {status}"))
+            .click();
+        harness.run_steps(30);
+        assert_eq!(harness.state().1.page, Page::Settings);
+        harness.get_by_role_and_label(Role::Button, "Remote control");
+    }
+}

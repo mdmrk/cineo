@@ -6,7 +6,8 @@ the signature on every request, and cannot read titles, progress, addons
 or settings. This page explains how to run your own.
 
 Status: the server is deployed as Cineo's default, and the desktop and
-Android apps can be pointed at your own in Settings → Data → Sync server.
+Android apps can be pointed at your own in "Sync server", under
+Settings → Sync on the desktop and Settings → Data on Android.
 Every device in a space must use the same server. The server's clock must
 be right within a few minutes, because signed requests more than 10
 minutes off are refused.

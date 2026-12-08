@@ -16,6 +16,9 @@ use crate::player::{self, Controls};
 use crate::view::{RemoteListener, RemoteRequest};
 
 const PUBLISH_EVERY: Duration = Duration::from_millis(250);
+const PHONE_GONE_AFTER: Duration = Duration::from_secs(12);
+
+type Seen = Arc<Mutex<Option<Instant>>>;
 
 #[derive(Debug, Default)]
 pub(super) struct Host {
@@ -23,6 +26,21 @@ pub(super) struct Host {
     shown: Arc<Mutex<Status>>,
     published_at: Option<Instant>,
     commanded: bool,
+    phone_seen: Seen,
+}
+
+fn phone_left(seen: Option<Instant>, now: Instant) -> Option<Duration> {
+    PHONE_GONE_AFTER
+        .checked_sub(now.saturating_duration_since(seen?))
+        .filter(|left| !left.is_zero())
+}
+
+fn phone_asked(seen: &Seen, now: Instant) -> bool {
+    let before = seen
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .replace(now);
+    phone_left(before, now).is_none()
 }
 
 impl Host {
@@ -47,6 +65,7 @@ impl CineoApp {
     pub(super) fn serve_remote(&mut self, key: Option<RemoteKey>) {
         self.remote.server = None;
         self.remote.published_at = None;
+        self.remote.phone_seen = Seen::default();
         let Some(key) = key else {
             self.view.remote_listener = RemoteListener::Off;
             self.announce_address();
@@ -54,7 +73,12 @@ impl CineoApp {
         };
         let post = self.post();
         let shown = Arc::clone(&self.remote.shown);
+        let seen = Arc::clone(&self.remote.phone_seen);
+        let ctx = self.ctx.clone();
         let handler: Handler = Arc::new(move |command| {
+            if phone_asked(&seen, Instant::now()) {
+                ctx.request_repaint();
+            }
             if let Some(command) = command {
                 post(Msg::Remote(command));
             }
@@ -106,6 +130,19 @@ impl CineoApp {
             *ip = lan_ip();
         }
         self.announce_address();
+    }
+
+    pub(super) fn watch_phone(&mut self) {
+        let seen = *self
+            .remote
+            .phone_seen
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        let left = phone_left(seen, Instant::now());
+        self.view.phone_connected = left.is_some();
+        if let Some(left) = left {
+            self.ctx.request_repaint_after(left);
+        }
     }
 
     pub(super) fn publish_remote(&mut self) {
@@ -466,6 +503,21 @@ mod tests {
         assert!(!host.due(start + Duration::from_millis(200)));
         assert!(host.due(start + Duration::from_millis(370)));
         assert!(!host.due(start), "a clock that went back waits");
+    }
+
+    #[test]
+    fn a_phone_counts_as_connected_until_it_stops_asking() {
+        let seen = Seen::default();
+        let start = Instant::now();
+        let left = |now| phone_left(*seen.lock().unwrap(), now);
+        assert_eq!(left(start), None);
+        assert!(phone_asked(&seen, start), "a new phone redraws the window");
+        assert_eq!(left(start), Some(PHONE_GONE_AFTER));
+        let idle_poll = start + Duration::from_secs(8);
+        assert!(left(idle_poll).is_some());
+        assert!(!phone_asked(&seen, idle_poll), "it was already shown");
+        assert_eq!(left(idle_poll + PHONE_GONE_AFTER), None);
+        assert!(phone_asked(&seen, idle_poll + PHONE_GONE_AFTER));
     }
 
     #[test]

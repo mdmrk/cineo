@@ -118,7 +118,7 @@ fn pair(ui: &mut Ui, view: &mut ViewState) {
     }
 }
 
-fn status(now_ms: u64, sync: &SyncState) -> Text {
+pub(crate) fn status(now_ms: u64, sync: &SyncState) -> Text {
     if sync.is_running() {
         return t!("Syncing…");
     }

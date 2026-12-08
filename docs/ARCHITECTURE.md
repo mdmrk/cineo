@@ -112,8 +112,8 @@ The API is blocking; async shells call it off the runtime's worker threads.
 
 ### Sync boundary (ADR-0043)
 
-Sync is optional and off by default. The desktop and Android turn it on in
-Settings → Data. There are no accounts: a random 16-byte sync key, shown as
+Sync is optional and off by default. It is turned on in
+Settings → Sync on the desktop and Settings → Data on Android. There are no accounts: a random 16-byte sync key, shown as
 a 32-character code and a QR code, is the only credential, and everything
 is encrypted on the device before it is sent.
 
@@ -192,7 +192,7 @@ pushed on exit; waiting edits go out on the next start.
 A device shows `cineo:///sync/<code>`, plus `?server=<url>` when its server
 is not the default, as text and as a QR code (`pairing_link`). Opening the
 link (`Route::Sync`), or scanning the QR code with Android's in-app
-scanner, only fills the code and server in Settings → Data; nothing is
+scanner, only fills the code and server in Settings; nothing is
 sent until "Pair" is pressed. Whoever holds the code can read everything
 synced.
 
@@ -208,7 +208,7 @@ synced.
   the pairing at start. Tests: `crates/cineo-core/tests/app_state/sync.rs`,
   against an in-memory server.
 - `cineo-desktop` (built): `settings/sync.rs` shows the sync controls in
-  Settings → Data, the code and its QR code (`pairing_link`, drawn with
+  Settings → Sync, the code and its QR code (`pairing_link`, drawn with
   `qrcode`). Random keys and device ids come from the shell, which turns a
   `SyncRequest` into `EnableSync` or `RotateSyncKey`. The
   `cineo:///sync/<code>` link (`Route::Sync`) only fills the code. Tests:
@@ -471,6 +471,6 @@ See [DEVELOPMENT.md](DEVELOPMENT.md#testing):
 (`app::parse_link`). The desktop shell opens a link given on the command
 line, hands it to an already running window (`instance.rs`), and registers
 the schemes per user on request (`register.rs`). `cineo:///sync/<code>`
-(`Route::Sync`) fills the sync code in Settings → Data
+(`Route::Sync`) fills the sync code in Settings → Sync
 ([Sync boundary](#sync-boundary-adr-0043)). Android has an intent filter
 for the `cineo` scheme and acts only on sync links (`sync_link`).

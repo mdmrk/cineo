@@ -58,7 +58,7 @@ pub(super) fn remote(ui: &mut Ui, state: &State, view: &mut ViewState) {
     );
 }
 
-fn status(listener: &RemoteListener) -> Text {
+pub(crate) fn status(listener: &RemoteListener) -> Text {
     match listener {
         RemoteListener::Off => t!("Starting…"),
         RemoteListener::On { ip: Some(_), port } => t!(

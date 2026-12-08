@@ -103,6 +103,7 @@ pub struct ViewState {
     pub sync_request: Option<SyncRequest>,
     pub remote_listener: RemoteListener,
     pub remote_request: Option<RemoteRequest>,
+    pub phone_connected: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -441,7 +442,7 @@ pub fn follow_link(route: Route, state: &State, view: &mut ViewState) -> Vec<Act
                 .as_ref()
                 .map_or_else(String::new, ToString::to_string);
             view.sync_error = None;
-            view.settings_jump = Some(crate::settings::Section::Data);
+            view.settings_jump = Some(crate::settings::Section::Sync);
             Some(Page::Settings)
         }
         Route::Remote { .. } => {

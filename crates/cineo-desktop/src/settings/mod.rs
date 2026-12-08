@@ -17,10 +17,10 @@ use crate::view::{
 };
 
 mod keyboard;
-mod remote;
+pub(crate) mod remote;
 mod search;
 mod subtitles;
-mod sync;
+pub(crate) mod sync;
 mod widgets;
 
 use keyboard::keyboard;
@@ -38,13 +38,14 @@ pub enum Section {
     Audio,
     Torrents,
     Data,
+    Sync,
     Remote,
     Keyboard,
     About,
 }
 
 impl Section {
-    const ALL: [Self; 10] = [
+    const ALL: [Self; 11] = [
         Self::Interface,
         Self::Player,
         Self::Languages,
@@ -52,6 +53,7 @@ impl Section {
         Self::Audio,
         Self::Torrents,
         Self::Data,
+        Self::Sync,
         Self::Remote,
         Self::Keyboard,
         Self::About,
@@ -66,6 +68,7 @@ impl Section {
             Self::Audio => t!("Audio"),
             Self::Torrents => t!("Torrents"),
             Self::Data => t!("Data"),
+            Self::Sync => t!("Sync"),
             Self::Remote => t!("Remote control"),
             Self::Keyboard => t!("Keyboard"),
             Self::About => t!("About"),
@@ -81,6 +84,7 @@ impl Section {
             Self::Audio => "volume",
             Self::Torrents => "magnet",
             Self::Data => "database",
+            Self::Sync => "cloud",
             Self::Remote => "device-mobile",
             Self::Keyboard => "keyboard",
             Self::About => "info-circle",
@@ -467,11 +471,8 @@ fn body(
                     }
                 },
             );
-            if !search::filtering(ui) {
-                ui.add_space(theme::SECTION_GAP);
-            }
-            sync::sync(ui, state, view, out);
         }
+        Section::Sync => sync::sync(ui, state, view, out),
         Section::Remote => remote::remote(ui, state, view),
         Section::Keyboard => keyboard(ui),
         Section::About => {

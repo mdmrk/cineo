@@ -267,6 +267,13 @@ fn sidebar_items_do_not_overlap_in_the_smallest_window() {
         .into_iter()
         .map(|label| harness.get_by_role_and_label(Role::Button, label).rect())
         .collect();
+    let rects: Vec<_> = rects
+        .into_iter()
+        .chain(
+            ["Sync: Off", "Remote control: Off"]
+                .map(|label| harness.get_by_role_and_label(Role::Button, label).rect()),
+        )
+        .collect();
     for (i, a) in rects.iter().enumerate() {
         for b in &rects[i + 1..] {
             assert!(

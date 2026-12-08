@@ -1,10 +1,11 @@
 use super::icons::{Icon, paint_icon, paint_nav_label};
 use super::widgets::{compact, faint, lerp_color, spinner};
-use super::{Page, ViewState, go};
-use crate::i18n::{Text, t};
+use super::{Page, RemoteListener, ViewState, go};
+use crate::i18n::{Text, pt, t};
 use crate::player::stats::bytes;
+use crate::settings::{self, Section};
 use crate::{brand, theme};
-use cineo_core::app::{Action, State, UpdateFailure, UpdateProgress};
+use cineo_core::app::{Action, State, SyncProblem, UpdateFailure, UpdateProgress};
 use eframe::egui::{
     self, Color32, CornerRadius, Frame, Margin, Mesh, Rect, Response, Role, Sense, Stroke, Ui,
     WidgetInfo, pos2, vec2,
@@ -51,17 +52,18 @@ pub(super) fn sidebar(ui: &mut Ui, state: &State, view: &mut ViewState, out: &mu
                     logo(ui, width, logo_room);
                     let items_top = ui.cursor().min.y;
                     ui.spacing_mut().item_spacing.y = 2.0;
-                    let mut item = |ui: &mut Ui, page: Page| {
-                        let selected = (view.page == page
-                            || (page == Page::Board && view.page == Page::Catalog))
-                            && state.detail.is_none();
-                        if nav_item(ui, page, selected, compact).clicked() {
-                            go(page, state, view, out);
-                        }
-                    };
+                    let item =
+                        |ui: &mut Ui, page: Page, view: &mut ViewState, out: &mut Vec<Action>| {
+                            let selected = (view.page == page
+                                || (page == Page::Board && view.page == Page::Catalog))
+                                && state.detail.is_none();
+                            if nav_item(ui, page, selected, compact).clicked() {
+                                go(page, state, view, out);
+                            }
+                        };
                     for page in Page::ALL {
                         if page != Page::Settings {
-                            item(ui, page);
+                            item(ui, page, view, out);
                         }
                     }
                     measured[0] = ui.cursor().min.y - items_top;
@@ -78,14 +80,12 @@ pub(super) fn sidebar(ui: &mut Ui, state: &State, view: &mut ViewState, out: &mu
                             });
                             ui.add_space(8.0);
                         }
-                        item(ui, Page::Settings);
+                        item(ui, Page::Settings, view, out);
                         ui.add_space(2.0);
-                        let version =
-                            faint(&t!("Cineo v{version}", version = env!("CARGO_PKG_VERSION")));
-                        ui.horizontal(|ui| {
-                            ui.add_space(9.0);
-                            ui.add_visible(!compact, egui::Label::new(version).truncate());
-                        });
+                        if let Some(section) = version_row(ui, state, view, compact) {
+                            go(Page::Settings, state, view, out);
+                            view.settings_jump = Some(section);
+                        }
                         if let Some(latest) = state.available_update() {
                             clicked = update_link(ui, state, latest, compact);
                         }
@@ -102,6 +102,127 @@ pub(super) fn sidebar(ui: &mut Ui, state: &State, view: &mut ViewState, out: &mu
             }
             out.extend(clicked);
         });
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Link {
+    Off,
+    On,
+    Active,
+    Problem,
+}
+
+impl Link {
+    fn color(self) -> Color32 {
+        match self {
+            Self::Off => theme::TEXT_FAINT,
+            Self::On => theme::TEXT_DIM,
+            Self::Active => theme::ACCENT,
+            Self::Problem => theme::WARNING,
+        }
+    }
+}
+
+fn sync_link(state: &State) -> (Link, Text) {
+    let Some(sync) = &state.sync else {
+        return (Link::Off, pt!("feature-off", "Off"));
+    };
+    let link = if sync.is_running() {
+        Link::Active
+    } else {
+        match sync.problem {
+            None | Some(SyncProblem::Busy) => Link::On,
+            Some(SyncProblem::SpaceGone | SyncProblem::Failed(_)) => Link::Problem,
+        }
+    };
+    (link, settings::sync::status(state.now_ms, sync))
+}
+
+fn remote_link(state: &State, view: &ViewState) -> (Link, Text) {
+    if state.remote.host.is_none() {
+        return (Link::Off, pt!("feature-off", "Off"));
+    }
+    let link = match view.remote_listener {
+        RemoteListener::On { .. } if view.phone_connected => {
+            return (Link::Active, t!("Phone connected"));
+        }
+        RemoteListener::Off | RemoteListener::On { ip: Some(_), .. } => Link::On,
+        RemoteListener::On { ip: None, .. } | RemoteListener::Failed(_) => Link::Problem,
+    };
+    (link, settings::remote::status(&view.remote_listener))
+}
+
+const LINK_WIDTH: f32 = 18.0;
+const LINK_ICON: f32 = 15.0;
+
+fn version_row(ui: &mut Ui, state: &State, view: &ViewState, compact: bool) -> Option<Section> {
+    let (sync, sync_status) = sync_link(state);
+    let (remote, remote_status) = remote_link(state, view);
+    let sync_icon = match sync {
+        Link::Off => "cloud-off",
+        Link::On => "cloud",
+        Link::Active => "cloud-up",
+        Link::Problem => "cloud-exclamation",
+    };
+    let remote_icon = match remote {
+        Link::Off => "device-mobile-off",
+        Link::On => "device-mobile",
+        Link::Active => "device-mobile-check",
+        Link::Problem => "device-mobile-exclamation",
+    };
+    let mut open = None;
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 0.0;
+        let height = ui.spacing().interact_size.y;
+        if !compact {
+            let version = faint(&t!("Cineo v{version}", version = env!("CARGO_PKG_VERSION")));
+            let width = ui.available_width() - 2.0 * LINK_WIDTH;
+            ui.allocate_ui_with_layout(
+                vec2(width, height),
+                egui::Layout::left_to_right(egui::Align::Center),
+                |ui| {
+                    ui.set_min_width(width);
+                    ui.add_space(9.0);
+                    ui.add(egui::Label::new(version).truncate());
+                },
+            );
+        }
+        let size = vec2(LINK_WIDTH, height);
+        let sync_label = format!("{}: {sync_status}", t!("Sync"));
+        if link_icon(ui, size, sync_icon, sync.color(), &sync_label).clicked() {
+            open = Some(Section::Sync);
+        }
+        let remote_label = format!("{}: {remote_status}", t!("Remote control"));
+        if link_icon(ui, size, remote_icon, remote.color(), &remote_label).clicked() {
+            open = Some(Section::Remote);
+        }
+    });
+    open
+}
+
+fn link_icon(
+    ui: &mut Ui,
+    size: egui::Vec2,
+    icon: &'static str,
+    color: Color32,
+    label: &str,
+) -> Response {
+    let (rect, response) = ui.allocate_exact_size(size, Sense::click());
+    response.widget_info(|| WidgetInfo::labeled(Role::Button, true, label));
+    if ui.is_rect_visible(rect) {
+        let lit = response.hovered() || response.has_focus();
+        let color = lerp_color(color, theme::TEXT_BRIGHT, if lit { 0.6 } else { 0.0 });
+        paint_icon(
+            ui.painter(),
+            Icon::Named(icon),
+            rect.center(),
+            LINK_ICON,
+            color,
+        );
+    }
+    response
+        .on_hover_cursor(egui::CursorIcon::PointingHand)
+        .on_hover_text(label)
 }
 
 enum UpdateClick {

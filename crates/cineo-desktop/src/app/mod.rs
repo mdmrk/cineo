@@ -560,6 +560,7 @@ impl eframe::App for CineoApp {
             }
         }
         self.publish_remote();
+        self.watch_phone();
         if self.state.addons_loading.is_empty()
             && let Some(link) = self.pending_link.take()
         {

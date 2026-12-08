@@ -169,7 +169,8 @@ mpv never sees an addon subtitle URL. When the user picks an addon subtitle:
 ### Sync (ADR-0043)
 
 The client and both server hosts exist, the Cloudflare Worker is
-deployed, and the desktop and Android turn sync on in Settings → Data.
+deployed. Sync is turned on in Settings → Sync on the desktop and in
+Settings → Data on Android.
 Sync is off by default.
 
 - **Key.** 16 random bytes from `aws_lc_rs::rand`, stored in the private
@@ -465,7 +466,7 @@ in the browser requires a user confirmation and an `http(s)` scheme.
 | Max decoded body                  | 8 MiB                                                                                                                                               |
 | Request timeout / connect timeout | 20 s / 10 s                                                                                                                                         |
 | Max redirects                     | 5, no https→http                                                                                                                                    |
-| Sync                              | Off; turned on in Settings → Data (ADR-0043)                                                                                                        |
+| Sync                              | Off; turned on in Settings (ADR-0043)                                                                                                               |
 | Remote control                    | On (desktop): TCP 18765 on the LAN from the first start, sealed with a random key; off in Settings → Remote control (ADR-0044)                       |
 | mpv                               | libmpv in-window; no user config, scripts or ytdl; argument-array `loadfile` only; http(s) only; forward cache at most 120 s and 512 MiB (ADR-0024) |
 

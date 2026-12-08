@@ -577,7 +577,7 @@ On the desktop and on Android (ADR-0043).
   `stopping_playback_syncs_at_once_and_other_edits_wait_a_minute`,
   `a_quiet_device_still_pulls_every_ten_minutes`). Nothing is pushed on
   exit: edits still waiting go out on the next start.
-- **Settings → Data.** Turn on, pair with a code or a
+- **Desktop, Settings → Sync.** Turn on, pair with a code or a
   `cineo:///sync/<code>` link, choose the server, show the code and its QR
   code, change the key, and turn off with or without deleting the server
   data (`crates/cineo-desktop/tests/ui/sync.rs`;
@@ -764,6 +764,22 @@ local network (ADR-0044). On by default on the desktop.
 - **Not offered.** Finding the computer without sync or the QR code
   (mDNS); more than one computer paired by code. Known
   limitations are in [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md).
+
+### Sync and remote control in the sidebar
+
+- Cineo-only, desktop: two icons next to the version, also in the narrow
+  sidebar, show whether sync and the remote control are off, on, active
+  (syncing; a phone connected) or have a problem. The tooltip says the
+  status, and a click opens Settings → Sync or Settings → Remote control
+  (`the_sidebar_shows_sync_and_opens_its_settings`,
+  `the_sidebar_shows_the_remote_control_and_opens_its_settings`,
+  `sidebar_items_do_not_overlap_in_the_smallest_window`).
+- A busy sync server is not shown as a problem, because Cineo tries again
+  by itself (no test).
+- A phone counts as connected until 12 s after its last request; with
+  nothing playing it asks every 8 s
+  (`a_phone_counts_as_connected_until_it_stops_asking`; not yet tried
+  with a phone).
 
 ### Update notice
 

@@ -9,16 +9,16 @@ use super::*;
 
 const KEY: SyncKey = SyncKey::from_bytes([7; 16]);
 
-fn data_page() -> ViewState {
+fn sync_page() -> ViewState {
     ViewState {
         page: Page::Settings,
-        settings_jump: Some(Section::Data),
+        settings_jump: Some(Section::Sync),
         ..ViewState::default()
     }
 }
 
 fn open(state: State) -> Harness<'static, Ui> {
-    let mut harness = harness(state, data_page());
+    let mut harness = harness(state, sync_page());
     harness.run_steps(30);
     harness
 }
@@ -158,7 +158,7 @@ fn a_sync_link_fills_the_code_and_opens_data_settings() {
     };
     let actions = follow_link(route.clone(), &state, &mut view);
     assert_eq!(view.page, Page::Settings);
-    assert_eq!(view.settings_jump, Some(Section::Data));
+    assert_eq!(view.settings_jump, Some(Section::Sync));
     assert_eq!(view.sync_code, format_code(&KEY));
     assert_eq!(view.sync_server, server.as_str());
     assert_eq!(view.sync_error, None);
@@ -185,4 +185,43 @@ fn a_sync_link_clears_a_settings_search_that_would_hide_pairing() {
             .query_by_label("No setting matches your search.")
             .is_none()
     );
+}
+
+#[test]
+fn the_sidebar_shows_sync_and_opens_its_settings() {
+    use cineo_core::app::{Round, SyncProblem};
+    let with = |change: fn(&mut cineo_core::app::SyncState)| {
+        let mut state = synced();
+        let sync = state.sync.as_mut().unwrap();
+        sync.round = Round::Idle;
+        change(sync);
+        state
+    };
+    for (state, status) in [
+        (State::default(), "Off"),
+        (with(|_| ()), "Not synced yet."),
+        (
+            with(|s| s.round = Round::Pushing { attempt: 1 }),
+            "Syncing…",
+        ),
+        (
+            with(|s| s.problem = Some(SyncProblem::SpaceGone)),
+            "The sync key was changed",
+        ),
+    ] {
+        let mut harness = harness(state, ViewState::default());
+        harness.run_steps(4);
+        harness
+            .get_by_label_contains(&format!("Sync: {status}"))
+            .click();
+        harness.run_steps(30);
+        assert_eq!(harness.state().1.page, Page::Settings);
+        let heading = harness
+            .get_all_by_label("Sync")
+            .map(|node| node.rect())
+            .filter(|rect| rect.min.x > 360.0)
+            .map(|rect| rect.min.y)
+            .fold(f32::INFINITY, f32::min);
+        assert!((0.0..60.0).contains(&heading), "{status}: {heading}");
+    }
 }
