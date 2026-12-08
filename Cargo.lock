@@ -3518,7 +3518,7 @@ dependencies = [
 [[package]]
 name = "librqbit"
 version = "9.1.0"
-source = "git+https://github.com/mdmrk/rqbit?branch=main#984d0a4f1c3bff2817cce3d64597e6c53d22734c"
+source = "git+https://github.com/mdmrk/rqbit?rev=984d0a4f1c3bff2817cce3d64597e6c53d22734c#984d0a4f1c3bff2817cce3d64597e6c53d22734c"
 dependencies = [
  "anyhow",
  "arc-swap",
@@ -3581,7 +3581,7 @@ dependencies = [
 [[package]]
 name = "librqbit-bencode"
 version = "9.1.0"
-source = "git+https://github.com/mdmrk/rqbit?branch=main#984d0a4f1c3bff2817cce3d64597e6c53d22734c"
+source = "git+https://github.com/mdmrk/rqbit?rev=984d0a4f1c3bff2817cce3d64597e6c53d22734c#984d0a4f1c3bff2817cce3d64597e6c53d22734c"
 dependencies = [
  "anyhow",
  "arrayvec",
@@ -3597,7 +3597,7 @@ dependencies = [
 [[package]]
 name = "librqbit-buffers"
 version = "9.1.0"
-source = "git+https://github.com/mdmrk/rqbit?branch=main#984d0a4f1c3bff2817cce3d64597e6c53d22734c"
+source = "git+https://github.com/mdmrk/rqbit?rev=984d0a4f1c3bff2817cce3d64597e6c53d22734c#984d0a4f1c3bff2817cce3d64597e6c53d22734c"
 dependencies = [
  "bytes",
  "librqbit-clone-to-owned",
@@ -3608,7 +3608,7 @@ dependencies = [
 [[package]]
 name = "librqbit-clone-to-owned"
 version = "9.1.0"
-source = "git+https://github.com/mdmrk/rqbit?branch=main#984d0a4f1c3bff2817cce3d64597e6c53d22734c"
+source = "git+https://github.com/mdmrk/rqbit?rev=984d0a4f1c3bff2817cce3d64597e6c53d22734c#984d0a4f1c3bff2817cce3d64597e6c53d22734c"
 dependencies = [
  "bytes",
 ]
@@ -3616,7 +3616,7 @@ dependencies = [
 [[package]]
 name = "librqbit-core"
 version = "9.1.0"
-source = "git+https://github.com/mdmrk/rqbit?branch=main#984d0a4f1c3bff2817cce3d64597e6c53d22734c"
+source = "git+https://github.com/mdmrk/rqbit?rev=984d0a4f1c3bff2817cce3d64597e6c53d22734c#984d0a4f1c3bff2817cce3d64597e6c53d22734c"
 dependencies = [
  "anyhow",
  "bytes",
@@ -3645,7 +3645,7 @@ dependencies = [
 [[package]]
 name = "librqbit-dht"
 version = "9.1.0"
-source = "git+https://github.com/mdmrk/rqbit?branch=main#984d0a4f1c3bff2817cce3d64597e6c53d22734c"
+source = "git+https://github.com/mdmrk/rqbit?rev=984d0a4f1c3bff2817cce3d64597e6c53d22734c#984d0a4f1c3bff2817cce3d64597e6c53d22734c"
 dependencies = [
  "anyhow",
  "backon",
@@ -3692,7 +3692,7 @@ dependencies = [
 [[package]]
 name = "librqbit-lsd"
 version = "9.1.0"
-source = "git+https://github.com/mdmrk/rqbit?branch=main#984d0a4f1c3bff2817cce3d64597e6c53d22734c"
+source = "git+https://github.com/mdmrk/rqbit?rev=984d0a4f1c3bff2817cce3d64597e6c53d22734c#984d0a4f1c3bff2817cce3d64597e6c53d22734c"
 dependencies = [
  "anyhow",
  "atoi",
@@ -3711,7 +3711,7 @@ dependencies = [
 [[package]]
 name = "librqbit-peer-protocol"
 version = "9.1.0"
-source = "git+https://github.com/mdmrk/rqbit?branch=main#984d0a4f1c3bff2817cce3d64597e6c53d22734c"
+source = "git+https://github.com/mdmrk/rqbit?rev=984d0a4f1c3bff2817cce3d64597e6c53d22734c#984d0a4f1c3bff2817cce3d64597e6c53d22734c"
 dependencies = [
  "anyhow",
  "bitvec",
@@ -3731,7 +3731,7 @@ dependencies = [
 [[package]]
 name = "librqbit-sha1-wrapper"
 version = "9.1.0"
-source = "git+https://github.com/mdmrk/rqbit?branch=main#984d0a4f1c3bff2817cce3d64597e6c53d22734c"
+source = "git+https://github.com/mdmrk/rqbit?rev=984d0a4f1c3bff2817cce3d64597e6c53d22734c#984d0a4f1c3bff2817cce3d64597e6c53d22734c"
 dependencies = [
  "assert_cfg",
  "aws-lc-rs",
@@ -3740,7 +3740,7 @@ dependencies = [
 [[package]]
 name = "librqbit-tracker-comms"
 version = "9.1.0"
-source = "git+https://github.com/mdmrk/rqbit?branch=main#984d0a4f1c3bff2817cce3d64597e6c53d22734c"
+source = "git+https://github.com/mdmrk/rqbit?rev=984d0a4f1c3bff2817cce3d64597e6c53d22734c#984d0a4f1c3bff2817cce3d64597e6c53d22734c"
 dependencies = [
  "anyhow",
  "async-stream",
@@ -3768,7 +3768,7 @@ dependencies = [
 [[package]]
 name = "librqbit-upnp"
 version = "9.1.0"
-source = "git+https://github.com/mdmrk/rqbit?branch=main#984d0a4f1c3bff2817cce3d64597e6c53d22734c"
+source = "git+https://github.com/mdmrk/rqbit?rev=984d0a4f1c3bff2817cce3d64597e6c53d22734c#984d0a4f1c3bff2817cce3d64597e6c53d22734c"
 dependencies = [
  "anyhow",
  "bstr",

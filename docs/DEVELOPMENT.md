@@ -521,7 +521,7 @@ current version when adding one.
 | `qrcode` (no default features) | 0.15.0 | Makes the sync QR code in Settings → Sync; the `image`, `svg` and `pic` features are off (desktop, android, ADR-0043) | MIT OR Apache-2.0 |
 | `fast_image_resize` (default features)                                                 | 6.2.0                                                                                                                                  | SIMD downscaling of posters and backdrops (desktop)                                                                                             | MIT/Apache                           |
 | `egui_kittest` (dev, no default features)                                              | 0.38.0 (ADR-0046)                                                                                                                                 | Headless UI tests via AccessKit (desktop)                                                                                                       | MIT/Apache                           |
-| `librqbit` (`rust-tls`, `disable-upload`, no default features)                         | 9.1.0 + our patch, from branch `main` of the [fork](https://github.com/mdmrk/rqbit) (upstream `main` merged with `feat/stream-window`) | BitTorrent session (stream, ADR-0012)                                                                                                           | Apache-2.0                           |
+| `librqbit` (`rust-tls`, `disable-upload`, no default features)                         | 9.1.0 + our patch, pinned to commit `984d0a4f` of the [fork](https://github.com/mdmrk/rqbit)'s `main` (upstream `main` merged with `feat/stream-window`) | BitTorrent session (stream, ADR-0012)                                                                                                           | Apache-2.0                           |
 | `zbus` (`async-io`; no default features; Linux only)                      | 5.19.0, the version `accesskit_unix` uses; `mpris-server` brings zbus 6 beside it (ADR-0046)                                              | Keeps the screen awake during playback over the session D-Bus (desktop)                                                                         | MIT                                  |
 | `fastframe-now-playing` (git, tag; not on crates.io)                                   | v0.20.0 (ADR-0047) | Media keys and the desktop's media controls: MPRIS through `mpris-server` 0.11.0 on Linux, SMTC through `souvlaki` 0.9.3 on Windows, Now Playing through it on macOS (desktop, ADR-0031, ADR-0035) | MIT (`mpris-server`: MPL-2.0)        |
 | `fastframe-instance` (git, tag; not on crates.io) | v0.20.0 (ADR-0047) | Hands a link from a new launch to the running window (desktop, ADR-0032) | MIT |
@@ -575,8 +575,8 @@ other peers" setting. It adds no dependency (`disable-upload = []`); it
 compiles the `SessionOptions::disable_upload` switch, which stops
 advertising pieces and drops a peer that asks for one anyway.
 
-`librqbit` comes from branch `main` of the owner's fork (`[patch.crates-io]`
-in the root `Cargo.toml`, a git source allowed in `.config/deny.toml`,
+`librqbit` comes from a pinned commit (`rev`) on branch `main` of the
+owner's fork (`[patch.crates-io]` in the root `Cargo.toml`, a git source allowed in `.config/deny.toml`,
 ADR-0016): upstream `main` (9.1.0) plus our streaming patches. Those add the
 urgent-piece helpers, the stream window (ADR-0019), the lookahead setter
 (ADR-0023), `SessionOptions.http_proxy_url` and filtering peer addresses by
@@ -586,8 +586,8 @@ seek, the in-flight pieces no stream wants and cancel their requests, and
 take a chunk out of the upload queue when its peer sends `cancel`. Since
 2026-11-19 (`984d0a4f`) closing a stream gives them up too. To
 update: merge
-upstream `main` into the fork's `main`, push, and run
-`cargo update -p librqbit`. Dropping the fork once upstream releases the
+upstream `main` into the fork's `main`, push, set `rev` to the new commit
+and run `scripts/check.sh`. Dropping the fork once upstream releases the
 patch is the goal.
 
 UI polish (2026-10-07): not crates, but bundled assets. `cineo-desktop`
