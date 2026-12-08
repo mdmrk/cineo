@@ -913,8 +913,13 @@ local network (ADR-0044). On by default on the desktop.
 - It is for arm64-v8a only. The same APK has a TV interface for Android TV
   and Google TV (ADR-0049), experimental: never run on a TV or a TV
   emulator (UNKNOWN). With the player's controls hidden, left and right seek, OK
-  pauses, and up and down show the controls; leaving the app pauses
+  pauses, and up and down show the controls; leaving the app pauses,
+  also a video that starts afterwards
+  (`a_device_that_always_pauses_on_leave_ignores_the_setting`),
   and does not enter picture-in-picture; up and down leave a text field.
+  Each home row keeps its place, a detail page and See all return to the
+  card or button they were opened from, and the on-screen keyboard does
+  not cover the page (`TvFocusTest`, with Robolectric).
   It does not ask for the notification permission (`TvTest` covers the key
   maps, TV detection and the manifest). On 2026-12-08 a build forced into
   TV mode ran on the Redmi 9 at 1920x1080 with D-pad keys from `adb`: home,

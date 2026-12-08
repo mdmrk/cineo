@@ -65,7 +65,8 @@ release, so a panicking thread is reported (`the shell thread panicked`)
 and UniFFI turns a panic in a call into a Kotlin exception instead of
 closing the app.
 `./gradlew testDebugUnitTest` runs the Kotlin unit tests in `app/src/test/`
-on the JVM, and `./gradlew lintDebug` runs Android Lint, which fails on
+on the JVM (the first run lets Robolectric download a 220 MB Android 16
+into `~/.m2`), and `./gradlew lintDebug` runs Android Lint, which fails on
 errors and reports warnings in `app/build/reports/`. `-Pcineo.werror`
 turns Kotlin compiler and Lint warnings into errors, like clippy's
 `-D warnings`; only CI passes it, so a warning in F-Droid's build never
@@ -224,7 +225,7 @@ first test needs it.
 | Network integration | `crates/cineo-net/tests/`                    | local mock HTTP server (`wiremock`)                                                                                                | always                             |
 | Persistence         | `crates/cineo-store/tests/`                  | temp-dir SQLite, fixture DBs per schema version                                                                                    | always                             |
 | Player              | `crates/cineo-player/src/` (unit tests)      | pure command, track-list and event-mapping tests; real libmpv tests marked `#[ignore]` (`cargo test -p cineo-player -- --ignored`) | pure: always; real: CI (Linux)      |
-| Android UI logic    | `android/app/src/test/`                      | JUnit 4 on the JVM (`./gradlew testDebugUnitTest`)                                                                                 | always (check (android))           |
+| Android UI logic    | `android/app/src/test/`                      | JUnit 4 and Robolectric on the JVM (`./gradlew testDebugUnitTest`)                                                                 | always (check (android))           |
 
 ### Rules
 

@@ -9,7 +9,7 @@ import android.provider.Settings
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.ListItem
@@ -24,6 +24,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -58,7 +59,7 @@ internal fun PrivateNetwork(title: String, help: String, on: Boolean, onChange: 
     }
     ListItem(
         colors = rowColors,
-        modifier = Modifier.clickable { change(!on) },
+        modifier = Modifier.toggleable(on, role = Role.Switch, onValueChange = change),
         supportingContent = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(help, style = MaterialTheme.typography.bodySmall)
@@ -85,8 +86,7 @@ internal fun PrivateNetwork(title: String, help: String, on: Boolean, onChange: 
         trailingContent = {
             Switch(
                 checked = on,
-                onCheckedChange = change,
-                modifier = Modifier.focusRing(),
+                onCheckedChange = null,
                 colors = SwitchDefaults.colors(checkedTrackColor = Brand.Accent, checkedThumbColor = Brand.OnAccent),
             )
         },

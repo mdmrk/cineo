@@ -1,5 +1,7 @@
 package io.github.mdmrk.cineo.ui
 
+import android.content.Context
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.view.KeyEvent
 import androidx.compose.foundation.IndicationNodeFactory
@@ -7,11 +9,21 @@ import androidx.compose.foundation.interaction.FocusInteraction
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusEventModifierNode
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.FocusState
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -34,6 +46,39 @@ private val RingWidth = 3.dp
 
 fun isTv(uiMode: Int, leanback: Boolean): Boolean =
     leanback || uiMode and Configuration.UI_MODE_TYPE_MASK == Configuration.UI_MODE_TYPE_TELEVISION
+
+fun isTv(context: Context): Boolean =
+    isTv(context.resources.configuration.uiMode, context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK))
+
+internal class FocusMemory(private val last: MutableState<String?>, restoring: Boolean) {
+    private var restore by mutableStateOf(last.value.takeIf { restoring })
+
+    val restoring get() = restore != null
+
+    fun wants(key: String) = restore == key
+
+    fun focused(key: String) {
+        last.value = key
+        restore = null
+    }
+}
+
+@Composable
+internal fun rememberFocusMemory(first: String? = null): FocusMemory {
+    val tv = LocalTv.current
+    val last = rememberSaveable { mutableStateOf(first) }
+    return remember(last) { FocusMemory(last, restoring = tv) }
+}
+
+@Composable
+internal fun rememberRequester(memory: FocusMemory, key: String): FocusRequester {
+    val requester = remember { FocusRequester() }
+    if (memory.wants(key)) LaunchedEffect(Unit) { requester.requestFocus() }
+    return requester
+}
+
+internal fun Modifier.keepFocus(memory: FocusMemory, key: String, requester: FocusRequester): Modifier =
+    this.focusRequester(requester).onFocusChanged { if (it.hasFocus) memory.focused(key) }
 
 @Composable
 internal fun screenEdge(): PaddingValues =

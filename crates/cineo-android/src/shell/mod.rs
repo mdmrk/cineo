@@ -344,7 +344,15 @@ struct Screen {
     art: Option<ArtView>,
     started: bool,
     away: bool,
-    pause_on_leave: bool,
+    when_away: WhenAway,
+}
+
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+enum WhenAway {
+    #[default]
+    Play,
+    Pause,
+    AlwaysPause,
 }
 
 #[derive(Debug)]
@@ -355,6 +363,16 @@ struct Subtitles {
 }
 
 impl Screen {
+    fn pause_on_leave(&mut self, on: bool) {
+        if self.when_away != WhenAway::AlwaysPause {
+            self.when_away = if on { WhenAway::Pause } else { WhenAway::Play };
+        }
+    }
+
+    fn pauses(&self) -> bool {
+        self.away && self.when_away != WhenAway::Play
+    }
+
     fn take_player(&mut self) -> (Option<Box<dyn Playback>>, Option<Subtitles>) {
         self.started = false;
         (self.playback.take(), self.subtitles.take())
@@ -548,12 +566,15 @@ impl Cineo {
         }
         let mut screen = lock(&self.screen);
         screen.away = !visible;
-        if screen.away
+        if screen.pauses()
             && let Some(playback) = &screen.playback
-            && screen.pause_on_leave
         {
             playback.send(PlayerCommand::SetPause(true));
         }
+    }
+
+    pub fn always_pause_on_leave(&self) {
+        lock(&self.screen).when_away = WhenAway::AlwaysPause;
     }
 
     pub fn network_usable(&self, renew: bool) {

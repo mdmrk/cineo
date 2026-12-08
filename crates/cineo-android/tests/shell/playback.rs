@@ -557,6 +557,37 @@ async fn a_video_that_starts_while_the_app_is_away_plays_unless_set_to_pause() {
     });
 }
 
+#[tokio::test(flavor = "multi_thread")]
+async fn a_device_that_always_pauses_on_leave_ignores_the_setting() {
+    let server = MockServer::start().await;
+    let manifest = movie_addon(&server).await;
+    let dir = local_data_dir();
+    let players = Arc::new(FakePlayers::default());
+
+    tokio::task::block_in_place(|| {
+        let (cineo, views) = start_with(dir.path(), &players);
+        cineo.always_pause_on_leave();
+        assert_eq!(wait_for(&views, |_| true).settings.on_leave.value, "pip");
+        open_movie(&cineo, &views, manifest);
+        cineo.app_visible(false);
+        cineo.play(0, 0);
+        wait_for(&views, |v| v.playback.is_some());
+        shell_caught_up(&cineo, &views);
+        assert_eq!(pauses(&players), 1);
+
+        cineo.app_visible(true);
+        cineo.resume_playback();
+        cineo.app_visible(false);
+        shell_caught_up(&cineo, &views);
+        assert_eq!(pauses(&players), 2);
+
+        cineo.stop_playback();
+        play_a_minute_and_close(&players);
+        wait_for(&views, |v| v.playback.is_none());
+        drop(cineo);
+    });
+}
+
 fn binge_streams(file: &str) -> Vec<u8> {
     format!(
         r#"{{"streams":[{{"name":"1080p","url":"https://media.example/{file}.mp4","behaviorHints":{{"bingeGroup":"ex-1080"}}}}]}}"#

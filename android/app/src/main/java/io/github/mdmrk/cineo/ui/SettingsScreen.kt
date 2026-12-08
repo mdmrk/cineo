@@ -2,6 +2,7 @@ package io.github.mdmrk.cineo.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -45,6 +46,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -590,12 +592,11 @@ internal fun SettingRow(
 }
 
 @Composable
-private fun Toggle(title: String, help: String, on: Boolean, onChange: (Boolean) -> Unit) {
-    SettingRow(title, help, Modifier.clickable { onChange(!on) }) {
+internal fun Toggle(title: String, help: String, on: Boolean, onChange: (Boolean) -> Unit) {
+    SettingRow(title, help, Modifier.toggleable(on, role = Role.Switch, onValueChange = onChange)) {
         Switch(
             checked = on,
-            onCheckedChange = onChange,
-            modifier = Modifier.focusRing(),
+            onCheckedChange = null,
             colors = SwitchDefaults.colors(checkedTrackColor = Brand.Accent, checkedThumbColor = Brand.OnAccent),
         )
     }

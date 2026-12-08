@@ -7,6 +7,7 @@ import io.github.mdmrk.cineo.rust.AppView
 import io.github.mdmrk.cineo.rust.Cineo
 import io.github.mdmrk.cineo.rust.StartException
 import io.github.mdmrk.cineo.rust.StateListener
+import io.github.mdmrk.cineo.ui.isTv
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -33,6 +34,7 @@ class CineoApplication : Application() {
             Native.init(this)
             try {
                 val cineo = Cineo(filesDir.resolve("data").path, cacheDir.path, subtitleFontDir().path, Views(views))
+                if (isTv(this)) cineo.alwaysPauseOnLeave()
                 Started.Running(cineo, Player(cineo, view, scope))
             } catch (e: StartException) {
                 Started.Failed(e.message.orEmpty())

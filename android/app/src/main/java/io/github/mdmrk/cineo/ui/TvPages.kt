@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fitInside
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
@@ -29,6 +30,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.WindowInsetsRulers
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -87,7 +89,7 @@ fun TvPages(page: Page, onPage: (Page) -> Unit, syncProblem: Boolean, content: @
                 }
             }
         }
-        Box(Modifier.weight(1f).fillMaxHeight().padding(end = TvEdgeX - 16.dp)) {
+        Box(Modifier.weight(1f).fillMaxHeight().padding(end = TvEdgeX - 16.dp).fitInside(WindowInsetsRulers.Ime.current)) {
             content(PaddingValues(vertical = TvEdgeY))
         }
     }

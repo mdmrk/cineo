@@ -838,8 +838,8 @@ Format:
   5.1 sound on a TV are UNKNOWN. Search, Catalog, Library, Addons and
   Settings are the phone's pages, where sliders and some menus show only
   Material's faint focus. The TV detail page has no stream
-  filters. A torrent still connecting when the app is left can start
-  playing in the background. A phone that already syncs cannot pair a TV
+  filters. "When leaving the app" is still in Settings, where it does
+  nothing on a TV. A phone that already syncs cannot pair a TV
   by scanning it: the TV needs the code typed in.
 - Why: no TV device to test on (ADR-0049).
 - Instead: the TV interface is listed as experimental.

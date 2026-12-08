@@ -111,9 +111,7 @@ class MainActivity : ComponentActivity() {
 
     private val cineo get() = (application as CineoApplication).cineo
 
-    private val tv by lazy {
-        isTv(resources.configuration.uiMode, packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK))
-    }
+    private val tv by lazy { isTv(this) }
 
     private var inPip by mutableStateOf(false)
     private var pendingSync by mutableStateOf<SyncLinkView?>(null)
@@ -169,7 +167,6 @@ class MainActivity : ComponentActivity() {
         network.stop()
         if (!isChangingConfigurations) {
             cineo?.appVisible(false)
-            if (tv) (application as CineoApplication).player?.takeIf { it.status.value != null }?.pause()
         }
         super.onStop()
     }

@@ -200,7 +200,8 @@ impl Shell {
                     auto: request.settings.subtitle_languages().collect(),
                 };
                 let mut screen = lock(&self.screen);
-                if screen.away && self.state.settings.on_leave == OnLeave::Pause {
+                screen.pause_on_leave(self.state.settings.on_leave == OnLeave::Pause);
+                if screen.pauses() {
                     playback.send(PlayerCommand::SetPause(true));
                 }
                 screen.subtitles = Some(subtitles);
@@ -301,7 +302,7 @@ impl Shell {
         super::set_remote(&self.remote, self.state.remote.computer().map(|c| c.peer));
         let (playing, finished) = {
             let mut screen = lock(&self.screen);
-            screen.pause_on_leave = self.state.settings.on_leave == OnLeave::Pause;
+            screen.pause_on_leave(self.state.settings.on_leave == OnLeave::Pause);
             let finished = if self.state.playing.is_none() {
                 screen.art = None;
                 screen.take_player()

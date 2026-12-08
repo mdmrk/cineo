@@ -33,6 +33,7 @@ import io.github.mdmrk.cineo.rust.CatalogView
 import io.github.mdmrk.cineo.rust.PosterView
 
 private const val LOAD_MORE_WITHIN = 6
+private const val BACK = "back"
 
 @Composable
 fun CatalogScreen(
@@ -45,6 +46,7 @@ fun CatalogScreen(
     padding: PaddingValues,
 ) {
     val grid = rememberLazyGridState()
+    val memory = rememberFocusMemory(first = BACK)
     val nearEnd by remember {
         derivedStateOf {
             val info = grid.layoutInfo
@@ -71,7 +73,7 @@ fun CatalogScreen(
         item(key = "header", span = { GridItemSpan(maxLineSpan) }, contentType = "header") {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(modifier = Modifier.focusRing(), onClick = onBack) {
+                    IconButton(modifier = Modifier.keepFocus(memory, BACK, rememberRequester(memory, BACK)).focusRing(), onClick = onBack) {
                         CineoIcon(Icon.ARROW_LEFT, tint = Brand.TextBright, label = stringResource(R.string.back))
                     }
                     Column(Modifier.weight(1f)) {
@@ -89,7 +91,10 @@ fun CatalogScreen(
                 catalog.problem?.let { Text(problemText(it), color = Brand.Danger, style = MaterialTheme.typography.bodySmall) }
             }
         }
-        items(catalog.items, key = { it.id }, contentType = { "poster" }) { PosterCard(it, images, onOpen, CardWidth) }
+        items(catalog.items, key = { it.id }, contentType = { "poster" }) {
+            val key = "item/${it.id}"
+            Box(Modifier.keepFocus(memory, key, rememberRequester(memory, key))) { PosterCard(it, images, onOpen, CardWidth) }
+        }
         if (catalog.loading) {
             item(key = "loading", span = { GridItemSpan(maxLineSpan) }, contentType = "loading") {
                 Box(Modifier.fillMaxWidth().height(if (catalog.items.isEmpty()) 240.dp else 64.dp), contentAlignment = Alignment.Center) {

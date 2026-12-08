@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,12 +29,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -67,7 +68,7 @@ private fun hero(item: PosterView) = Hero(
     background = item.background,
 )
 
-private class CardFocus(val restore: String?, val onFocus: (String, Hero?) -> Unit)
+private class CardFocus(val memory: FocusMemory, val onHero: (Hero) -> Unit)
 
 @OptIn(ExperimentalFoundationApi::class)
 private object JustIntoView : BringIntoViewSpec
@@ -89,21 +90,14 @@ fun TvHomeScreen(
 ) {
     val titlePx = with(LocalDensity.current) { RowTitleHeight.toPx() }
     val rowToTop = remember(titlePx) { RowToTop(titlePx) }
-    var focused by rememberSaveable { mutableStateOf<String?>(null) }
-    var restore by remember { mutableStateOf(focused) }
+    val memory = rememberFocusMemory()
     var latest by remember { mutableStateOf<Hero?>(null) }
     var shown by remember { mutableStateOf<Hero?>(null) }
     LaunchedEffect(latest) {
         delay(HERO_DELAY_MS)
         shown = latest
     }
-    val focus = remember(restore) {
-        CardFocus(restore) { key, hero ->
-            focused = key
-            restore = null
-            if (hero != null) latest = hero
-        }
-    }
+    val focus = remember(memory) { CardFocus(memory) { latest = it } }
     Column(Modifier.fillMaxSize()) {
         HeroPanel(shown ?: view?.featured?.let(::hero), images)
         CompositionLocalProvider(LocalBringIntoViewSpec provides rowToTop) {
@@ -115,8 +109,8 @@ fun TvHomeScreen(
                 val resume = view?.continueWatching.orEmpty()
                 if (resume.isNotEmpty()) {
                     item(key = "continue", contentType = "row") {
-                        TvRow(stringResource(R.string.continue_watching)) {
-                            items(resume, key = { it.id }, contentType = { "card" }) { item ->
+                        TvRow(stringResource(R.string.continue_watching), memory) { first ->
+                            itemsIndexed(resume, key = { _, item -> item.id }, contentType = { _, _ -> "card" }) { index, item ->
                                 TvCard(
                                     key = "continue/${item.id}",
                                     hero = Hero(item.name),
@@ -125,6 +119,7 @@ fun TvHomeScreen(
                                     progress = item.progress,
                                     images = images,
                                     focus = focus,
+                                    modifier = if (index == 0) Modifier.focusRequester(first) else Modifier,
                                 ) { library.open(item) }
                             }
                         }
@@ -154,14 +149,14 @@ fun TvHomeScreen(
 @Composable
 private fun BoardRow(row: RowView, images: Images, focus: CardFocus, onOpen: (PosterView) -> Unit, onSeeAll: () -> Unit) {
     val seeAll = stringResource(R.string.see_all)
-    TvRow(catalogTitle(row)) {
+    TvRow(catalogTitle(row), focus.memory) { first ->
         when (val content = row.items) {
             is RowItems.Loading -> items(6, contentType = { "loading" }) {
                 Placeholder(Modifier.width(CardWidth).aspectRatio(2f / 3f))
             }
             is RowItems.Failed -> item(key = "failed", contentType = "failed") { ErrorText(problemText(content.problem)) }
             is RowItems.Ready -> {
-                items(content.items, key = { "item/${it.id}" }, contentType = { "card" }) { item ->
+                itemsIndexed(content.items, key = { _, item -> "item/${item.id}" }, contentType = { _, _ -> "card" }) { index, item ->
                     TvCard(
                         key = "${row.key}/${item.id}",
                         hero = hero(item),
@@ -174,12 +169,14 @@ private fun BoardRow(row: RowView, images: Images, focus: CardFocus, onOpen: (Po
                         progress = 0f,
                         images = images,
                         focus = focus,
+                        modifier = if (index == 0) Modifier.focusRequester(first) else Modifier,
                     ) { onOpen(item) }
                 }
                 item(key = "see-all", contentType = "see-all") {
+                    val key = "${row.key}/see-all"
                     SecondaryButton(
                         onClick = onSeeAll,
-                        modifier = Modifier.onFocusChanged { if (it.isFocused) focus.onFocus("${row.key}/see-all", null) },
+                        modifier = Modifier.keepFocus(focus.memory, key, rememberRequester(focus.memory, key)),
                     ) { Text(seeAll) }
                 }
             }
@@ -189,7 +186,8 @@ private fun BoardRow(row: RowView, images: Images, focus: CardFocus, onOpen: (Po
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun TvRow(title: String, content: LazyListScope.() -> Unit) {
+private fun TvRow(title: String, memory: FocusMemory, content: LazyListScope.(first: FocusRequester) -> Unit) {
+    val first = remember { FocusRequester() }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             title,
@@ -199,11 +197,11 @@ private fun TvRow(title: String, content: LazyListScope.() -> Unit) {
         )
         CompositionLocalProvider(LocalBringIntoViewSpec provides JustIntoView) {
             LazyRow(
+                modifier = if (memory.restoring) Modifier else Modifier.focusRestorer(first),
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                content = content,
-            )
+            ) { content(first) }
         }
     }
 }
@@ -217,17 +215,17 @@ private fun TvCard(
     progress: Float,
     images: Images,
     focus: CardFocus,
+    modifier: Modifier,
     onClick: () -> Unit,
 ) {
-    val requester = remember { FocusRequester() }
+    val requester = rememberRequester(focus.memory, key)
     val interaction = remember { MutableInteractionSource() }
     val width = if (ratio > 1f) CardWidth * 1.8f else CardWidth
-    if (focus.restore == key) LaunchedEffect(Unit) { requester.requestFocus() }
     Box(
-        Modifier
+        modifier
             .width(width)
-            .focusRequester(requester)
-            .onFocusChanged { if (it.isFocused) focus.onFocus(key, hero) }
+            .keepFocus(focus.memory, key, requester)
+            .onFocusChanged { if (it.isFocused) focus.onHero(hero) }
             .pressable(interaction, onClick),
     ) {
         Artwork(hero.name, poster, images, width, Modifier.aspectRatio(ratio))
