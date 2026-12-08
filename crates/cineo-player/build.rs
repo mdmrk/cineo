@@ -488,6 +488,10 @@ fn main() -> Result {
     lock.lock()?;
     let built_by = out.join("built-by.rs");
     if fs::read_to_string(&built_by).ok().as_deref() != Some(include_str!("build.rs")) {
+        // A build that fails must not leave the stamp of the one it replaces.
+        if built_by.exists() {
+            fs::remove_file(&built_by)?;
+        }
         build(&out, &os, &arch)?;
         fs::write(&built_by, include_str!("build.rs"))?;
     }
