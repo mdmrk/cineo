@@ -1,5 +1,6 @@
 package io.github.mdmrk.cineo
 
+import io.github.mdmrk.cineo.ui.LocalTv
 import io.github.mdmrk.cineo.ui.isTv
 import io.github.mdmrk.cineo.ui.TvPages
 import io.github.mdmrk.cineo.ui.TvHomeScreen
@@ -85,10 +86,11 @@ private const val CATALOG_STATE = "catalog"
 @Composable
 private fun PlaybackForeground(active: Boolean) {
     val context = LocalContext.current
+    val tv = LocalTv.current
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     LaunchedEffect(active) {
         if (active) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (!tv && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
                     PackageManager.PERMISSION_GRANTED
                 val asked = withContext(Dispatchers.IO) { PlaybackNotificationAsk.asked(context) }
@@ -242,7 +244,7 @@ class MainActivity : ComponentActivity() {
                         LaunchedEffect(inPip, playback == null && connecting == null) {
                             if (inPip && playback == null && connecting == null) moveTaskToBack(true)
                         }
-                        UpdateNotification(current?.update, canAsk = playback == null && connecting == null)
+                        UpdateNotification(current?.update, canAsk = !tv && playback == null && connecting == null)
                         when {
                             playback != null -> PlayerScreen(
                                 playback = playback,
@@ -251,7 +253,7 @@ class MainActivity : ComponentActivity() {
                                 cineo = cineo,
                                 player = player,
                                 inPip = inPip,
-                                pipOnLeave = current.settings.onLeave.value == "pip",
+                                pipOnLeave = !tv && current.settings.onLeave.value == "pip",
                                 onPip = ::pictureInPicture,
                             )
                             connecting != null -> ConnectingScreen(connecting, current.torrent, images, cineo::stopPlayback)

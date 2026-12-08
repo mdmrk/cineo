@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusEventModifierNode
 import androidx.compose.ui.focus.FocusState
 import androidx.compose.ui.geometry.CornerRadius
@@ -38,7 +39,7 @@ fun isTv(uiMode: Int, leanback: Boolean): Boolean =
 internal fun screenEdge(): PaddingValues =
     if (LocalTv.current) PaddingValues(horizontal = TvEdgeX, vertical = TvEdgeY) else PaddingValues(0.dp)
 
-internal enum class PlayerKey { SEEK_BACK, SEEK_FORWARD, TOGGLE, SHOW }
+internal enum class PlayerKey { SEEK_BACK, SEEK_FORWARD, TOGGLE, SHOW, HIDE }
 
 internal fun playerKey(code: Int, controls: Boolean, seeking: Boolean): PlayerKey? = when (code) {
     KeyEvent.KEYCODE_DPAD_LEFT -> PlayerKey.SEEK_BACK.takeIf { seeking || !controls }
@@ -46,6 +47,15 @@ internal fun playerKey(code: Int, controls: Boolean, seeking: Boolean): PlayerKe
     KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER ->
         PlayerKey.TOGGLE.takeIf { !controls }
     KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> PlayerKey.SHOW.takeIf { !controls }
+    KeyEvent.KEYCODE_BACK -> PlayerKey.HIDE.takeIf { controls }
+    else -> null
+}
+
+internal fun fieldExit(code: Int, empty: Boolean): FocusDirection? = when (code) {
+    KeyEvent.KEYCODE_DPAD_UP -> FocusDirection.Up
+    KeyEvent.KEYCODE_DPAD_DOWN -> FocusDirection.Down
+    KeyEvent.KEYCODE_DPAD_LEFT -> FocusDirection.Left.takeIf { empty }
+    KeyEvent.KEYCODE_DPAD_RIGHT -> FocusDirection.Right.takeIf { empty }
     else -> null
 }
 

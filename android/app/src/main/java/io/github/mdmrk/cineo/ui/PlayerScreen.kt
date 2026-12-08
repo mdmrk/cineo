@@ -168,6 +168,7 @@ fun PlayerScreen(
                 }
                 PlayerKey.TOGGLE -> if (!down) player.togglePause()
                 PlayerKey.SHOW -> if (!down) controls = true
+                PlayerKey.HIDE -> if (!down) controls = false
             }
             true
         }

@@ -911,12 +911,15 @@ local network (ADR-0044). On by default on the desktop.
   2026-11-05 it carries no libmpv source, which `libmpv.md` names upstream,
   and is about 23 MB.
 - It is for arm64-v8a only. The same APK has a TV interface for Android TV
-  and Google TV (ADR-0049), experimental: never run on a TV or an emulator
-  (UNKNOWN). With the player's controls hidden, left and right seek, OK
+  and Google TV (ADR-0049), experimental: never run on a TV or a TV
+  emulator (UNKNOWN). With the player's controls hidden, left and right seek, OK
   pauses, and up and down show the controls; leaving the app pauses
-  (`TvTest` covers the key map, TV detection and the manifest only; moving
-  through home, a series page and the player with a D-pad worked in a
-  throwaway Robolectric test on 2026-12-08, with no video).
+  and does not enter picture-in-picture; up and down leave a text field.
+  It does not ask for the notification permission (`TvTest` covers the key
+  maps, TV detection and the manifest). On 2026-12-08 a build forced into
+  TV mode ran on the Redmi 9 at 1920x1080 with D-pad keys from `adb`: home,
+  search, addon install, a series page, and a 1080p H.264 video with pause,
+  seeking, menus, Back and Home.
 - It installs from the GitHub release, with no store.
 - CI checks that the APK holds libmpv, FFmpeg and `libmpv.md` with matching
   hashes, passes `apksigner verify` and is signed with the key the F-Droid

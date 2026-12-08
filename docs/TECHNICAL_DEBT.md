@@ -834,7 +834,7 @@ Format:
   [TvPages.kt](../android/app/src/main/java/io/github/mdmrk/cineo/ui/TvPages.kt),
   [TvHomeScreen.kt](../android/app/src/main/java/io/github/mdmrk/cineo/ui/TvHomeScreen.kt),
   [TvDetailScreen.kt](../android/app/src/main/java/io/github/mdmrk/cineo/ui/TvDetailScreen.kt)
-- Gap: the on-screen keyboard, 4K, HDR, 10-bit video and
+- Gap: a real remote, the TV on-screen keyboard, 4K, HDR, 10-bit video and
   5.1 sound on a TV are UNKNOWN. Search, Catalog, Library, Addons and
   Settings are the phone's pages, where some buttons, switches and menus
   show only Material's faint focus. The TV detail page has no stream

@@ -35,6 +35,10 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
@@ -209,10 +213,16 @@ fun CineoField(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
 ) {
+    val focus = LocalFocusManager.current
+    val exits = if (!LocalTv.current) Modifier else Modifier.focusRing().onPreviewKeyEvent { event ->
+        val exit = fieldExit(event.nativeKeyEvent.keyCode, value.isEmpty()) ?: return@onPreviewKeyEvent false
+        if (event.type == KeyEventType.KeyDown) focus.moveFocus(exit)
+        true
+    }
     TextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier,
+        modifier = modifier.then(exits),
         singleLine = true,
         shape = Brand.Shape,
         placeholder = { Text(placeholder, color = Brand.TextFaint, maxLines = 1) },

@@ -2,6 +2,7 @@ package io.github.mdmrk.cineo.ui
 
 import android.content.res.Configuration
 import android.view.KeyEvent
+import androidx.compose.ui.focus.FocusDirection
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -35,6 +36,18 @@ class TvTest {
         assertNull(playerKey(KeyEvent.KEYCODE_DPAD_LEFT, controls = true, seeking = false))
         assertNull(playerKey(KeyEvent.KEYCODE_DPAD_CENTER, controls = true, seeking = false))
         assertEquals(PlayerKey.SEEK_BACK, playerKey(KeyEvent.KEYCODE_DPAD_LEFT, controls = true, seeking = true))
+        assertEquals(PlayerKey.HIDE, playerKey(KeyEvent.KEYCODE_BACK, controls = true, seeking = false))
+    }
+
+    @Test
+    fun theRemoteCanLeaveATextField() {
+        for (empty in listOf(true, false)) {
+            assertEquals(FocusDirection.Up, fieldExit(KeyEvent.KEYCODE_DPAD_UP, empty))
+            assertEquals(FocusDirection.Down, fieldExit(KeyEvent.KEYCODE_DPAD_DOWN, empty))
+            assertNull(fieldExit(KeyEvent.KEYCODE_DPAD_CENTER, empty))
+        }
+        assertEquals(FocusDirection.Left, fieldExit(KeyEvent.KEYCODE_DPAD_LEFT, empty = true))
+        assertNull(fieldExit(KeyEvent.KEYCODE_DPAD_LEFT, empty = false))
     }
 
     @Test

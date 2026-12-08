@@ -33,7 +33,8 @@ Option 1.
   navigation, home page, detail page and player keys. Search, Catalog,
   Library, Addons and Settings are the phone's pages with a focus ring.
 - Plain Compose with our own focus ring; no `androidx.tv` dependency.
-- Leaving the app on a TV pauses the video, whatever "on leave" says.
+- Leaving the app on a TV pauses the video, whatever "on leave" says,
+  and there is no picture-in-picture.
 - The player stays mpv with the phone's options, and the APK stays
   arm64-v8a, until someone can test on a device.
 
