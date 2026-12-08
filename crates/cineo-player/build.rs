@@ -414,6 +414,12 @@ const EDITS: &[(&str, &str, &str)] = &[
         "#if !HAVE_DXGI_DEBUG_D3D11",
         "#if 0",
     ),
+    // Its Direct3D 11 video filter needs this file even without that output.
+    (
+        "mpv-0.42.0/meson.build",
+        "or (features['vulkan'] and win32)\n    sources += files('video/out/gpu/d3d11_helpers.c')",
+        "or win32\n    sources += files('video/out/gpu/d3d11_helpers.c')",
+    ),
     // On macOS mpv calls code that only exists when it is built with Swift.
     (
         "mpv-0.42.0/meson.build",
