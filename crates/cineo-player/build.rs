@@ -1,6 +1,3 @@
-//! Builds libmpv into `target/libmpv/<target>` and links it, except on Android
-//! (`scripts/build-libmpv-android.sh`).
-
 use std::error::Error;
 use std::fs::{self, File};
 use std::path::{Path, PathBuf};
@@ -393,20 +390,16 @@ meson.override_dependency('ffnvcodec', declare_dependency(include_directories: '
 ";
 
 const EDITS: &[(&str, &str, &str)] = &[
-    // The Meson port refuses OpenSSL 3 in LGPL-2.1 builds too; only GPL-2 ones
-    // conflict with it.
     (
         "ffmpeg/meson.build",
         "not get_option('version3').disabled() or get_option('gpl').disabled() or not get_option('nonfree').disabled()",
         "not get_option('gpl').disabled() and get_option('version3').disabled() and get_option('nonfree').disabled()",
     ),
-    // mpv's Direct3D 11 video filter needs this file even without that output.
     (
         "mpv-0.42.0/meson.build",
         "or (features['vulkan'] and win32)\n    sources += files('video/out/gpu/d3d11_helpers.c')",
         "or win32\n    sources += files('video/out/gpu/d3d11_helpers.c')",
     ),
-    // On macOS mpv calls code that only exists when it is built with Swift.
     (
         "mpv-0.42.0/meson.build",
         "'osdep/mac/app_bridge.m',\n                     'player/clipboard/clipboard-mac.m')",
@@ -478,8 +471,6 @@ fn main() -> Result {
         }
         build(&out, &os, &arch)?;
         fs::write(&built_by, include_str!("build.rs"))?;
-        // Cargo runs this again when the stamp is gone, but a new one must not
-        // look like a change.
         File::options()
             .write(true)
             .open(&built_by)?
@@ -498,8 +489,6 @@ fn main() -> Result {
         println!("cargo:rustc-link-lib={name}");
     }
     if os == "macos" {
-        // FFmpeg checks the macOS version with a function of Clang's runtime.
-        // Rust's own copy of it does not survive LTO.
         let clang = run(Command::new("clang").arg("-print-resource-dir"))?;
         println!("cargo:rustc-link-search=native={clang}/lib/darwin");
         for name in MACOS {
@@ -519,8 +508,6 @@ fn build(out: &Path, os: &str, arch: &str) -> Result {
         run(Command::new("nasm").arg("-v"))?;
     }
 
-    // Meson sees only these packages, so whatever else is installed cannot
-    // change the build.
     let pkgconfig = out.join("pkgconfig");
     fs::create_dir(&pkgconfig)?;
     for (package, _) in LINUX.iter().filter(|_| os == "linux") {
@@ -596,8 +583,6 @@ fn build(out: &Path, os: &str, arch: &str) -> Result {
         .args(["-Db_staticpic=true", "--wrap-mode=nodownload"])
         .arg(format!("--force-fallback-for={}", names.join(",")))
         .args(OPTIONS);
-    // The same CPU level as the Rust code (`.cargo/config.toml`). Clang may be
-    // older than the one Visual Studio's C++ library asks for.
     let cpu = if arch == "x86_64" {
         "'-march=x86-64-v2',"
     } else {
@@ -678,8 +663,6 @@ fn build(out: &Path, os: &str, arch: &str) -> Result {
     Ok(())
 }
 
-/// Joins the archives into one object in which only mpv's functions are
-/// visible, so its FreeType, OpenSSL and zlib cannot clash with the system's.
 fn join_linux(out: &Path, library: &Path, mut archives: Vec<PathBuf>) -> Result {
     for (compiler, name) in [("c++", "libstdc++.a"), ("cc", "libatomic.a")] {
         let path = run(Command::new(compiler).arg(format!("-print-file-name={name}")))?;

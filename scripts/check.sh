@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Everything CI checks on this platform, except Android. --quick stops after the tests.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 workspace=(--workspace --locked)
