@@ -586,7 +586,11 @@ On the desktop and on Android (ADR-0043).
   `turning_sync_off_forgets_it_and_can_delete_the_server_data`). After a
   key change, the other devices stop with a message until they are paired
   again (`a_deleted_space_pauses_sync_until_it_is_paired_again`).
-- **Android.** The same controls in Settings → Data. Two phones share
+- **Android.** The same controls in Settings → Sync. A dot on the
+  Settings tab warns when the last sync failed or the key was changed on
+  another device, until a sync works; a busy server shows no dot
+  (`a_sync_problem_shows_until_a_sync_works_but_a_busy_server_does_not`
+  tests when; the dot itself is not yet seen on a device). Two phones share
   their library and settings through a sync server, a phone pulls when it
   comes to the foreground, and the pairing survives a restart
   (`two_phones_share_their_library_and_settings_through_the_sync_server`);
@@ -596,7 +600,8 @@ On the desktop and on Android (ADR-0043).
   (`a_bad_code_or_an_insecure_server_turns_nothing_on`). A `cineo:///sync/`
   link fills the code and opens Settings
   (`a_sync_link_gives_its_code_and_server`; on the Redmi 9 a link sent
-  with `adb` opened Settings → Data with the code filled in, 2026-11-27).
+  with `adb` opened the sync settings, then in Settings → Data, with the code filled
+  in, 2026-11-27).
   A link is taken once: when Android recreates the app's screen, the link
   that opened it is not filled in again (`aRecreatedActivityDoesNotTakeItsLaunchLinkAgain`).
   A link opened from another app, such as a browser, goes to the screen

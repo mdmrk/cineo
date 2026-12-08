@@ -292,6 +292,7 @@
     <string name="sync_minutes_ago">%1$d 分前に同期しました。</string>
     <string name="sync_key_changed">同期キーが別のデバイスで変更されました。同期をオフにしてから、新しいコードでペアリングしてください。</string>
     <string name="sync_busy">同期サーバーが混雑しています。Cineo が再試行します。</string>
+    <string name="sync_problem">同期に問題があります</string>
     <string name="sync_failed">前回の同期に失敗しました: %1$s。</string>
     <string name="sync_failed_insecure">サーバーは https を使う必要があります</string>
     <string name="sync_failed_unreachable">サーバーに接続できませんでした</string>

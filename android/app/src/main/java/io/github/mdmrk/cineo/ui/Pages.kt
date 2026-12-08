@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -24,6 +26,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import io.github.mdmrk.cineo.R
 
 enum class Page(val label: Int, val icon: Icon) {
@@ -38,6 +42,7 @@ enum class Page(val label: Int, val icon: Icon) {
 fun Pages(
     page: Page,
     onPage: (Page) -> Unit,
+    syncProblem: Boolean = false,
     bar: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
@@ -49,10 +54,16 @@ fun Pages(
             NavigationBar(containerColor = Brand.Panel) {
                 Page.entries.forEach { entry ->
                     val selected = entry == page
+                    val problem = if (syncProblem && entry == Page.SETTINGS) stringResource(R.string.sync_problem) else null
                     NavigationBarItem(
                         selected = selected,
                         onClick = { onPage(entry) },
-                        icon = { CineoIcon(entry.icon, filled = selected) },
+                        modifier = if (problem != null) Modifier.semantics { stateDescription = problem } else Modifier,
+                        icon = {
+                            BadgedBox(badge = { if (problem != null) Badge(containerColor = Brand.Warning) }) {
+                                CineoIcon(entry.icon, filled = selected)
+                            }
+                        },
                         label = { Text(stringResource(entry.label), style = MaterialTheme.typography.labelSmall) },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = Brand.TextBright,

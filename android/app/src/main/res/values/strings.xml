@@ -296,6 +296,7 @@
     <string name="sync_minutes_ago">Synced %1$d min ago.</string>
     <string name="sync_key_changed">The sync key was changed on another device. Turn sync off, then pair with the new code.</string>
     <string name="sync_busy">The sync server is busy. Cineo will try again.</string>
+    <string name="sync_problem">Sync problem</string>
     <string name="sync_failed">The last sync failed: %1$s.</string>
     <string name="sync_failed_insecure">the server must use https</string>
     <string name="sync_failed_unreachable">the server could not be reached</string>

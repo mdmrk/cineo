@@ -292,6 +292,7 @@
     <string name="sync_minutes_ago">%1$d 分钟前已同步。</string>
     <string name="sync_key_changed">同步密钥已在另一台设备上更换。请关闭同步，然后使用新代码配对。</string>
     <string name="sync_busy">同步服务器繁忙。Cineo 稍后会重试。</string>
+    <string name="sync_problem">同步出现问题</string>
     <string name="sync_failed">上次同步失败：%1$s。</string>
     <string name="sync_failed_insecure">服务器必须使用 https</string>
     <string name="sync_failed_unreachable">无法连接服务器</string>

@@ -296,6 +296,7 @@
     <string name="sync_minutes_ago">Synchronisé il y a %1$d min.</string>
     <string name="sync_key_changed">La clé de synchronisation a été changée sur un autre appareil. Désactivez la synchronisation, puis associez cet appareil au nouveau code.</string>
     <string name="sync_busy">Le serveur de synchronisation est occupé. Cineo réessaiera.</string>
+    <string name="sync_problem">Problème de synchronisation</string>
     <string name="sync_failed">La dernière synchronisation a échoué : %1$s.</string>
     <string name="sync_failed_insecure">le serveur doit utiliser https</string>
     <string name="sync_failed_unreachable">le serveur est injoignable</string>

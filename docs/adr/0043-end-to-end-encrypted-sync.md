@@ -543,9 +543,8 @@ database.
    which fills the code and opens Settings → Data so that pairing still
    takes a click); **6c** status and debt docs (done: "Account / cloud
    sync" is Partial, desktop only).
-   Amended 2026-12-08 by the owner: on the desktop the controls move to
-   their own section, Settings → Sync, which the link also opens; Android
-   keeps them in Settings → Data.
+   Amended 2026-12-08 by the owner: the controls move to their own
+   section, Settings → Sync, on the desktop and Android; the link opens it.
 7. Android: the same screen, the intent filter for `cineo:///sync`, and
    pull on foreground. (Done 2026-11-27: the controls in Settings → Data,
    an intent filter for the `cineo` scheme whose sync links fill the code,

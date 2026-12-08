@@ -296,6 +296,7 @@
     <string name="sync_minutes_ago">Sincronizzato %1$d min fa.</string>
     <string name="sync_key_changed">La chiave di sincronizzazione è stata cambiata su un altro dispositivo. Disattiva la sincronizzazione, poi associa il dispositivo al nuovo codice.</string>
     <string name="sync_busy">Il server di sincronizzazione è occupato. Cineo riproverà.</string>
+    <string name="sync_problem">Problema di sincronizzazione</string>
     <string name="sync_failed">L\'ultima sincronizzazione non è riuscita: %1$s.</string>
     <string name="sync_failed_insecure">il server deve usare https</string>
     <string name="sync_failed_unreachable">impossibile raggiungere il server</string>

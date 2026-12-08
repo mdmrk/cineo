@@ -83,8 +83,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 private val GroupShape = Brand.Shape
-private const val DATA_ITEM = 6
-private const val REMOTE_ITEM = 7
+private const val SYNC_ITEM = 7
+private const val REMOTE_ITEM = 8
 
 private typealias Content = @Composable () -> Unit
 
@@ -282,13 +282,6 @@ fun SettingsScreen(
             port(stringResource(R.string.torrent_port), stringResource(R.string.torrent_port_help), settings.torrentPort, set)
         },
         group("data", stringResource(R.string.section_data)) {
-            add(
-                stringResource(R.string.sync),
-                stringResource(R.string.sync_help),
-                stringResource(R.string.sync_pair_title),
-                stringResource(R.string.sync_code),
-                stringResource(R.string.sync_server),
-            ) { SyncSettings(sync, syncLink, onSyncLinkUsed, cineo) }
             val privateTitle = stringResource(R.string.private_network)
             val privateHelp = stringResource(R.string.private_network_help)
             add(privateTitle, privateHelp) {
@@ -312,6 +305,15 @@ fun SettingsScreen(
                 stringResource(R.string.reset),
                 cineo::resetSettings,
             )
+        },
+        group("sync", stringResource(R.string.sync)) {
+            add(
+                stringResource(R.string.sync),
+                stringResource(R.string.sync_help),
+                stringResource(R.string.sync_pair_title),
+                stringResource(R.string.sync_code),
+                stringResource(R.string.sync_server),
+            ) { SyncSettings(sync, syncLink, onSyncLinkUsed, cineo) }
         },
         group("remote", stringResource(R.string.section_remote)) {
             add(
@@ -348,7 +350,7 @@ fun SettingsScreen(
     LaunchedEffect(syncLink) {
         if (syncLink != null) {
             query = ""
-            list.scrollToItem(DATA_ITEM)
+            list.scrollToItem(SYNC_ITEM)
         }
     }
     LaunchedEffect(remoteLink) {

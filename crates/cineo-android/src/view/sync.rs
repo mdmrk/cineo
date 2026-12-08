@@ -8,6 +8,7 @@ pub struct SyncView {
     pub code: String,
     pub qr: Option<QrView>,
     pub status: SyncStatusView,
+    pub problem: bool,
     pub can_sync_now: bool,
     pub server: String,
     pub own_server: bool,
@@ -85,13 +86,57 @@ fn status(now_ms: u64, sync: &SyncState) -> SyncStatusView {
     }
 }
 
+fn problem(sync: &SyncState) -> bool {
+    match sync.problem {
+        None | Some(SyncProblem::Busy) => false,
+        Some(SyncProblem::SpaceGone | SyncProblem::Failed(_)) => true,
+    }
+}
+
 pub(super) fn sync(now_ms: u64, sync: &SyncState) -> SyncView {
     SyncView {
         code: format_code(&sync.pairing.key),
         qr: qr(&pairing_link(&sync.pairing)),
         status: status(now_ms, sync),
+        problem: problem(sync),
         can_sync_now: sync.can_sync_now(),
         server: sync.pairing.server.to_string(),
         own_server: sync.pairing.server.as_str() != DEFAULT_SERVER,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use cineo_core::app::{Action, Round, State, update};
+    use cineo_core::sync::{DeviceId, Pairing, SyncKey};
+
+    use super::*;
+
+    #[test]
+    fn a_sync_problem_shows_until_a_sync_works_but_a_busy_server_does_not() {
+        let mut state = State::default();
+        update(
+            &mut state,
+            Action::EnableSync {
+                pairing: Pairing {
+                    key: SyncKey::from_bytes([7; 16]),
+                    server: DEFAULT_SERVER.parse().unwrap(),
+                },
+                device: DeviceId(1),
+            },
+        );
+        let mut state = state.sync.unwrap();
+        for (found, shown) in [
+            (None, false),
+            (Some(SyncProblem::Busy), false),
+            (Some(SyncProblem::SpaceGone), true),
+            (Some(SyncProblem::Failed(SyncFailure::Malformed)), true),
+        ] {
+            state.problem = found;
+            for round in [Round::Idle, Round::Pushing { attempt: 1 }] {
+                state.round = round;
+                assert_eq!(sync(0, &state).problem, shown, "{:?}", state.problem);
+            }
+        }
     }
 }

@@ -302,7 +302,7 @@ class MainActivity : ComponentActivity() {
                                     savedPages.removeState(CATALOG_STATE)
                                 }
                                 BackHandler(enabled = catalog != null, onBack = closeCatalog)
-                                Pages(page, { closeCatalog(); page = it }, bar = { RemoteBar(remote.takeIf { !remoteOpen }, cineo, sheet) { remoteOpen = true } }) { padding ->
+                                Pages(page, { closeCatalog(); page = it }, syncProblem = current?.sync?.problem == true, bar = { RemoteBar(remote.takeIf { !remoteOpen }, cineo, sheet) { remoteOpen = true } }) { padding ->
                                     val open = { poster: PosterView ->
                                         cineo.openDetail(poster.contentType, poster.id)
                                     }

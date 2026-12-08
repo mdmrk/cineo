@@ -112,8 +112,8 @@ The API is blocking; async shells call it off the runtime's worker threads.
 
 ### Sync boundary (ADR-0043)
 
-Sync is optional and off by default. It is turned on in
-Settings → Sync on the desktop and Settings → Data on Android. There are no accounts: a random 16-byte sync key, shown as
+Sync is optional and off by default. The desktop and Android turn it on in
+Settings → Sync. There are no accounts: a random 16-byte sync key, shown as
 a 32-character code and a QR code, is the only credential, and everything
 is encrypted on the device before it is sent.
 
@@ -192,7 +192,7 @@ pushed on exit; waiting edits go out on the next start.
 A device shows `cineo:///sync/<code>`, plus `?server=<url>` when its server
 is not the default, as text and as a QR code (`pairing_link`). Opening the
 link (`Route::Sync`), or scanning the QR code with Android's in-app
-scanner, only fills the code and server in Settings; nothing is
+scanner, only fills the code and server in Settings → Sync; nothing is
 sent until "Pair" is pressed. Whoever holds the code can read everything
 synced.
 
