@@ -3,8 +3,8 @@
 Decisions are recorded in [adr/](adr/README.md). Cineo runs on Linux
 x86_64, Windows x86_64 and macOS arm64 and x86_64 (ADR-0022, ADR-0027,
 ADR-0035). An Android port for
-arm64, with a Kotlin UI over a Rust shell crate, is in progress
-(ADR-0028); each release carries its APK (ADR-0029).
+arm64 and 32-bit ARM (ADR-0050), with a Kotlin UI over a Rust shell crate, is in progress
+(ADR-0028); each release carries its APKs (ADR-0029).
 
 ## System overview
 

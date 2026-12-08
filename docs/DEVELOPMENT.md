@@ -34,8 +34,8 @@ that setting.
 ### Android
 
 The Android app (ADR-0028) needs:
-- the Rust target `aarch64-linux-android` (`scripts/install-rust.sh
-  aarch64-linux-android`);
+- the Rust targets `aarch64-linux-android` and, for 32-bit ARM,
+  `armv7-linux-androideabi` (`scripts/install-rust.sh <target>…`);
 - cargo-ndk at the version `CARGO_NDK_VERSION` in `scripts/android.env`
   pins (`cargo install --locked cargo-ndk@<version>`);
 - JDK 21;
@@ -96,12 +96,14 @@ warns; a release build fails.
 `/tmp/cineo-libmpv-android-armeabi-v7a` and writes
 `target/libmpv-android/out-armeabi-v7a/`. With the Rust target
 `armv7-linux-androideabi`, `./gradlew assembleDebug -Pcineo.abi=armeabi-v7a`
-then builds an APK with only that ABI. Both default to `arm64-v8a`, the only
-one CI builds (ADR-0050).
+then builds an APK with only that ABI. Both default to `arm64-v8a`
+(ADR-0050).
 
 **Release APK.** Set `CINEO_KEYSTORE` (the `.jks` file),
 `CINEO_KEYSTORE_PASSWORD`, `CINEO_KEY_ALIAS` and `CINEO_KEY_PASSWORD`, then
-run `scripts/release-android.sh`, the same steps as CI's `build (android)`.
+run `scripts/release-android.sh [abi]`, the same steps as CI's
+`build (android, <abi>)`; the ABI is `arm64-v8a` unless you name
+`armeabi-v7a`, which leaves `dist/cineo-arm32-android.apk`.
 It refuses to build without the four variables or with a cargo-ndk other
 than `CARGO_NDK_VERSION`, finds the SDK through
 `ANDROID_HOME` or `android/local.properties`, rebuilds libmpv only when the
@@ -645,8 +647,8 @@ checks, and `publish` waits for both:
   clippy and the tests. Windows and macOS leave out `cineo-android`. Linux
   adds the tests that need libmpv, clippy for the sync worker, cargo-deny
   and the release notes and key checks.
-- `check (android)` runs `cargo ndk … clippy -p cineo-android` at
-  `ANDROID_API`, then `./gradlew -Pcineo.werror testDebugUnitTest lintDebug`,
+- `check (android)` runs `cargo ndk … clippy -p cineo-android` for both
+  ABIs at `ANDROID_API`, then `./gradlew -Pcineo.werror testDebugUnitTest lintDebug`,
   plus `assembleDebug` outside pushes: on a push `build (android)` already
   packages the APK.
 - CI builds the dev profile without debug info (`CARGO_PROFILE_DEV_DEBUG=0`).
@@ -673,18 +675,22 @@ checks, and `publish` waits for both:
   `scripts/release.sh version <tag>`, which fails unless the tag
   without its `v` is the workspace version, so a tag pushed before the
   version bump fails before anything compiles.
-- Both Android jobs set up Java, Gradle, `cargo-ndk` at
+- `build (android)` is two jobs, one for each ABI: `arm64-v8a` and
+  `armeabi-v7a` (ADR-0050).
+- The Android jobs set up Java, Gradle, `cargo-ndk` at
   `CARGO_NDK_VERSION` in `scripts/android.env` and the NDK named by
   `NDK_VERSION` in `scripts/libmpv-android.env` (unless the runner already
   has it) with the local action `.github/actions/setup-android`.
   `build (android)` restores libmpv from its cache and runs
   `scripts/release-android.sh`: it builds libmpv if needed, a signed
   `assembleRelease`, and runs `scripts/package.sh android`, which checks
-  that the APK holds libmpv, FFmpeg, `libmpv.md` and the license texts,
+  that the APK holds libraries for its ABI only, with libmpv, FFmpeg,
+  `libmpv.md` and the license texts,
   that each `.so` matches its hash, that in a release no `.so` holds a
   build path or an OpenSSL build date (they would make the build
   unreproducible), that every
-  `.so` has its LOAD segments aligned to at least 16 KB (`readelf`), that
+  `.so` has its LOAD segments aligned to at least 16 KB, or 4 KB for
+  `armeabi-v7a` (`readelf`), that
   `apksigner verify` passes and the signer is the certificate the F-Droid
   recipe allows (`AllowedAPKSigningKeys`), and that the signing block has
   no dependency-info block (Gradle's is encrypted for Google;
@@ -706,7 +712,7 @@ checks, and `publish` waits for both:
 
 **Caches.** Only runs on `main` save the Rust caches. `check (android)`
 saves `shared-key: android` and `build (android)` saves
-`shared-key: android-release`, because their profiles differ; tag
+`shared-key: android-release-<abi>`, because their profiles differ; tag
 builds start without a Rust cache. libmpv for Linux and Android is cached
 by the hash of what builds it. GitHub evicts old caches by itself.
 
@@ -729,6 +735,7 @@ Every release has these files, with the same names in every release so that
 | `cineo-x86_64-linux` | The executable, built for `x86-64-v2` (`-C target-cpu=x86-64-v2`) against glibc 2.39, with libmpv linked in (ADR-0048) |
 | `cineo-x86_64-windows.exe` | The Windows executable, built for `x86-64-v2`, with libmpv linked in (ADR-0048) |
 | `cineo-arm64-android.apk` | The Android app for arm64-v8a, signed with the release key, with libmpv and its licenses; `libmpv.md` names the pinned sources (ADR-0029) |
+| `cineo-arm32-android.apk` | The same for 32-bit ARM (`armeabi-v7a`), for TV devices and phones that cannot install the arm64 one (ADR-0050) |
 | `cineo-universal-macos.dmg` | `Cineo.app` for arm64 and x86_64 (`x86-64-v2`; macOS 11 or newer), signed ad hoc, with libmpv linked in (ADR-0048) |
 | `cineo-licenses.zip` | Cineo's license, the font licenses, and `libmpv.md` with the license texts of libmpv and its libraries |
 | `cineo.png`          | App icon, used by `install.sh`                                                                                      |

@@ -64,7 +64,7 @@ curl -fsSL https://github.com/mdmrk/cineo/releases/latest/download/install.sh | 
 
 **Android**
 
-1. Download `cineo-arm64-android.apk` from the [latest release](https://github.com/mdmrk/cineo/releases/latest).
+1. Download `cineo-arm64-android.apk` from the [latest release](https://github.com/mdmrk/cineo/releases/latest). If your device says it is not compatible, as many TV devices do, use `cineo-arm32-android.apk`.
 2. Open it and tap Install.
 
 ## Uninstall

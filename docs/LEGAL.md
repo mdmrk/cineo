@@ -40,8 +40,8 @@ Statements below reflect the maintainers' understanding as of 2026-10-06.
   exception), BSD-2/3-Clause, ISC, Zlib, 0BSD, Unicode-3.0, Unlicense,
   CC0-1.0 (CDLA-Permissive-2.0 removed 2026-11-20: no dependency uses it).
   `cargo deny` checks the `x86_64-unknown-linux-gnu`,
-  `x86_64-pc-windows-msvc`, `aarch64-apple-darwin`, `x86_64-apple-darwin`
-  and `aarch64-linux-android` dependency graphs.
+  `x86_64-pc-windows-msvc`, `aarch64-apple-darwin`, `x86_64-apple-darwin`,
+  `aarch64-linux-android` and `armv7-linux-androideabi` dependency graphs.
 - One crate-scoped exception (2026-10-06): `option-ext` 0.2.0 is
   MPL-2.0. It reaches the tree through `librqbit-core` → `directories` →
   `dirs-sys` (ADR-0012), and since 2026-11-12 also through
@@ -107,7 +107,8 @@ which `cargo deny` does not see (VERIFIED: their POMs or crate manifests,
   exception).
 - `android_logger` 0.15.1 and `log` 0.4.34 (MIT or Apache-2.0) send Rust logs to logcat on Android.
 - The Android app packages the libmpv build below, and every release
-  ships it in `cineo-arm64-android.apk` (ADR-0029).
+  ships it in `cineo-arm64-android.apk` (ADR-0029) and
+  `cineo-arm32-android.apk` (ADR-0050).
   `scripts/build-libmpv-android.sh` builds it (2026-11-03, ADR-0028), from the sources
   pinned in `scripts/libmpv-android.env`: mpv 0.42.0 with `-Dgpl=false`
   and FFmpeg 9.1 without `--enable-gpl`, `--enable-version3` or
@@ -145,7 +146,7 @@ which `cargo deny` does not see (VERIFIED: their POMs or crate manifests,
   libmpv (LGPL-2.1 §6; INFERRED, not legal advice).
 - The Android release (ADR-0029) carries `libmpv.so` and FFmpeg's
   libraries, unmodified, as separate shared libraries in
-  `lib/arm64-v8a/` of the APK, loaded at runtime (LGPL-2.1 §6(b)). The
+  `lib/arm64-v8a/` or `lib/armeabi-v7a/` of the APK, loaded at runtime (LGPL-2.1 §6(b)). The
   release does not carry their source (amended 2026-11-05): `libmpv.md`
   names each pinned upstream source with its URL and SHA-256, libplacebo
   by commit, and `scripts/build-libmpv-android.sh` with its `.env` at the

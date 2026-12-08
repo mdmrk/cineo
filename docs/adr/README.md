@@ -65,7 +65,7 @@ old one *Superseded by NNNN*.
 | [0047](0047-fastframe-0-20.md) | fastframe v0.20.0 | Accepted |
 | [0048](0048-static-libmpv-on-linux.md) | libmpv linked statically into the Linux release | Accepted |
 | [0049](0049-android-tv.md) | Android TV and Google TV in the same APK | Accepted |
-| [0050](0050-android-arm32.md) | Android for 32-bit ARM | Proposed |
+| [0050](0050-android-arm32.md) | Android for 32-bit ARM | Accepted |
 
 ## What we took from the reference projects
 

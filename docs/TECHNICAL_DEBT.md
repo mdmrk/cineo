@@ -818,16 +818,18 @@ Format:
   checksum and a user cannot get that source from us.
 - Exit: none planned; move the pin to a source that is still published.
 
-### Android: only arm64 is released
-- Where: [build.gradle.kts](../android/app/build.gradle.kts)
-  (`abiFilters`), [build-libmpv-android.sh](../scripts/build-libmpv-android.sh)
-- Gap: the released APK holds only `arm64-v8a` libraries, so 32-bit ARM and
-  x86_64 devices (most emulators) cannot install it. Many TV devices run a
-  32-bit Android (INFERRED).
-- Why: ADR-0050. A 32-bit ARM APK builds locally and played video on a
-  Redmi 9, but CI does not build, check or sign it.
-- Instead: 32-bit TV devices and older phones are unsupported.
-- Exit: CI releases `cineo-arm32-android.apk`.
+### Android: 32-bit ARM hardly tested
+- Where: [build.gradle.kts](../android/app/build.gradle.kts) (`cineo.abi`),
+  [release-android.sh](../scripts/release-android.sh)
+- Gap: `cineo-arm32-android.apk` was only tried as a debug build on a
+  Redmi 9 (ADR-0050). Devices with 1 or 2 GB of memory, 4K and software
+  decoding are UNKNOWN. Playing a torrent used 1.9 GB of address space, so
+  keeping torrent data in memory, up to 2 GB in Settings, may run out of
+  the 4 GB a 32-bit process has (INFERRED).
+- Why: no 32-bit device to test on.
+- Instead: torrent data is on disk by default. x86_64 devices (most
+  emulators) are unsupported.
+- Exit: a test on a 32-bit TV device, and a lower memory limit if needed.
 
 ### Android TV: never run on a device
 - Where: [Tv.kt](../android/app/src/main/java/io/github/mdmrk/cineo/ui/Tv.kt),

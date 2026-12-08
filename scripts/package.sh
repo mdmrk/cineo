@@ -88,22 +88,35 @@ case "${1:-linux}" in
     check_version dist/cineo-x86_64-windows.exe
     ;;
   android)
-    apk=dist/cineo-arm64-android.apk
-    libmpv=target/libmpv-android
+    abi=${2:-arm64-v8a}
+    case $abi in
+      arm64-v8a)
+        apk=dist/cineo-arm64-android.apk
+        libmpv=target/libmpv-android/out
+        min_align=16384
+        ;;
+      armeabi-v7a)
+        apk=dist/cineo-arm32-android.apk
+        libmpv=target/libmpv-android/out-$abi
+        min_align=4096
+        ;;
+      *) die "unknown ABI $abi: arm64-v8a or armeabi-v7a" ;;
+    esac
     cp android/app/build/outputs/apk/release/app-release.apk "$apk"
     entries=$(unzip -Z1 "$apk")
-    for required in assets/licenses/libmpv.md assets/licenses/mpv-LGPL-2.1.txt lib/arm64-v8a/libcineo_android.so; do
+    ! grep '^lib/' <<<"$entries" | grep -qv "^lib/$abi/" || die "$apk holds libraries for an ABI other than $abi"
+    for required in assets/licenses/libmpv.md assets/licenses/mpv-LGPL-2.1.txt "lib/$abi/libcineo_android.so"; do
       grep -qxF "$required" <<<"$entries" || die "$apk has no $required"
     done
-    named=$(sed -n 's/^- \(lib[^:]*\.so\): SHA-256 \([0-9a-f]\{64\}\)$/\1 \2/p' "$libmpv/out/libmpv.md")
-    grep -q '^libmpv\.so ' <<<"$named" || die "$libmpv/out/libmpv.md names no libmpv.so"
+    named=$(sed -n 's/^- \(lib[^:]*\.so\): SHA-256 \([0-9a-f]\{64\}\)$/\1 \2/p' "$libmpv/libmpv.md")
+    grep -q '^libmpv\.so ' <<<"$named" || die "$libmpv/libmpv.md names no libmpv.so"
     while read -r lib sha; do
-      [[ $(unzip -p "$apk" "lib/arm64-v8a/$lib" | sha256sum | cut -d' ' -f1) == "$sha" ]] ||
-        die "$apk: lib/arm64-v8a/$lib is missing or not the one libmpv.md names"
+      [[ $(unzip -p "$apk" "lib/$abi/$lib" | sha256sum | cut -d' ' -f1) == "$sha" ]] ||
+        die "$apk: lib/$abi/$lib is missing or not the one libmpv.md names"
     done <<<"$named"
     libs=$(mktemp -d)
-    unzip -q "$apk" 'lib/arm64-v8a/*.so' -d "$libs"
-    for so in "$libs"/lib/arm64-v8a/*.so; do
+    unzip -q "$apk" "lib/$abi/*.so" -d "$libs"
+    for so in "$libs/lib/$abi"/*.so; do
       text=$(strings -n 8 "$so")
       name=$(basename "$so")
       if [[ $profile == release ]]; then
@@ -116,7 +129,7 @@ case "${1:-linux}" in
       aligns=$(readelf -lW "$so" | awk '$1 == "LOAD" { print $NF }')
       [[ -n $aligns ]] || die "$apk: $name has no LOAD segment"
       for align in $aligns; do
-        ((align >= 16384)) || die "$apk: $name has a LOAD segment aligned to $align, below 16 KB"
+        ((align >= min_align)) || die "$apk: $name has a LOAD segment aligned to $align, below $min_align"
       done
     done
     rm -rf "$libs"

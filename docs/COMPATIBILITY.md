@@ -102,7 +102,7 @@ _Last reviewed: 2026-10-13._
 | Linux x86_64 | Supported | CLI and GUI run (KDE Wayland, 2026-10-06); released as a single `x86-64-v2` executable with libmpv linked in (ADR-0048) and `install.sh`; needs glibc 2.39 or newer (Ubuntu 24.04, Debian 13, Fedora 40 and later), checked on every build by `scripts/package.sh`; v1.5.0 to v1.9.7 need glibc 2.43 |
 | Windows x86_64 | Untested | Released with libmpv embedded; tests pass under wine; never run on real Windows. [Details](#windows) |
 | macOS (arm64, x86_64) | Untested | Restored 2026-11-12 (ADR-0035) as a universal `.dmg` with libmpv inside; never run on a Mac. [Details](#macos) |
-| Android | Partial | In progress (ADR-0028); a signed arm64 APK in every release since 2026-11-04; arm64 phones only, gaps and parts not yet seen on a phone in the details. [Details](#android) |
+| Android | Partial | In progress (ADR-0028); a signed arm64 APK in every release since 2026-11-04, and a 32-bit ARM one after v1.12.10; gaps and parts not yet seen on a phone in the details. [Details](#android) |
 | iOS / Web | Unsupported | |
 
 ## Verified addons
@@ -907,11 +907,13 @@ local network (ADR-0044). On by default on the desktop.
 
 - Port accepted 2026-11-03 (ADR-0028), in progress.
 - From 2026-11-04 every release and prerelease carries a signed
-  `cineo-arm64-android.apk`, the only Android file (ADR-0029); from
+  `cineo-arm64-android.apk` (ADR-0029); from
   2026-11-05 it carries no libmpv source, which `libmpv.md` names upstream,
   and is about 23 MB.
-- It is for arm64-v8a only; a 32-bit ARM build exists for local use
-  (ADR-0050). The same APK has a TV interface for Android TV
+- Releases after v1.12.10 also carry `cineo-arm32-android.apk` for 32-bit
+  ARM (ADR-0050). On 2026-12-08 a 32-bit debug build played a 1080p video
+  and a 6.1 GB torrent on the Redmi 9; no 32-bit device has run it
+  (UNKNOWN). Each APK has a TV interface for Android TV
   and Google TV (ADR-0049), experimental: never run on a TV or a TV
   emulator (UNKNOWN). With the player's controls hidden, left and right seek, OK
   pauses, and up and down show the controls; leaving the app pauses,
@@ -927,7 +929,7 @@ local network (ADR-0044). On by default on the desktop.
   search, addon install, a series page, and a 1080p H.264 video with pause,
   seeking, menus, Back and Home.
 - It installs from the GitHub release, with no store.
-- CI checks that the APK holds libmpv, FFmpeg and `libmpv.md` with matching
+- CI checks that each APK holds libmpv, FFmpeg and `libmpv.md` with matching
   hashes, passes `apksigner verify` and is signed with the key the F-Droid
   recipe allows (`scripts/package.sh android`); no
   APK from CI has been installed yet.

@@ -14,6 +14,7 @@ check_version() {
 }
 check_assets() {
   local dir=${1:?$usage} expected=(
+    cineo-arm32-android.apk
     cineo-arm64-android.apk
     cineo-licenses.zip
     cineo-universal-macos.dmg
@@ -50,9 +51,10 @@ body() {
   [[ -f $notes ]] || die "$notes is missing; write the notes before tagging"
   repo=https://github.com/${GITHUB_REPOSITORY:-mdmrk/cineo}
   download=$repo/releases/download/$tag
-  printf '**Download:** [Linux](%s) · [Windows](%s) · [macOS](%s) · [Android](%s)\n\n' \
+  printf '**Download:** [Linux](%s) · [Windows](%s) · [macOS](%s) · [Android](%s) · [Android 32-bit](%s)\n\n' \
     "$download/cineo-x86_64-linux" "$download/cineo-x86_64-windows.exe" \
-    "$download/cineo-universal-macos.dmg" "$download/cineo-arm64-android.apk"
+    "$download/cineo-universal-macos.dmg" "$download/cineo-arm64-android.apk" \
+    "$download/cineo-arm32-android.apk"
   cat "$notes"
   [[ -z $previous ]] || printf '\n**Full changelog**: %s/compare/%s...%s\n' "$repo" "$previous" "$tag"
 }

@@ -1,6 +1,6 @@
 # 0050. Android for 32-bit ARM
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-08
 - Amends: 0029 (arm64-v8a only), 0049 (the same for TV)
 
@@ -31,11 +31,13 @@ Option 1.
 - `scripts/build-libmpv-android.sh` takes the ABI, and Gradle's
   `cineo.abi` property picks it. Both default to `arm64-v8a`.
 - Each APK holds one ABI, with the same application id, version and key.
-- CI and releases do not build it yet; that is a separate step.
+- CI runs `build (android, <abi>)` for each ABI with the same signing and
+  checks, and every release and prerelease carries both APKs. F-Droid gets
+  arm64-v8a only.
 
 ## Consequences
-- Releasing it means building and caching libmpv once more in CI.
-- The 32-bit libraries have 4 KB LOAD alignment, so the 16 KB check in
-  `scripts/package.sh` must apply to arm64-v8a only.
+- CI builds and caches libmpv once per ABI.
+- The 32-bit libraries have 4 KB LOAD alignment, so
+  `scripts/package.sh` asks for 16 KB on arm64-v8a only.
 - A 32-bit process has at most 4 GB of address space, and TV sticks often
   have 1 or 2 GB of memory (INFERRED).
