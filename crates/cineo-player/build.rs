@@ -491,13 +491,17 @@ fn main() -> Result {
     println!("cargo:rustc-link-lib=static:-bundle=mpv");
     let libraries: Vec<&str> = match os.as_str() {
         "windows" => WINDOWS.to_vec(),
-        "macos" => vec!["c++", "iconv"],
+        "macos" => vec!["c++", "iconv", "clang_rt.osx"],
         _ => LINUX.iter().map(|(_, name)| *name).chain(["m"]).collect(),
     };
     for name in libraries {
         println!("cargo:rustc-link-lib={name}");
     }
     if os == "macos" {
+        // FFmpeg checks the macOS version with a function of Clang's runtime.
+        // Rust's own copy of it does not survive LTO.
+        let clang = run(Command::new("clang").arg("-print-resource-dir"))?;
+        println!("cargo:rustc-link-search=native={clang}/lib/darwin");
         for name in MACOS {
             println!("cargo:rustc-link-lib=framework={name}");
         }
