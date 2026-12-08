@@ -32,6 +32,14 @@ holds the details it links to.
    `cargo run`; `scripts/fetch-libmpv.sh macos target/libmpv-macos` then
    `scripts/package.sh macos` (after release builds for
    `aarch64-apple-darwin` and `x86_64-apple-darwin`) makes the `.dmg`.
+   To build the Linux release with libmpv linked in (ADR-0048), install
+   nasm, ninja, cmake, hwdata and the development files of PulseAudio, ALSA,
+   EGL, libva and fontconfig, then:
+   ```sh
+   scripts/build-libmpv-linux.sh
+   CINEO_LIBMPV_STATIC=$PWD/target/libmpv-linux/out/lib \
+     cargo build -p cineo-desktop --release --locked --features static-libmpv
+   ```
 4. To check the Windows build from Linux:
    `rustup target add x86_64-pc-windows-gnu`, plus the `mingw-w64-gcc`
    package for the C dependencies, then
@@ -773,12 +781,12 @@ Every release has these files, with the same names in every release so that
 
 | File                 | What                                                                                                                |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `cineo-x86_64-linux` | The executable, built for `x86-64-v2` (`-C target-cpu=x86-64-v2`) against glibc 2.39; uses the system libmpv        |
+| `cineo-x86_64-linux` | The executable, built for `x86-64-v2` (`-C target-cpu=x86-64-v2`) against glibc 2.39, with libmpv linked in (ADR-0048) |
 | `cineo-x86_64-windows.exe` | The Windows executable, built for `x86-64-v2`, with `libmpv-2.dll` embedded gzip-compressed (ADR-0027)      |
 | `cineo-arm64-android.apk` | The Android app for arm64-v8a, signed with the release key, with libmpv and its licenses; `libmpv.md` names the pinned sources (ADR-0029) |
 | `cineo-universal-macos.dmg` | `Cineo.app` for arm64 and x86_64 (`x86-64-v2`; macOS 11 or newer), signed ad hoc, with libmpv's dylibs and their licenses (ADR-0035) |
 | `mpv-dev-lgpl-x86_64-….7z` | The unmodified libmpv archive the Windows build embeds, named as upstream names it (`LIBMPV_FILE`, so the name changes with the pin); `scripts/fetch-libmpv.sh` takes it from here before upstream, which deletes old builds (ADR-0027) |
-| `cineo-licenses.zip` | Cineo's license, the font licenses, `libmpv.md` and, in `libmpv/`, the license texts of every package in the Windows libmpv build (`scripts/windows/licenses/`) |
+| `cineo-licenses.zip` | Cineo's license, the font licenses, `libmpv.md` and, in `libmpv/`, the license texts of every package in the Windows libmpv build (`scripts/windows/licenses/`); `libmpv-linux.md` and `linux-*` for the Linux one |
 | `cineo.png`          | App icon, used by `install.sh`                                                                                      |
 | `install.sh`         | Per-user installer (README, Install). Uninstall: `… \| sh -s -- --uninstall`. `CINEO_VERSION` picks another release |
 | `install.ps1`        | Per-user Windows installer into `%LOCALAPPDATA%\Programs\Cineo` with a Start menu shortcut. `CINEO_UNINSTALL=1` removes it; `CINEO_VERSION` picks another release |

@@ -121,7 +121,7 @@ jobs:
       fail-fast: true
       matrix:
         include:
-          - { platform: linux, os: ubuntu-24.04 }
+          - { platform: linux, os: ubuntu-24.04, features: static-libmpv }
           - { platform: windows, os: windows-latest, features: bundled-libmpv }
           - { platform: macos, os: macos-latest, targets: aarch64-apple-darwin x86_64-apple-darwin }
     runs-on: ${{ matrix.os }}
@@ -147,6 +147,26 @@ jobs:
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Restore libmpv (Linux)
+        if: matrix.platform == 'linux'
+        id: libmpv
+        uses: actions/cache@v6.1.0
+        with:
+          path: target/libmpv-linux/out
+          key: libmpv-linux-${{ hashFiles('scripts/build-libmpv-linux.sh', 'scripts/libmpv-linux.env', 'scripts/libmpv-android.env', 'crates/cineo-player/src/embedded/ffi/built_in.rs') }}
+      - name: Build libmpv (Linux)
+        if: matrix.platform == 'linux' && steps.libmpv.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get -o Acquire::Retries=5 update -qq
+          sudo apt-get -o Acquire::Retries=5 install -y -qq nasm ninja-build hwdata libpulse-dev libasound2-dev libegl-dev libva-dev libfontconfig-dev > /dev/null
+          scripts/build-libmpv-linux.sh
+      - name: Test the player with the built-in libmpv (Linux)
+        if: matrix.platform == 'linux'
+        run: |
+          echo "CINEO_LIBMPV_STATIC=$PWD/target/libmpv-linux/out/lib" >> "$GITHUB_ENV"
+          export CINEO_LIBMPV_STATIC=$PWD/target/libmpv-linux/out/lib
+          cargo clippy -p cineo-player --all-targets --locked --features static-libmpv -- -D warnings
+          cargo test -p cineo-player --locked --features static-libmpv -- --include-ignored
       - name: Fetch libmpv
         if: matrix.features == 'bundled-libmpv'
         run: |

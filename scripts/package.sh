@@ -53,6 +53,7 @@ Cineo writes the DLL to %LOCALAPPDATA%\\Cineo\\cache\\libmpv\\<CRC32>\\.
 To use your own build, put a libmpv-2.dll next to cineo-x86_64-windows.exe;
 it is loaded first.
 EOT
+    cp target/libmpv-linux/out/libmpv-linux.md target/libmpv-linux/out/licenses/* dist/cineo-licenses/
     (cd dist && python3 -I -m zipfile -c cineo-licenses.zip cineo-licenses)
     rm -rf dist/cineo-licenses
     cp target/release/cineo dist/cineo-x86_64-linux

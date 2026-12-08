@@ -2,6 +2,8 @@ mod events;
 mod ffi;
 mod options;
 mod render;
+#[cfg(any(test, feature = "static-libmpv"))]
+mod system;
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -439,6 +441,10 @@ impl Player {
         let preferences = preferences
             .iter()
             .map(|(name, value)| (*name, value.as_str()));
+        let system = lib
+            .system_options()
+            .iter()
+            .map(|(name, value)| (*name, value.as_str()));
         for (name, value) in style_options(&request.settings) {
             if let Err(err) = core.set_option(name, &value) {
                 warn!(option = name, %err, "subtitle style option not applied");
@@ -447,6 +453,7 @@ impl Player {
         for (name, value) in OPTIONS
             .iter()
             .copied()
+            .chain(system)
             .chain(preferences)
             .chain(output.options().iter().copied())
             .chain(extra_options.iter().copied())

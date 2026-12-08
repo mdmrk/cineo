@@ -99,7 +99,7 @@ _Last reviewed: 2026-10-13._
 
 | Platform | Status | Notes |
 |----------|--------|-------|
-| Linux x86_64 | Supported | CLI and GUI run (KDE Wayland, 2026-10-06); released as a single `x86-64-v2` executable with `install.sh`; needs glibc 2.39 or newer (Ubuntu 24.04, Debian 13, Fedora 40 and later), checked on every build by `scripts/package.sh`; v1.5.0 to v1.9.7 need glibc 2.43 |
+| Linux x86_64 | Supported | CLI and GUI run (KDE Wayland, 2026-10-06); released as a single `x86-64-v2` executable with libmpv linked in (ADR-0048) and `install.sh`; needs glibc 2.39 or newer (Ubuntu 24.04, Debian 13, Fedora 40 and later), checked on every build by `scripts/package.sh`; v1.5.0 to v1.9.7 need glibc 2.43 |
 | Windows x86_64 | Untested | Released with libmpv embedded; tests pass under wine; never run on real Windows. [Details](#windows) |
 | macOS (arm64, x86_64) | Untested | Restored 2026-11-12 (ADR-0035) as a universal `.dmg` with libmpv inside; never run on a Mac. [Details](#macos) |
 | Android | Partial | In progress (ADR-0028); a signed arm64 APK in every release since 2026-11-04; arm64 phones only, gaps and parts not yet seen on a phone in the details. [Details](#android) |
@@ -268,7 +268,12 @@ The full evidence for the rows above whose notes do not fit in the table.
 ### Playback
 
 - libmpv loaded at runtime (ADR-0014); without it, playback fails with a
-  message.
+  message. The Linux release has mpv 0.42.0 and FFmpeg 9.1 linked in
+  (ADR-0048): all ten `real_libmpv_*` tests pass with it (2026-12-08).
+  A missing PulseAudio, ALSA, VA-API or fontconfig library turns off what
+  needs it (`a_missing_audio_library_is_never_tried`,
+  `without_va_api_only_nvidia_decoding_is_tried`,
+  `without_fontconfig_no_font_provider_is_used`).
 - The external mpv player was removed 2026-10-07.
 - Playback, headers, resume, stop (also before the file loads) and tracks
   against real libmpv 0.41 (`real_libmpv_*`, `#[ignore]`, run 2026-10-07)

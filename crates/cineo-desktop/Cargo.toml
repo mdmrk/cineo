@@ -17,6 +17,7 @@ ignored = ["winresource"]
 
 [features]
 bundled-libmpv = []
+static-libmpv = ["cineo-player/static-libmpv"]
 
 [dependencies]
 anyhow.workspace = true

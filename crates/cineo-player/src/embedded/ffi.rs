@@ -6,6 +6,9 @@ use std::sync::{Mutex, OnceLock};
 
 use tracing::{debug, info};
 
+#[cfg(feature = "static-libmpv")]
+pub(crate) mod built_in;
+
 #[repr(C)]
 pub(crate) struct Handle {
     _private: [u8; 0],
@@ -66,6 +69,17 @@ pub(crate) struct OpenGlFbo {
     pub(crate) internal_format: c_int,
 }
 
+#[cfg(feature = "static-libmpv")]
+#[repr(C)]
+#[derive(Debug)]
+pub(crate) struct OpenGlDrmParams {
+    fd: c_int,
+    crtc_id: c_int,
+    connector_id: c_int,
+    atomic_request: *mut *mut c_void,
+    render_fd: c_int,
+}
+
 const EVENT_NONE: c_int = 0;
 const EVENT_SHUTDOWN: c_int = 1;
 const EVENT_LOG_MESSAGE: c_int = 2;
@@ -88,6 +102,8 @@ pub(crate) const RENDER_PARAM_OPENGL_FBO: c_int = 3;
 pub(crate) const RENDER_PARAM_FLIP_Y: c_int = 4;
 pub(crate) const RENDER_PARAM_X11_DISPLAY: c_int = 8;
 pub(crate) const RENDER_PARAM_WL_DISPLAY: c_int = 9;
+#[cfg(feature = "static-libmpv")]
+pub(crate) const RENDER_PARAM_DRM_DISPLAY_V2: c_int = 16;
 pub(crate) const RENDER_PARAM_BLOCK_FOR_TARGET_TIME: c_int = 12;
 
 pub(crate) const RENDER_API_TYPE_OPENGL: &CStr = c"opengl";
@@ -118,7 +134,22 @@ pub(crate) struct Lib {
     pub(crate) render_context_render:
         unsafe extern "C" fn(*mut RenderContext, *mut RenderParam) -> c_int,
     pub(crate) render_context_free: unsafe extern "C" fn(*mut RenderContext),
-    _library: libloading::Library,
+    _library: Option<libloading::Library>,
+}
+
+impl Lib {
+    #[cfg(feature = "static-libmpv")]
+    pub(crate) fn is_built_in(&self) -> bool {
+        self._library.is_none()
+    }
+
+    pub(crate) fn system_options(&self) -> &'static [(&'static str, String)] {
+        #[cfg(feature = "static-libmpv")]
+        if self.is_built_in() {
+            return built_in::options();
+        }
+        &[]
+    }
 }
 
 pub(crate) fn lib() -> Result<&'static Lib, String> {
@@ -149,7 +180,11 @@ fn candidates() -> Vec<PathBuf> {
         .ok()
         .and_then(|exe| exe.parent().map(library_dirs_from))
         .unwrap_or_default();
-    candidates_from(&dirs, BUNDLED.get().map(PathBuf::as_path))
+    let mut paths = candidates_from(&dirs, BUNDLED.get().map(PathBuf::as_path));
+    if cfg!(feature = "static-libmpv") {
+        paths.retain(|path| path.is_absolute());
+    }
+    paths
 }
 
 fn library_dirs_from(exe_dir: &Path) -> Vec<PathBuf> {
@@ -193,6 +228,12 @@ fn load() -> Result<Lib, String> {
             }
         }
     }
+    #[cfg(feature = "static-libmpv")]
+    {
+        debug!(%last, "no libmpv next to the executable");
+        Ok(built_in::lib())
+    }
+    #[cfg(not(feature = "static-libmpv"))]
     Err(format!("libmpv was not found ({last})"))
 }
 
@@ -255,7 +296,7 @@ fn resolve(library: libloading::Library) -> Result<Lib, String> {
         render_context_update: sym!(b"mpv_render_context_update\0"),
         render_context_render: sym!(b"mpv_render_context_render\0"),
         render_context_free: sym!(b"mpv_render_context_free\0"),
-        _library: library,
+        _library: Some(library),
     })
 }
 

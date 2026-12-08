@@ -40,12 +40,11 @@ It works with Stremio addons. No account, no ads, no analytics.
 
 **Linux**
 
-1. Install mpv.
-2. Run this in a terminal:
+Run this in a terminal:
 
-   ```sh
-   curl -fsSL https://github.com/mdmrk/cineo/releases/latest/download/install.sh | sh
-   ```
+```sh
+curl -fsSL https://github.com/mdmrk/cineo/releases/latest/download/install.sh | sh
+```
 
 **Windows**
 
@@ -112,7 +111,7 @@ On the desktop, your addons and library are kept. To remove them too, delete:
 cargo run --release
 ```
 
-Needs Rust and libmpv. See [Development](docs/DEVELOPMENT.md).
+Needs Rust, and libmpv to play video. See [Development](docs/DEVELOPMENT.md).
 
 ## Architecture
 

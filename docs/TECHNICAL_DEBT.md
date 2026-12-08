@@ -217,6 +217,16 @@ Format:
 - Exit: check `hwdec-current` in the stats overlay on Intel/AMD under
   Wayland and X11.
 
+### Linux: the built-in libmpv seen on one system only
+- Where: [build-libmpv-linux.sh](../scripts/build-libmpv-linux.sh),
+  [built_in.rs](../crates/cineo-player/src/embedded/ffi/built_in.rs)
+- Gap: the same libraries decoded with VA-API and played sound in a test
+  program on Arch with an AMD GPU (2026-12-08). Playback in the Cineo
+  window, other distros, Intel and NVIDIA are UNKNOWN. DASH manifests do not
+  play (no libxml2).
+- Instead: a `libmpv.so.2` next to the executable replaces the built-in one.
+- Exit: play a stream in the release build on Ubuntu, Fedora and NVIDIA.
+
 ### Embedded player: GL thread assumption
 - Where: [app/mod.rs](../crates/cineo-desktop/src/app/mod.rs)
 - Gap: the renderer is created and freed inside eframe's `logic`/`ui`/

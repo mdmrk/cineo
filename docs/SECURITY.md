@@ -402,6 +402,14 @@ in the browser requires a user confirmation and an `http(s)` scheme.
   differs; a damaged archive fails its CRC check and writes nothing. A `libmpv-2.dll` next to the executable is loaded first, so
   anyone who can write there can run code as Cineo.
 
+- The Linux release has libmpv, FFmpeg, OpenSSL and their libraries linked
+  in (ADR-0048), built by `scripts/build-libmpv-linux.sh` from sources
+  pinned by SHA-256. Their security fixes need a Cineo release. mpv verifies
+  TLS certificates against `SSL_CERT_FILE` or the distro's CA bundle
+  (`the_first_existing_certificate_file_is_used`); without one, HTTPS streams
+  fail. A `libmpv.so.2` next to the executable is loaded instead. The build
+  is cached by the hash of its scripts; a cache saved by a tag is visible to
+  that tag only.
 - The macOS release carries libmpv and its libraries from a third-party
   build (media-kit/libmpv-darwin-build), pinned by SHA-256 in
   `scripts/libmpv-macos.env` and checked before every build, inside
@@ -482,7 +490,7 @@ lift it. A crate that genuinely needs FFI must:
 
 The exceptions are `cineo-player` (ADR-0014) and `cineo-android`
 (ADR-0028), which use the workspace lints like every crate. Only these
-modules allow it: `embedded::ffi` (libmpv bindings) and
+modules allow it: `embedded::ffi` (libmpv bindings, with `built_in`) and
 `embedded::render` (the OpenGL renderer) in `cineo-player`, and `native`
 (the JNI entry point for the TLS verifier) in `cineo-android`.
 

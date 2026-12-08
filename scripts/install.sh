@@ -83,19 +83,3 @@ case ":$PATH:" in
   *":$bin_dir:"*) ;;
   *) say "Note: $bin_dir is not in your PATH; start Cineo from your app menu or add it." ;;
 esac
-
-has_libmpv() {
-  ldconfig -p 2>/dev/null | grep -q 'libmpv\.so\.2' && return 0
-  for lib in /usr/lib/libmpv.so.2 /usr/lib64/libmpv.so.2 /usr/lib/x86_64-linux-gnu/libmpv.so.2; do
-    [ -e "$lib" ] && return 0
-  done
-  return 1
-}
-
-if ! has_libmpv; then
-  say ""
-  say "Cineo plays video with libmpv, which was not found. Install it:"
-  say "  Arch:          sudo pacman -S mpv"
-  say "  Debian/Ubuntu: sudo apt install libmpv2"
-  say "  Fedora:        sudo dnf install mpv-libs"
-fi
