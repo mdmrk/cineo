@@ -16,6 +16,16 @@ need() {
 workspace_version() {
   sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' "${1:-Cargo.toml}"
 }
+check_linked() {
+  local dynamic lib
+  dynamic=$(readelf -dW "$1") || die "readelf cannot read $1"
+  for lib in $(sed -n 's/.*(NEEDED).*\[\(.*\)\]$/\1/p' <<<"$dynamic"); do
+    case $lib in
+      libc.so.6 | libm.so.6 | libgcc_s.so.1 | ld-linux-x86-64.so.2) ;;
+      *) die "$1 links $lib, which Linux releases must not need" ;;
+    esac
+  done
+}
 crate_dir() {
   local manifest
   manifest=$(cargo metadata --format-version 1 --locked |

@@ -58,6 +58,7 @@ EOT
     cp target/release/cineo dist/cineo-x86_64-linux
     check_version dist/cineo-x86_64-linux
     check_glibc dist/cineo-x86_64-linux
+    check_linked dist/cineo-x86_64-linux
     cp crates/cineo-desktop/assets/brand/icon.png dist/cineo.png
     cp scripts/install.sh scripts/install.ps1 dist/
     ;;

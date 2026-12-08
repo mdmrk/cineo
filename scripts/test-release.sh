@@ -100,6 +100,15 @@ expect fail "install.sh holding another key" key
 rm "$repo/minisign.pub"
 expect fail "no minisign.pub" key
 
+linked() {
+  readelf() { printf ' 0x0000000000000001 (NEEDED)             Shared library: [%s]\n' "${needed[@]}"; }
+  local needed=("$@")
+  (check_linked cineo) 2>/dev/null
+}
+linked libgcc_s.so.1 libm.so.6 libc.so.6 ld-linux-x86-64.so.2 || fail "the base system libraries were refused"
+linked libc.so.6 libcrypto-awslc.so.1 && fail "a binary linking the system's AWS-LC was accepted"
+unset -f readelf
+
 if need minisign "your package manager"; then
   repo=$work/sign
   checkout "$repo"
@@ -177,4 +186,4 @@ CURL
   expect_install fail "a file that does not match its checksum"
 fi
 ((failures == 0)) || exit 1
-echo "release.sh and install.sh: all cases passed"
+echo "release.sh, install.sh and check_linked: all cases passed"

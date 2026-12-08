@@ -559,6 +559,10 @@ needed.
 egui (2026-10-06): the egui crates have MSRV 1.95. Through `eframe`, the
 tree gains `arboard` for copy and paste. Wayland and X11 libraries are loaded at run time
 (`dlopen`), so no system development packages are needed to build.
+
+`aws-lc-sys` 0.47 links a system AWS-LC when it finds one. The committed
+`.cargo/config.toml` sets `AWS_LC_SYS_USE_SYSTEM=0`, so it always compiles
+its own copy into the binary.
 `egui_kittest` was not in the plan; it is egui's own test harness and
 replaces a hand-written AccessKit walker.
 
@@ -681,7 +685,7 @@ checks, and `publish` waits for both:
   plus `assembleDebug` outside pushes: on a push `build (android)` already
   packages the APK.
 - CI builds the dev profile without debug info (`CARGO_PROFILE_DEV_DEBUG=0`),
-  and the linux, windows and macos checks write a `.cargo/config.toml` that
+  and the linux, windows and macos checks add a profile to `.cargo/config.toml` that
   builds the dependencies at `opt-level = 0` instead of the `Cargo.toml`'s
   2: a cold test build went from 173 s to 54 s and the tests from 6 s to
   9 s (measured locally on 2026-11-12).
@@ -691,7 +695,9 @@ checks, and `publish` waits for both:
   `ubuntu-latest`, because the runner's glibc is the oldest the binary runs
   on: `scripts/package.sh linux` fails if it needs a glibc above
   `linux_glibc_max` (2.39). v1.5.0 to v1.9.7 were built on Ubuntu 26.04
-  when `ubuntu-latest` moved to it, and need glibc 2.43.
+  when `ubuntu-latest` moved to it, and need glibc 2.43. It also fails if
+  the binary links anything but `libc`, `libm`, `libgcc_s` and the loader
+  (`check_linked` in `scripts/common.sh`).
 - `build` builds `cineo-desktop` for Linux x86_64 and Windows x86_64 at the
   `x86-64-v2` level (Windows with `bundled-libmpv`, after
   `scripts/fetch-libmpv.sh windows` checks the pinned archive), and one universal
