@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 source scripts/common.sh
 usage="usage: release.sh version TAG | assets DIR | notes | key | body TAG [PREVIOUS_TAG] | sign DIR TAG | publish DIR | tool DIR"
-minisign_url=${CINEO_MINISIGN_URL:-https://github.com/jedisct1/minisign/releases/download/0.12/minisign-0.12-linux.tar.gz}
+minisign_url=https://github.com/jedisct1/minisign/releases/download/0.12/minisign-0.12-linux.tar.gz
 minisign_sha256=9a599b48ba6eb7b1e80f12f36b94ceca7c00b7a5173c95c3efc88d9822957e73
 check_version() {
   local tag=${1:?$usage} version
@@ -13,32 +13,18 @@ check_version() {
     die "the tag $tag names ${tag#v}, but Cargo.toml says $version; bump the version or retag"
 }
 check_assets() {
-  local dir=${1:?$usage} status=0 name
-  [[ -d $dir ]] || die "$dir is not a directory"
-  local expected=(
+  local dir=${1:?$usage} expected=(
+    cineo-arm64-android.apk
+    cineo-licenses.zip
+    cineo-universal-macos.dmg
     cineo-x86_64-linux
     cineo-x86_64-windows.exe
-    cineo-arm64-android.apk
-    cineo-universal-macos.dmg
-    cineo-licenses.zip
     cineo.png
-    install.sh
     install.ps1
+    install.sh
   )
-  for name in "${expected[@]}"; do
-    [[ -f $dir/$name ]] || {
-      echo "$dir has no $name" >&2
-      status=1
-    }
-  done
-  while IFS= read -r -d '' name; do
-    name=$(basename "$name")
-    printf '%s\n' "${expected[@]}" | grep -qxF -- "$name" || {
-      echo "$dir has $name, which is not a release file" >&2
-      status=1
-    }
-  done < <(find "$dir" -mindepth 1 -maxdepth 1 -print0)
-  return "$status"
+  diff <(printf '%s\n' "${expected[@]}" | sort) <(find "$dir" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort) ||
+    die "$dir does not hold exactly the release files (< missing, > extra)"
 }
 check_notes() {
   local version notes
