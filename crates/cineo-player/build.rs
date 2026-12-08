@@ -1,8 +1,5 @@
-//! Builds libmpv and the libraries it needs with Meson and links them into the
-//! executable, on Linux, Windows and macOS. Android has its own build
-//! (`scripts/build-libmpv-android.sh`). Everything happens in
-//! `target/libmpv/<target>`, which every profile shares; the result is kept
-//! there until this file changes.
+//! Builds libmpv into `target/libmpv/<target>` and links it, except on Android
+//! (`scripts/build-libmpv-android.sh`).
 
 use std::error::Error;
 use std::fs::{self, File};
@@ -11,7 +8,6 @@ use std::process::Command;
 
 type Result<T = ()> = std::result::Result<T, Box<dyn Error>>;
 
-/// The Linux libraries that stay the system's: pkg-config package and link name.
 const LINUX: &[(&str, &str)] = &[
     ("libpulse", "pulse"),
     ("alsa", "asound"),
@@ -46,7 +42,6 @@ const MACOS: &[&str] = &[
     "VideoToolbox",
 ];
 
-/// The pinned sources, as Meson wrap files: name and contents.
 const SOURCES: &[(&str, &str)] = &[
     (
         "mpv",
@@ -357,7 +352,6 @@ cpp_ld = 'lld-link'
 windres = 'llvm-rc'
 ";
 
-/// ARCH stands for `x86_64` or `arm64`, CPU for `x86_64` or `aarch64`.
 const MACOS_CROSS: &str = "\
 [binaries]
 c = ['clang', '-arch', 'ARCH']
@@ -374,7 +368,6 @@ cpu = 'CPU'
 endian = 'little'
 ";
 
-/// Meson, and Ninja for Linux, macOS and Windows.
 const TOOLS: &str = "\
 meson==1.12.1 --hash=sha256:930bc7542cbd9f57009e182fd014eba48cf1a0180a7b9006d2d32d8f168d8b02
 ninja==1.13.2 --hash=sha256:65a24341b5ac09fcadcc37082660be40a94174e51a937fabf6e2cae26225fa2c \\
@@ -399,7 +392,6 @@ project('ffnvcodec', version: '13.0.19.1')
 meson.override_dependency('ffnvcodec', declare_dependency(include_directories: 'include'))
 ";
 
-/// Changes to the sources: file, text and its replacement.
 const EDITS: &[(&str, &str, &str)] = &[
     // The Meson port refuses OpenSSL 3 in LGPL-2.1 builds too; only GPL-2 ones
     // conflict with it.
@@ -408,13 +400,7 @@ const EDITS: &[(&str, &str, &str)] = &[
         "not get_option('version3').disabled() or get_option('gpl').disabled() or not get_option('nonfree').disabled()",
         "not get_option('gpl').disabled() and get_option('version3').disabled() and get_option('nonfree').disabled()",
     ),
-    // mpv only looks for this GUID when it builds its Direct3D 11 output.
-    (
-        "mpv-0.42.0/video/out/gpu/d3d11_helpers.h",
-        "#if !HAVE_DXGI_DEBUG_D3D11",
-        "#if 0",
-    ),
-    // Its Direct3D 11 video filter needs this file even without that output.
+    // mpv's Direct3D 11 video filter needs this file even without that output.
     (
         "mpv-0.42.0/meson.build",
         "or (features['vulkan'] and win32)\n    sources += files('video/out/gpu/d3d11_helpers.c')",
@@ -443,7 +429,6 @@ const EDITS: &[(&str, &str, &str)] = &[
     ),
 ];
 
-/// The license texts a release must carry: project, file and name.
 const LICENSES: &[(&str, &str, &str)] = &[
     ("ffmpeg", "COPYING.LGPLv2.1", "ffmpeg-LGPL-2.1"),
     ("mpv", "LICENSE.LGPL", "mpv-LGPL-2.1"),
@@ -488,13 +473,19 @@ fn main() -> Result {
     lock.lock()?;
     let built_by = out.join("built-by.rs");
     if fs::read_to_string(&built_by).ok().as_deref() != Some(include_str!("build.rs")) {
-        // A build that fails must not leave the stamp of the one it replaces.
         if built_by.exists() {
             fs::remove_file(&built_by)?;
         }
         build(&out, &os, &arch)?;
         fs::write(&built_by, include_str!("build.rs"))?;
+        // Cargo runs this again when the stamp is gone, but a new one must not
+        // look like a change.
+        File::options()
+            .write(true)
+            .open(&built_by)?
+            .set_modified(std::time::UNIX_EPOCH)?;
     }
+    println!("cargo:rerun-if-changed={}", built_by.display());
 
     println!("cargo:rustc-link-search=native={}", out.display());
     println!("cargo:rustc-link-lib=static:-bundle=mpv");
@@ -706,7 +697,6 @@ fn join_linux(out: &Path, library: &Path, mut archives: Vec<PathBuf>) -> Result 
     Ok(())
 }
 
-/// Runs a command and returns what it printed.
 #[expect(clippy::print_stderr, reason = "Cargo shows it when the build fails")]
 fn run(command: &mut Command) -> Result<String> {
     let name = command.get_program().to_string_lossy().into_owned();
