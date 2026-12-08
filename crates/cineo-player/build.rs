@@ -19,8 +19,8 @@ const LINUX: &[(&str, &str)] = &[
 
 const WINDOWS: &[&str] = &[
     "advapi32", "avrt", "bcrypt", "crypt32", "dwmapi", "dxguid", "dwrite", "gdi32", "imm32",
-    "ncrypt", "ntdll", "ole32", "oleaut32", "pathcch", "secur32", "shcore", "shell32", "shlwapi",
-    "strmiids", "user32", "uuid", "uxtheme", "version", "winmm", "ws2_32",
+    "ncrypt", "ntdll", "ole32", "oleaut32", "opengl32", "pathcch", "secur32", "shcore", "shell32",
+    "shlwapi", "strmiids", "user32", "uuid", "uxtheme", "version", "winmm", "ws2_32",
 ];
 
 const MACOS: &[&str] = &[
