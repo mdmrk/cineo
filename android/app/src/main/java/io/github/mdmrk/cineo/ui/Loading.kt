@@ -172,7 +172,7 @@ fun LoadingWithBack(
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         LoadingBackdrop(art, images, firstLoad = true)
         Box(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)) {
-            IconButton(onClick = onBack, modifier = Modifier.align(Alignment.TopStart)) {
+            IconButton(onClick = onBack, modifier = Modifier.align(Alignment.TopStart).focusRing()) {
                 CineoIcon(Icon.ARROW_LEFT, tint = Color.White, label = stringResource(R.string.back))
             }
             overlay()

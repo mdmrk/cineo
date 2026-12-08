@@ -384,7 +384,7 @@ fun Notices(view: AppView?, aboveTabs: Boolean, onDismissNotice: () -> Unit) {
                         )
                     }
                 }
-                IconButton(onClick = onDismissNotice) {
+                IconButton(modifier = Modifier.focusRing(), onClick = onDismissNotice) {
                     CineoIcon(
                         Icon.X,
                         tint = Brand.TextDim,

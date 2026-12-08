@@ -71,7 +71,7 @@ fun CatalogScreen(
         item(key = "header", span = { GridItemSpan(maxLineSpan) }, contentType = "header") {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onBack) {
+                    IconButton(modifier = Modifier.focusRing(), onClick = onBack) {
                         CineoIcon(Icon.ARROW_LEFT, tint = Brand.TextBright, label = stringResource(R.string.back))
                     }
                     Column(Modifier.weight(1f)) {

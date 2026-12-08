@@ -68,7 +68,7 @@ internal fun PrivateNetwork(title: String, help: String, on: Boolean, onChange: 
                         color = Brand.Warning,
                         style = MaterialTheme.typography.bodySmall,
                     )
-                    TextButton(onClick = {
+                    TextButton(modifier = Modifier.focusRing(), onClick = {
                         if (refused && activity != null &&
                             !ActivityCompat.shouldShowRequestPermissionRationale(activity, LOCAL_NETWORK)
                         ) {
@@ -86,6 +86,7 @@ internal fun PrivateNetwork(title: String, help: String, on: Boolean, onChange: 
             Switch(
                 checked = on,
                 onCheckedChange = change,
+                modifier = Modifier.focusRing(),
                 colors = SwitchDefaults.colors(checkedTrackColor = Brand.Accent, checkedThumbColor = Brand.OnAccent),
             )
         },

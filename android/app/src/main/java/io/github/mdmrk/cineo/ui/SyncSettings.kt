@@ -164,7 +164,7 @@ private fun SyncOn(sync: SyncView, cineo: Cineo, error: SyncInputException?, att
             fontFamily = FontFamily.Monospace,
             style = MaterialTheme.typography.bodyLarge,
         )
-        TextButton(onClick = { copy(context, sync.code) }, modifier = Modifier.align(Alignment.End)) {
+        TextButton(onClick = { copy(context, sync.code) }, modifier = Modifier.align(Alignment.End).focusRing()) {
             Text(stringResource(R.string.sync_copy), color = Brand.Accent)
         }
     }
@@ -228,10 +228,10 @@ private fun AskFirst(
             title = { Text(title) },
             text = { Text(text) },
             confirmButton = {
-                TextButton(onClick = { asking = false; onConfirm() }) { Text(confirm, color = Brand.Danger) }
+                TextButton(modifier = Modifier.focusRing(), onClick = { asking = false; onConfirm() }) { Text(confirm, color = Brand.Danger) }
             },
             dismissButton = {
-                TextButton(onClick = { asking = false }) { Text(stringResource(R.string.cancel)) }
+                TextButton(modifier = Modifier.focusRing(), onClick = { asking = false }) { Text(stringResource(R.string.cancel)) }
             },
         )
     }

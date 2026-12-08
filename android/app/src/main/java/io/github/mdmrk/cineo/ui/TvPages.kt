@@ -17,13 +17,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -38,13 +42,16 @@ private val RailWidth = 208.dp
 @Composable
 fun TvPages(page: Page, onPage: (Page) -> Unit, syncProblem: Boolean, content: @Composable (PaddingValues) -> Unit) {
     val start = remember { FocusRequester() }
+    var inRail by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { start.requestFocus() }
+    LaunchedEffect(page) { if (inRail) start.requestFocus() }
     Row(Modifier.fillMaxSize().background(Brand.Background)) {
         Column(
             Modifier
                 .width(RailWidth)
                 .fillMaxHeight()
                 .background(Brand.Panel)
+                .onFocusChanged { inRail = it.hasFocus }
                 .focusProperties { onEnter = { start.requestFocus() } }
                 .focusGroup()
                 .padding(start = TvEdgeX, end = 12.dp, top = TvEdgeY, bottom = TvEdgeY),

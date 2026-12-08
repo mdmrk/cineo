@@ -66,7 +66,7 @@ fun SearchScreen(
                 leading = Icon.SEARCH,
                 trailing = if (query.isEmpty()) null else {
                     {
-                        IconButton(onClick = { query = "" }) {
+                        IconButton(modifier = Modifier.focusRing(), onClick = { query = "" }) {
                             CineoIcon(Icon.X, tint = Brand.TextDim, label = stringResource(R.string.clear))
                         }
                     }

@@ -382,7 +382,7 @@ fun SettingsScreen(
                 leading = Icon.SEARCH,
                 trailing = if (query.isEmpty()) null else {
                     {
-                        IconButton(onClick = { query = "" }) {
+                        IconButton(modifier = Modifier.focusRing(), onClick = { query = "" }) {
                             CineoIcon(Icon.X, tint = Brand.TextDim, label = stringResource(R.string.clear))
                         }
                     }
@@ -511,7 +511,7 @@ private fun Licenses() {
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = 20.dp),
                 )
-                TextButton(onClick = { shown = null }, modifier = Modifier.align(Alignment.End).padding(end = 8.dp)) {
+                TextButton(onClick = { shown = null }, modifier = Modifier.align(Alignment.End).padding(end = 8.dp).focusRing()) {
                     Text(stringResource(R.string.close))
                 }
             }
@@ -595,6 +595,7 @@ private fun Toggle(title: String, help: String, on: Boolean, onChange: (Boolean)
         Switch(
             checked = on,
             onCheckedChange = onChange,
+            modifier = Modifier.focusRing(),
             colors = SwitchDefaults.colors(checkedTrackColor = Brand.Accent, checkedThumbColor = Brand.OnAccent),
         )
     }
@@ -663,12 +664,12 @@ private fun Port(title: String, help: String, view: RangeView, set: (String, Str
                 )
             },
             confirmButton = {
-                TextButton(onClick = { editing = false; set(view.key, port.toString()) }, enabled = port != null) {
+                TextButton(modifier = Modifier.focusRing(), onClick = { editing = false; set(view.key, port.toString()) }, enabled = port != null) {
                     Text(stringResource(R.string.save))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { editing = false }) { Text(stringResource(R.string.cancel)) }
+                TextButton(modifier = Modifier.focusRing(), onClick = { editing = false }) { Text(stringResource(R.string.cancel)) }
             },
         )
     }
@@ -817,7 +818,7 @@ private fun <T> PickerDialog(
                     }
                 }
             }
-            TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End).padding(end = 8.dp)) {
+            TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End).padding(end = 8.dp).focusRing()) {
                 Text(stringResource(R.string.cancel))
             }
         }
@@ -843,10 +844,10 @@ private fun Confirmed(
             title = { Text(confirmTitle) },
             text = { Text(confirmText) },
             confirmButton = {
-                TextButton(onClick = { asking = false; onConfirm() }) { Text(confirmLabel, color = Brand.Danger) }
+                TextButton(modifier = Modifier.focusRing(), onClick = { asking = false; onConfirm() }) { Text(confirmLabel, color = Brand.Danger) }
             },
             dismissButton = {
-                TextButton(onClick = { asking = false }) { Text(stringResource(R.string.cancel)) }
+                TextButton(modifier = Modifier.focusRing(), onClick = { asking = false }) { Text(stringResource(R.string.cancel)) }
             },
         )
     }

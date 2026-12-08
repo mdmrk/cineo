@@ -96,7 +96,7 @@ internal fun RemoteSettings(
         Divider()
     }
     if (peer != null && !another) {
-        TextButton(onClick = { another = true }, modifier = Modifier.padding(horizontal = 8.dp)) {
+        TextButton(onClick = { another = true }, modifier = Modifier.padding(horizontal = 8.dp).focusRing()) {
             Text(stringResource(R.string.remote_pair_other), color = Brand.Accent)
         }
     } else ListItem(
@@ -114,7 +114,7 @@ internal fun RemoteSettings(
                     ) { Text(stringResource(R.string.sync_scan)) }
                 }
                 if (hasCamera && !byHand) {
-                    TextButton(onClick = { byHand = true }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                    TextButton(onClick = { byHand = true }, modifier = Modifier.align(Alignment.CenterHorizontally).focusRing()) {
                         Text(stringResource(R.string.remote_by_hand), color = Brand.Accent)
                     }
                     return@Column
@@ -169,6 +169,7 @@ private fun ComputerRow(computer: ComputerView, several: Boolean, onChoose: () -
                 RadioButton(
                     selected = computer.active,
                     onClick = onChoose,
+                    modifier = Modifier.focusRing(),
                     colors = RadioButtonDefaults.colors(selectedColor = Brand.Accent),
                 )
             } else {
@@ -178,7 +179,7 @@ private fun ComputerRow(computer: ComputerView, several: Boolean, onChoose: () -
         trailingContent = if (computer.throughSync) {
             null
         } else {
-            { TextButton(onClick = onForget) { Text(stringResource(R.string.remote_forget_button), color = Brand.Danger) } }
+            { TextButton(modifier = Modifier.focusRing(), onClick = onForget) { Text(stringResource(R.string.remote_forget_button), color = Brand.Danger) } }
         },
     ) { Text(computer.name) }
 }

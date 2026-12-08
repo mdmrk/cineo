@@ -836,8 +836,8 @@ Format:
   [TvDetailScreen.kt](../android/app/src/main/java/io/github/mdmrk/cineo/ui/TvDetailScreen.kt)
 - Gap: a real remote, the TV on-screen keyboard, 4K, HDR, 10-bit video and
   5.1 sound on a TV are UNKNOWN. Search, Catalog, Library, Addons and
-  Settings are the phone's pages, where some buttons, switches and menus
-  show only Material's faint focus. The TV detail page has no stream
+  Settings are the phone's pages, where sliders and some menus show only
+  Material's faint focus. The TV detail page has no stream
   filters. A torrent still connecting when the app is left can start
   playing in the background. A phone that already syncs cannot pair a TV
   by scanning it: the TV needs the code typed in.

@@ -87,7 +87,7 @@ fun AddonsScreen(view: AppView?, images: Images, cineo: Cineo, padding: PaddingV
                 leadingContent = { CineoIcon(Icon.ALERT_CIRCLE, tint = Brand.Warning) },
                 supportingContent = { Text(stringResource(R.string.badge_unavailable), color = Brand.Warning) },
                 trailingContent = {
-                    IconButton(onClick = { cineo.removeAddon(transport) }) {
+                    IconButton(modifier = Modifier.focusRing(), onClick = { cineo.removeAddon(transport) }) {
                         CineoIcon(Icon.TRASH, tint = Brand.Danger, label = stringResource(R.string.remove))
                     }
                 },
@@ -122,7 +122,7 @@ fun AddonsScreen(view: AppView?, images: Images, cineo: Cineo, padding: PaddingV
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Text(problemText(items.problem), color = Brand.Danger, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
-                        TextButton(onClick = cineo::loadAddonLists) { Text(stringResource(R.string.retry)) }
+                        TextButton(modifier = Modifier.focusRing(), onClick = cineo::loadAddonLists) { Text(stringResource(R.string.retry)) }
                     }
                 }
                 is AddonListItems.Ready -> {
@@ -202,25 +202,25 @@ private fun AddonRow(
         trailingContent = {
             Row {
                 if (onConfigure != null) {
-                    IconButton(onClick = onConfigure) {
+                    IconButton(modifier = Modifier.focusRing(), onClick = onConfigure) {
                         CineoIcon(Icon.SETTINGS, tint = Brand.Text, label = stringResource(R.string.configure))
                     }
                 }
-                IconButton(onClick = { onMove(-1) }, enabled = canMoveUp) {
+                IconButton(modifier = Modifier.focusRing(), onClick = { onMove(-1) }, enabled = canMoveUp) {
                     CineoIcon(
                         Icon.ARROW_UP,
                         tint = if (canMoveUp) Brand.Text else Brand.TextFaint,
                         label = stringResource(R.string.move_up),
                     )
                 }
-                IconButton(onClick = { onMove(1) }, enabled = canMoveDown) {
+                IconButton(modifier = Modifier.focusRing(), onClick = { onMove(1) }, enabled = canMoveDown) {
                     CineoIcon(
                         Icon.ARROW_DOWN,
                         tint = if (canMoveDown) Brand.Text else Brand.TextFaint,
                         label = stringResource(R.string.move_down),
                     )
                 }
-                IconButton(onClick = onRemove) {
+                IconButton(modifier = Modifier.focusRing(), onClick = onRemove) {
                     CineoIcon(Icon.TRASH, tint = Brand.Danger, label = stringResource(R.string.remove))
                 }
             }
