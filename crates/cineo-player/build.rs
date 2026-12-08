@@ -22,9 +22,9 @@ const LINUX: &[(&str, &str)] = &[
 ];
 
 const WINDOWS: &[&str] = &[
-    "advapi32", "avrt", "bcrypt", "crypt32", "dwmapi", "dwrite", "gdi32", "imm32", "ncrypt",
-    "ntdll", "ole32", "oleaut32", "pathcch", "secur32", "shcore", "shell32", "shlwapi", "strmiids",
-    "user32", "uuid", "uxtheme", "version", "winmm", "ws2_32",
+    "advapi32", "avrt", "bcrypt", "crypt32", "dwmapi", "dxguid", "dwrite", "gdi32", "imm32",
+    "ncrypt", "ntdll", "ole32", "oleaut32", "pathcch", "secur32", "shcore", "shell32", "shlwapi",
+    "strmiids", "user32", "uuid", "uxtheme", "version", "winmm", "ws2_32",
 ];
 
 const MACOS: &[&str] = &[
@@ -270,6 +270,14 @@ const OPTIONS: &[&str] = &[
     "-Dffmpeg:vulkan=disabled",
     "-Dffmpeg:libdav1d=enabled",
     "-Dffmpeg:zlib=enabled",
+    "-Dffmpeg:bzlib=disabled",
+    "-Dffmpeg:lzma=disabled",
+    "-Dffmpeg:appkit=disabled",
+    "-Dffmpeg:avfoundation=disabled",
+    "-Dffmpeg:coreimage=disabled",
+    "-Dffmpeg:metal=disabled",
+    "-Dffmpeg:d3d12va=disabled",
+    "-Dffmpeg:mediafoundation=disabled",
     "-Dlibplacebo:demos=false",
     "-Dlibplacebo:opengl=enabled",
     "-Dlibplacebo:vulkan=disabled",
@@ -277,11 +285,11 @@ const OPTIONS: &[&str] = &[
     "-Ddav1d:enable_tools=false",
     "-Ddav1d:enable_tests=false",
     "-Dopenssl:c_std=gnu11",
-    "-Dopenssl:c_args=-DOPENSSL_NO_AUTOLOAD_CONFIG",
     "-Dfreetype2:harfbuzz=disabled",
     "-Dfreetype2:png=disabled",
     "-Dfreetype2:brotli=disabled",
     "-Dfreetype2:bzip2=disabled",
+    "-Dfreetype2:hvf=disabled",
     "-Dharfbuzz:freetype=enabled",
     "-Dharfbuzz:icu=disabled",
     "-Dharfbuzz:glib=disabled",
@@ -310,7 +318,6 @@ const LINUX_OPTIONS: &[&str] = &[
 const WINDOWS_OPTIONS: &[&str] = &[
     "--vsenv",
     "-Db_vscrt=mt",
-    "-Dcpp_args=-D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH",
     "-Dmpv:cuda-hwaccel=enabled",
     "-Dmpv:cuda-interop=enabled",
     "-Dmpv:d3d-hwaccel=enabled",
@@ -318,6 +325,7 @@ const WINDOWS_OPTIONS: &[&str] = &[
     "-Dmpv:d3d11=disabled",
     "-Dmpv:wasapi=enabled",
     "-Dmpv:win32-threads=enabled",
+    "-Dmpv:win32-smtc=disabled",
     "-Dffmpeg:cuvid=enabled",
     "-Dffmpeg:d3d11va=enabled",
     "-Dffmpeg:dxva2=enabled",
@@ -327,6 +335,7 @@ const WINDOWS_OPTIONS: &[&str] = &[
 ];
 
 const MACOS_OPTIONS: &[&str] = &[
+    "-Dmpv:avfoundation=disabled",
     "-Dmpv:cocoa=enabled",
     "-Dmpv:coreaudio=enabled",
     "-Dmpv:gl-cocoa=enabled",
@@ -398,6 +407,12 @@ const EDITS: &[(&str, &str, &str)] = &[
         "ffmpeg/meson.build",
         "not get_option('version3').disabled() or get_option('gpl').disabled() or not get_option('nonfree').disabled()",
         "not get_option('gpl').disabled() and get_option('version3').disabled() and get_option('nonfree').disabled()",
+    ),
+    // mpv only looks for this GUID when it builds its Direct3D 11 output.
+    (
+        "mpv-0.42.0/video/out/gpu/d3d11_helpers.h",
+        "#if !HAVE_DXGI_DEBUG_D3D11",
+        "#if 0",
     ),
     // On macOS mpv calls code that only exists when it is built with Swift.
     (
@@ -576,6 +591,20 @@ fn build(out: &Path, os: &str, arch: &str) -> Result {
         .args(["-Db_staticpic=true", "--wrap-mode=nodownload"])
         .arg(format!("--force-fallback-for={}", names.join(",")))
         .args(OPTIONS);
+    // The same CPU level as the Rust code (`.cargo/config.toml`). Clang may be
+    // older than the one Visual Studio's C++ library asks for.
+    let cpu = if arch == "x86_64" {
+        "'-march=x86-64-v2',"
+    } else {
+        ""
+    };
+    let stl = "'-D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH'";
+    setup
+        .arg(format!("-Dc_args=[{cpu}]"))
+        .arg(format!("-Dcpp_args=[{cpu}{stl}]"))
+        .arg(format!(
+            "-Dopenssl:c_args=[{cpu}'-DOPENSSL_NO_AUTOLOAD_CONFIG']"
+        ));
     let toolchain = src.join("toolchain.ini");
     match os {
         "windows" => {
