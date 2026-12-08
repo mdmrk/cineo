@@ -49,7 +49,7 @@ import kotlinx.coroutines.launch
 private const val PRESSED_SCALE = 0.95f
 
 fun Modifier.pressable(interaction: MutableInteractionSource, onClick: () -> Unit): Modifier =
-    this then PressScaleElement(interaction).clickable(interactionSource = interaction, indication = null, onClick = onClick)
+    this.focusRing() then PressScaleElement(interaction).clickable(interactionSource = interaction, indication = null, onClick = onClick)
 
 private data class PressScaleElement(val interaction: InteractionSource) : ModifierNodeElement<PressScaleNode>() {
     override fun create() = PressScaleNode(interaction)
@@ -125,7 +125,7 @@ fun PrimaryButton(
 ) {
     Button(
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.focusRing(),
         enabled = enabled,
         shape = Brand.Shape,
         colors = ButtonDefaults.buttonColors(containerColor = Brand.Accent, contentColor = Brand.OnAccent),
@@ -144,7 +144,7 @@ fun SecondaryButton(
 ) {
     Button(
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.focusRing(),
         enabled = enabled,
         shape = Brand.Shape,
         colors = ButtonDefaults.buttonColors(containerColor = Brand.Surface, contentColor = ink),

@@ -1,5 +1,10 @@
 package io.github.mdmrk.cineo
 
+import io.github.mdmrk.cineo.ui.isTv
+import io.github.mdmrk.cineo.ui.TvPages
+import io.github.mdmrk.cineo.ui.TvHomeScreen
+import io.github.mdmrk.cineo.ui.TvDetailScreen
+import androidx.compose.foundation.layout.PaddingValues
 import android.Manifest
 import android.app.PictureInPictureParams
 import android.content.Intent
@@ -104,6 +109,10 @@ class MainActivity : ComponentActivity() {
 
     private val cineo get() = (application as CineoApplication).cineo
 
+    private val tv by lazy {
+        isTv(resources.configuration.uiMode, packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK))
+    }
+
     private var inPip by mutableStateOf(false)
     private var pendingSync by mutableStateOf<SyncLinkView?>(null)
     private var pendingRemote by mutableStateOf<RemoteLinkView?>(null)
@@ -156,7 +165,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         network.stop()
-        if (!isChangingConfigurations) cineo?.appVisible(false)
+        if (!isChangingConfigurations) {
+            cineo?.appVisible(false)
+            if (tv) (application as CineoApplication).player?.takeIf { it.status.value != null }?.pause()
+        }
         super.onStop()
     }
 
@@ -193,7 +205,7 @@ class MainActivity : ComponentActivity() {
             if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) cineo?.appVisible(true)
         }
         setContent {
-            CineoTheme {
+            CineoTheme(tv) {
                 val startedState by app.started.collectAsStateWithLifecycle()
                 when (val started = startedState) {
                     Started.Loading -> Box(Modifier.fillMaxSize().background(Brand.Background))
@@ -243,6 +255,18 @@ class MainActivity : ComponentActivity() {
                                 onPip = ::pictureInPicture,
                             )
                             connecting != null -> ConnectingScreen(connecting, current.torrent, images, cineo::stopPlayback)
+                            detail != null && tv -> {
+                                BackHandler { cineo.closeDetail() }
+                                TvDetailScreen(
+                                    detail = detail,
+                                    resume = current.continueWatching.firstOrNull { it.id == detail.id },
+                                    images = images,
+                                    onResume = { cineo.resume(detail.id) },
+                                    onSelectVideo = cineo::selectVideo,
+                                    onPlay = { group, stream -> cineo.play(group, stream) },
+                                    onFavorite = { cineo.setFavorite(detail.id, it) },
+                                )
+                            }
                             detail != null -> {
                                 BackHandler { cineo.closeDetail() }
                                 DetailScreen(
@@ -302,7 +326,7 @@ class MainActivity : ComponentActivity() {
                                     savedPages.removeState(CATALOG_STATE)
                                 }
                                 BackHandler(enabled = catalog != null, onBack = closeCatalog)
-                                Pages(page, { closeCatalog(); page = it }, syncProblem = current?.sync?.problem == true, bar = { RemoteBar(remote.takeIf { !remoteOpen }, cineo, sheet) { remoteOpen = true } }) { padding ->
+                                val content: @Composable (PaddingValues) -> Unit = { padding ->
                                     val open = { poster: PosterView ->
                                         cineo.openDetail(poster.contentType, poster.id)
                                     }
@@ -317,6 +341,18 @@ class MainActivity : ComponentActivity() {
                                                     onGenre = cineo::setCatalogGenre,
                                                     onLoadMore = cineo::loadMoreCatalog,
                                                     padding = padding,
+                                                )
+                                            } else if (tv) {
+                                                TvHomeScreen(
+                                                    view = current,
+                                                    images = images,
+                                                    onOpen = open,
+                                                    onOpenAddons = { page = Page.ADDONS },
+                                                    library = library,
+                                                    onSeeAll = { row ->
+                                                        cineo.openCatalog(row.key)
+                                                        catalogOpen = true
+                                                    },
                                                 )
                                             } else {
                                                 HomeScreen(
@@ -352,6 +388,22 @@ class MainActivity : ComponentActivity() {
                                             }
                                         }
                                     }
+                                }
+                                val onPage = { next: Page ->
+                                    closeCatalog()
+                                    page = next
+                                }
+                                val syncProblem = current?.sync?.problem == true
+                                if (tv) {
+                                    TvPages(page, onPage, syncProblem, content)
+                                } else {
+                                    Pages(
+                                        page,
+                                        onPage,
+                                        syncProblem = syncProblem,
+                                        bar = { RemoteBar(remote.takeIf { !remoteOpen }, cineo, sheet) { remoteOpen = true } },
+                                        content = content,
+                                    )
                                 }
                             }
                         }

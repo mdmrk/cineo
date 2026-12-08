@@ -818,17 +818,33 @@ Format:
   checksum and a user cannot get that source from us.
 - Exit: none planned; move the pin to a source that is still published.
 
-### Android: arm64 phones only
+### Android: arm64 only
 - Where: [build.gradle.kts](../android/app/build.gradle.kts)
   (`abiFilters`), [build-libmpv-android.sh](../scripts/build-libmpv-android.sh)
 - Gap: the APK holds only `arm64-v8a` libraries, so 32-bit ARM and
-  x86_64 devices (most emulators) cannot install it. The UI is built for
-  touch: there is no Android TV launcher entry and no D-pad navigation.
+  x86_64 devices (most emulators) cannot install it. Many TV devices run a
+  32-bit Android (INFERRED).
 - Why: ADR-0029. Each ABI doubles the libmpv build, and there is no other
   device to test on.
-- Instead: Android TV boxes and older phones are unsupported.
-- Exit: an Android TV slice (leanback launcher, focus handling), and
-  more ABIs if someone can test them.
+- Instead: 32-bit TV devices and older phones are unsupported.
+- Exit: more ABIs if someone can test them.
+
+### Android TV: never run on a device
+- Where: [Tv.kt](../android/app/src/main/java/io/github/mdmrk/cineo/ui/Tv.kt),
+  [TvPages.kt](../android/app/src/main/java/io/github/mdmrk/cineo/ui/TvPages.kt),
+  [TvHomeScreen.kt](../android/app/src/main/java/io/github/mdmrk/cineo/ui/TvHomeScreen.kt),
+  [TvDetailScreen.kt](../android/app/src/main/java/io/github/mdmrk/cineo/ui/TvDetailScreen.kt)
+- Gap: the on-screen keyboard, 4K, HDR, 10-bit video and
+  5.1 sound on a TV are UNKNOWN. Search, Catalog, Library, Addons and
+  Settings are the phone's pages, where some buttons, switches and menus
+  show only Material's faint focus. The TV detail page has no stream
+  filters. A torrent still connecting when the app is left can start
+  playing in the background. A phone that already syncs cannot pair a TV
+  by scanning it: the TV needs the code typed in.
+- Why: no TV device to test on (ADR-0049).
+- Instead: the TV interface is listed as experimental.
+- Exit: go through every page and a 4K HDR video on a device; pairing
+  where the phone hands its sync key to the TV.
 
 ### Android: only some settings
 - Where: [SettingsScreen.kt](../android/app/src/main/java/io/github/mdmrk/cineo/ui/SettingsScreen.kt),

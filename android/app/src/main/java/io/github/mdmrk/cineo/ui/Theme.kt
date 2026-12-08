@@ -1,5 +1,7 @@
 package io.github.mdmrk.cineo.ui
 
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -114,8 +116,14 @@ private val shapes = Shapes(
 )
 
 @Composable
-fun CineoTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = colors, typography = typography, shapes = shapes, content = content)
+fun CineoTheme(tv: Boolean, content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = colors, typography = typography, shapes = shapes) {
+        if (tv) {
+            CompositionLocalProvider(LocalTv provides true, LocalIndication provides TvIndication, content = content)
+        } else {
+            content()
+        }
+    }
 }
 
 @Composable

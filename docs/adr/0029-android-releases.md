@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-11-04
+- Amended by: 0049 (Android TV)
 - Amends: 0028 (the LGPL question it left UNKNOWN)
 
 ## Context

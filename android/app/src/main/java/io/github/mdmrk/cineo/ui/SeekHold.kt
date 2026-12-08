@@ -15,6 +15,9 @@ internal data class SeekHold(
 
     fun dragTo(target: Double) = copy(drag = target)
 
+    fun dragBy(delta: Double, position: Double, duration: Double): SeekHold =
+        if (duration > 0.0) dragTo(((value ?: position) + delta).coerceIn(0.0, duration)) else this
+
     fun commit(target: Double, nowMs: Long) = SeekHold(sent = target, sentAtMs = nowMs)
 
     fun commitBy(delta: Double, position: Double, duration: Double, nowMs: Long): SeekHold =

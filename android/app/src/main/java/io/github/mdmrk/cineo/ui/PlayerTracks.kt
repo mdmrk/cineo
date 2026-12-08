@@ -69,13 +69,14 @@ private fun TrackMenu(icon: Icon, label: String, choices: List<Choice>, onOpen: 
         onOpen(value)
     }
     Box {
-        IconButton(onClick = { show(true) }, modifier = Modifier.semantics { contentDescription = label }) {
+        IconButton(onClick = { show(true) }, modifier = Modifier.focusRing().semantics { contentDescription = label }) {
             CineoIcon(icon, tint = Color.White)
         }
         DropdownMenu(expanded = open, onDismissRequest = { show(false) }) {
             choices.forEach { choice ->
                 DropdownMenuItem(
                     text = { Text(choice.label, maxLines = 1) },
+                    modifier = Modifier.focusRing(),
                     enabled = choice.pick != null,
                     leadingIcon = {
                         Box(Modifier.size(20.dp)) {

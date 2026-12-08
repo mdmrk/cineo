@@ -86,10 +86,7 @@ fun DetailScreen(
     onFavorite: (Boolean) -> Unit,
     filters: StreamFilterActions,
 ) {
-    val readyCount = detail.streams.sumOf { (it.items as? StreamItems.Ready)?.streams?.size ?: 0 }
-    val seasons = remember(detail.videos) {
-        detail.videos.mapNotNull { it.season?.toInt() }.distinct().sortedWith(compareBy({ it == 0 }, { it }))
-    }
+    val seasons = remember(detail.videos) { seasonsOf(detail.videos) }
     var pickedSeason by rememberSaveable(detail.id) { mutableStateOf<Int?>(null) }
     val season = pickedSeason
         ?: detail.videos.firstOrNull { it.id == detail.selectedVideo }?.season?.toInt()
@@ -123,68 +120,7 @@ fun DetailScreen(
                     Episode(video, video.id == detail.selectedVideo, images) { onSelectVideo(video.id) }
                 }
             }
-            section("streams-title") {
-                SectionHeader(stringResource(R.string.where_to_watch))
-            }
-            if (readyCount > 1) {
-                section("stream-filters") { StreamFilters(detail, filters) }
-            }
-            if (detail.streams.isEmpty()) {
-                section("no-streams") {
-                    Note(stringResource(R.string.streams_unavailable))
-                }
-            }
-            detail.streams.forEachIndexed { groupIndex, group ->
-                section("group-$groupIndex", "group") {
-                    Text(
-                        group.addonName,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = Brand.TextBright,
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                    )
-                }
-                when (val items = group.items) {
-                    is StreamItems.Loading -> items(2, key = { "loading-$groupIndex-$it" }, contentType = { "loading" }) {
-                        Placeholder(Modifier.padding(top = SectionGap).padding(horizontal = 16.dp).fillMaxWidth().height(64.dp).clip(Rounded))
-                    }
-                    is StreamItems.Failed -> section("failed-$groupIndex", "note") {
-                        ErrorText(problemText(items.problem))
-                    }
-                    is StreamItems.Ready -> {
-                        if (items.streams.isEmpty()) {
-                            section("empty-$groupIndex", "note") {
-                                Note(stringResource(R.string.streams_empty))
-                            }
-                        }
-                        if (items.streams.isNotEmpty() && items.order.isEmpty() && items.hidden.toInt() < items.streams.size) {
-                            section("no-match-$groupIndex", "note") {
-                                Note(stringResource(R.string.streams_no_match))
-                            }
-                        }
-                        items(items.order, key = { "stream-$groupIndex-$it" }, contentType = { "stream" }) { index ->
-                            Box(Modifier.padding(top = SectionGap)) {
-                                StreamCard(
-                                    items.streams[index.toInt()],
-                                    group.addonName,
-                                    target.computer != null,
-                                ) {
-                                    onPlay(groupIndex.toUInt(), index)
-                                }
-                            }
-                        }
-                        if (items.hidden > 0u) {
-                            section("hidden-$groupIndex", "hidden") {
-                                Text(
-                                    stringResource(R.string.streams_hidden, items.hidden.toInt()),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = Brand.TextFaint,
-                                    modifier = Modifier.padding(horizontal = 16.dp),
-                                )
-                            }
-                        }
-                    }
-                }
-            }
+            streams(detail, target.computer != null, filters, onPlay)
         }
         Row(
             Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp, vertical = 4.dp),
@@ -207,6 +143,80 @@ fun DetailScreen(
 }
 
 private val SectionGap = 20.dp
+
+internal fun seasonsOf(videos: List<VideoView>): List<Int> =
+    videos.mapNotNull { it.season?.toInt() }.distinct().sortedWith(compareBy({ it == 0 }, { it }))
+
+internal fun LazyListScope.streams(
+    detail: DetailView,
+    onComputer: Boolean,
+    filters: StreamFilterActions? = null,
+    onPlay: (UInt, UInt) -> Unit,
+) {
+    val readyCount = detail.streams.sumOf { (it.items as? StreamItems.Ready)?.streams?.size ?: 0 }
+    section("streams-title") {
+        SectionHeader(stringResource(R.string.where_to_watch))
+    }
+    if (filters != null && readyCount > 1) {
+        section("stream-filters") { StreamFilters(detail, filters) }
+    }
+    if (detail.streams.isEmpty()) {
+        section("no-streams") {
+            Note(stringResource(R.string.streams_unavailable))
+        }
+    }
+    detail.streams.forEachIndexed { groupIndex, group ->
+        section("group-$groupIndex", "group") {
+            Text(
+                group.addonName,
+                style = MaterialTheme.typography.titleSmall,
+                color = Brand.TextBright,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+        }
+        when (val items = group.items) {
+            is StreamItems.Loading -> items(2, key = { "loading-$groupIndex-$it" }, contentType = { "loading" }) {
+                Placeholder(Modifier.padding(top = SectionGap).padding(horizontal = 16.dp).fillMaxWidth().height(64.dp).clip(Rounded))
+            }
+            is StreamItems.Failed -> section("failed-$groupIndex", "note") {
+                ErrorText(problemText(items.problem))
+            }
+            is StreamItems.Ready -> {
+                if (items.streams.isEmpty()) {
+                    section("empty-$groupIndex", "note") {
+                        Note(stringResource(R.string.streams_empty))
+                    }
+                }
+                if (items.streams.isNotEmpty() && items.order.isEmpty() && items.hidden.toInt() < items.streams.size) {
+                    section("no-match-$groupIndex", "note") {
+                        Note(stringResource(R.string.streams_no_match))
+                    }
+                }
+                items(items.order, key = { "stream-$groupIndex-$it" }, contentType = { "stream" }) { index ->
+                    Box(Modifier.padding(top = SectionGap)) {
+                        StreamCard(
+                            items.streams[index.toInt()],
+                            group.addonName,
+                            onComputer,
+                        ) {
+                            onPlay(groupIndex.toUInt(), index)
+                        }
+                    }
+                }
+                if (items.hidden > 0u) {
+                    section("hidden-$groupIndex", "hidden") {
+                        Text(
+                            stringResource(R.string.streams_hidden, items.hidden.toInt()),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Brand.TextFaint,
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
 
 private fun LazyListScope.section(key: String, contentType: String = key, content: @Composable () -> Unit) {
     item(key = key, contentType = contentType) { Box(Modifier.padding(top = SectionGap)) { content() } }
@@ -415,7 +425,7 @@ private fun Actions(resume: LibraryItemView?, computer: String?, onResume: () ->
 }
 
 @Composable
-private fun EpisodesHeader(seasons: List<Int>, season: Int?, onSeason: (Int) -> Unit) {
+internal fun EpisodesHeader(seasons: List<Int>, season: Int?, onSeason: (Int) -> Unit) {
     Column(Modifier.padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionHeader(stringResource(R.string.episodes))
         if (seasons.size > 1) {
@@ -433,7 +443,7 @@ private fun EpisodesHeader(seasons: List<Int>, season: Int?, onSeason: (Int) -> 
 }
 
 @Composable
-private fun Episode(video: VideoView, selected: Boolean, images: Images, onClick: () -> Unit) {
+internal fun Episode(video: VideoView, selected: Boolean, images: Images, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()

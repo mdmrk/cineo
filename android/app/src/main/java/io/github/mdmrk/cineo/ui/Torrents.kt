@@ -75,7 +75,7 @@ fun P2pPrompt(onAccept: () -> Unit, onDecline: () -> Unit) {
         onDismissRequest = onDecline,
         title = { Text(stringResource(R.string.p2p_title)) },
         text = { Text(stringResource(R.string.p2p_notice)) },
-        confirmButton = { TextButton(onClick = onAccept) { Text(stringResource(R.string.p2p_accept)) } },
-        dismissButton = { TextButton(onClick = onDecline) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = { TextButton(onClick = onAccept, modifier = Modifier.focusRing()) { Text(stringResource(R.string.p2p_accept)) } },
+        dismissButton = { TextButton(onClick = onDecline, modifier = Modifier.focusRing()) { Text(stringResource(R.string.cancel)) } },
     )
 }

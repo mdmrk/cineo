@@ -1,5 +1,8 @@
 package io.github.mdmrk.cineo.ui
 
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -69,7 +72,10 @@ internal fun Controls(
     speed: Double,
     onSpeed: (Double) -> Unit,
     onMenu: (Boolean) -> Unit,
+    takeFocus: Boolean,
 ) {
+    val play = remember { FocusRequester() }
+    LaunchedEffect(takeFocus) { if (takeFocus) play.requestFocus() }
     val (back, forward) = when (seekStep) {
         5 -> Icon.REWIND_BACKWARD_5 to Icon.REWIND_FORWARD_5
         15 -> Icon.REWIND_BACKWARD_15 to Icon.REWIND_FORWARD_15
@@ -88,11 +94,11 @@ internal fun Controls(
             ),
         )
         Row(
-            Modifier.align(Alignment.TopStart).fillMaxWidth().safeDrawingPadding().padding(8.dp),
+            Modifier.align(Alignment.TopStart).fillMaxWidth().safeDrawingPadding().padding(screenEdge()).padding(8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            IconButton(onClick = onBack) { CineoIcon(Icon.ARROW_LEFT, tint = Color.White, label = stringResource(R.string.back)) }
+            IconButton(onClick = onBack, modifier = Modifier.focusRing()) { CineoIcon(Icon.ARROW_LEFT, tint = Color.White, label = stringResource(R.string.back)) }
             Text(
                 title,
                 color = Color.White,
@@ -105,7 +111,7 @@ internal fun Controls(
             SubtitlesMenu(status, onTrack = onSubtitle, onAddon = onAddonSubtitle, onOpen = onMenu)
             SpeedMenu(speed, onSpeed = onSpeed, onOpen = onMenu)
             val statsLabel = stringResource(R.string.player_stats)
-            IconButton(onClick = onToggleStats, modifier = Modifier.semantics { contentDescription = statsLabel }) {
+            IconButton(onClick = onToggleStats, modifier = Modifier.focusRing().semantics { contentDescription = statsLabel }) {
                 CineoIcon(Icon.ACTIVITY, tint = Color.White)
             }
             if (onRotate != null) {
@@ -119,12 +125,12 @@ internal fun Controls(
             horizontalArrangement = Arrangement.spacedBy(40.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = { onSeekBy(-seekStep) }, modifier = Modifier.size(56.dp)) {
+            IconButton(onClick = { onSeekBy(-seekStep) }, modifier = Modifier.focusRing().size(56.dp)) {
                 CineoIcon(back, tint = Color.White, size = 36.sp, label = pluralStringResource(R.plurals.seek_back, seekStep, seekStep))
             }
             IconButton(
                 onClick = onTogglePause,
-                modifier = Modifier.size(76.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.15f)),
+                modifier = Modifier.focusRequester(play).focusRing().size(76.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.15f)),
             ) {
                 CineoIcon(
                     if (status.paused) Icon.PLAYER_PLAY else Icon.PLAYER_PAUSE,
@@ -134,13 +140,13 @@ internal fun Controls(
                     label = stringResource(if (status.paused) R.string.play else R.string.pause),
                 )
             }
-            IconButton(onClick = { onSeekBy(seekStep) }, modifier = Modifier.size(56.dp)) {
+            IconButton(onClick = { onSeekBy(seekStep) }, modifier = Modifier.focusRing().size(56.dp)) {
                 CineoIcon(forward, tint = Color.White, size = 36.sp, label = pluralStringResource(R.plurals.seek_forward, seekStep, seekStep))
             }
         }
 
         Column(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().safeDrawingPadding().padding(horizontal = 16.dp, vertical = 8.dp),
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().safeDrawingPadding().padding(screenEdge()).padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
             if (onNext != null) {
                 Row(

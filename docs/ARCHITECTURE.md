@@ -380,7 +380,8 @@ sits behind `cfg` in the crate that does the IO:
 
 `std::os::unix` and `std::os::windows` need a `cfg`.
 
-On Android (ADR-0028) the UI is Kotlin and Compose in `android/`.
+On Android (ADR-0028) the UI is Kotlin and Compose in `android/`, with its
+own navigation, home, detail page and player keys on a TV (ADR-0049).
 `cineo-android` runs `update` and the effects on its own `shell` thread,
 the way `cineo-desktop` does on its UI thread, and after each batch of
 messages hands Kotlin an `AppView` (only when it changed) through a

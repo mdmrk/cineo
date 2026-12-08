@@ -1,5 +1,12 @@
 package io.github.mdmrk.cineo.ui
 
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.focusable
 import android.content.pm.ActivityInfo
 import android.os.Build
 import android.os.SystemClock
@@ -74,6 +81,8 @@ fun PlayerScreen(
     pipOnLeave: Boolean,
     onPip: (Pip) -> Unit,
 ) {
+    val tv = LocalTv.current
+    val surface = remember { FocusRequester() }
     val status = player.status.collectAsStateWithLifecycle()
     var controls by remember { mutableStateOf(true) }
     var touches by remember { mutableIntStateOf(0) }
@@ -114,6 +123,10 @@ fun PlayerScreen(
         }
     }
 
+    LaunchedEffect(tv && started && !controls) {
+        if (tv && started && !controls) surface.requestFocus()
+    }
+
     val pip = Pip(
         auto = pipOnLeave && started && !paused,
         width = size?.width?.toInt() ?: 0,
@@ -129,15 +142,41 @@ fun PlayerScreen(
         }
     }
 
-    BackHandler { player.stop() }
+    BackHandler { if (tv && started && controls) controls = false else player.stop() }
     FullScreen()
-    val onRotate = rememberRotate()
+    val onRotate = rememberRotate().takeIf { !tv }
     val haptics = LocalHapticFeedback.current
     val canSpeedUp by rememberUpdatedState(started && !paused)
+    val remoteKeys = if (!tv) Modifier else Modifier
+        .focusRequester(surface)
+        .onPreviewKeyEvent { event ->
+            val current = status.value
+            if (!started || current == null) return@onPreviewKeyEvent false
+            val down = event.type == KeyEventType.KeyDown
+            if (down) touches++
+            val key = playerKey(event.nativeKeyEvent.keyCode, controls, hold.drag != null)
+                ?: return@onPreviewKeyEvent false
+            when (key) {
+                PlayerKey.SEEK_BACK, PlayerKey.SEEK_FORWARD -> if (down) {
+                    val step = playback.seekStepS.toDouble() * if (key == PlayerKey.SEEK_BACK) -1 else 1
+                    hold = hold.dragBy(step, current.positionS, current.durationS)
+                } else {
+                    hold.drag?.let {
+                        hold = hold.commit(it, SystemClock.elapsedRealtime())
+                        player.seekTo(it)
+                    }
+                }
+                PlayerKey.TOGGLE -> if (!down) player.togglePause()
+                PlayerKey.SHOW -> if (!down) controls = true
+            }
+            true
+        }
+        .focusable()
     Box(
         Modifier
             .fillMaxSize()
             .background(Color.Black)
+            .then(remoteKeys)
             .pointerInput(Unit) {
                 detectTapGestures(
                     onPress = {
@@ -223,7 +262,17 @@ fun PlayerScreen(
                         player.speed(it)
                     },
                     onMenu = { menu = it },
+                    takeFocus = tv && controls,
                 )
+            }
+        }
+        if (tv && !controls && hold.value != null) {
+            Ticking(status) { current ->
+                val position = hold.value ?: current.positionS
+                Column(Modifier.align(Alignment.BottomCenter).padding(screenEdge())) {
+                    Text(clock(position), color = Color.White, style = MaterialTheme.typography.titleMedium)
+                    SeekBar(position.toFloat(), current.durationS.toFloat(), current.cached, onDrag = {}, onDone = {})
+                }
             }
         }
         if (fast) {

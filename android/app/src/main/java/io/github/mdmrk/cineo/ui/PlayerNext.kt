@@ -62,12 +62,12 @@ internal fun NextEpisode(
             .height(158.dp)
             .clip(Brand.Shape)
             .background(Brand.Panel)
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, enabled = !LocalTv.current) {},
     ) {
         NetImage(images, next.background, 280.dp, Modifier.fillMaxSize())
         NetImage(images, next.image, 280.dp, Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f)))
-        IconButton(onClick = { dismissed = true }, modifier = Modifier.align(Alignment.TopEnd)) {
+        IconButton(onClick = { dismissed = true }, modifier = Modifier.focusRing().align(Alignment.TopEnd)) {
             CineoIcon(Icon.X, tint = Color.White, label = stringResource(R.string.dismiss))
         }
         Column(
