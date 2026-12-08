@@ -4,7 +4,7 @@ members = ["crates/*"]
 default-members = ["crates/cineo-desktop"]
 
 [workspace.package]
-version = "1.12.9"
+version = "1.12.10"
 edition = "2024"
 rust-version = "1.100"
 license = "MIT"
@@ -12,7 +12,7 @@ repository = "https://github.com/mdmrk/cineo"
 publish = false
 
 [workspace.metadata.android]
-version-code = 11209
+version-code = 11210
 
 [workspace.dependencies]
 cineo-core = { path = "crates/cineo-core" }
