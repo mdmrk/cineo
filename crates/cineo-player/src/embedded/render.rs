@@ -25,8 +25,8 @@ pub struct Renderer {
     core: Arc<Core>,
     _proc: Box<ProcAddress>,
     _on_frame: Box<OnFrame>,
-    #[cfg(feature = "static-libmpv")]
-    _render_node: Option<ffi::built_in::RenderNode>,
+    #[cfg(target_os = "linux")]
+    _render_node: Option<ffi::linux::RenderNode>,
 }
 
 impl std::fmt::Debug for Renderer {
@@ -63,10 +63,10 @@ impl Renderer {
             get_proc_address: Some(proc_address),
             get_proc_address_ctx: std::ptr::from_ref::<ProcAddress>(&proc).cast_mut().cast(),
         };
-        #[cfg(feature = "static-libmpv")]
+        #[cfg(target_os = "linux")]
         let mut render_node = lib
             .is_built_in()
-            .then(ffi::built_in::RenderNode::of_current_display)
+            .then(ffi::linux::RenderNode::of_current_display)
             .flatten();
         let mut params = [
             RenderParam {
@@ -96,7 +96,7 @@ impl Renderer {
                 data: std::ptr::null_mut(),
             },
         ];
-        #[cfg(feature = "static-libmpv")]
+        #[cfg(target_os = "linux")]
         if let Some(node) = &mut render_node {
             params[2] = RenderParam {
                 kind: ffi::RENDER_PARAM_DRM_DISPLAY_V2,
@@ -124,7 +124,7 @@ impl Renderer {
             core,
             _proc: proc,
             _on_frame: on_frame,
-            #[cfg(feature = "static-libmpv")]
+            #[cfg(target_os = "linux")]
             _render_node: render_node,
         })
     }

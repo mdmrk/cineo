@@ -218,12 +218,14 @@ Format:
   Wayland and X11.
 
 ### Linux: the built-in libmpv seen on one system only
-- Where: [build-libmpv-linux.sh](../scripts/build-libmpv-linux.sh),
+- Where: [build.rs](../crates/cineo-player/build.rs),
   [built_in.rs](../crates/cineo-player/src/embedded/ffi/built_in.rs)
 - Gap: the same libraries decoded with VA-API and played sound in a test
   program on Arch with an AMD GPU (2026-12-08). Playback in the Cineo
   window, other distros, Intel and NVIDIA are UNKNOWN. DASH manifests do not
   play (no libxml2).
+  Cineo does not start on a system without libpulse, libasound, libEGL,
+  libva, libva-drm or libfontconfig.
 - Instead: a `libmpv.so.2` next to the executable replaces the built-in one.
 - Exit: play a stream in the release build on Ubuntu, Fedora and NVIDIA.
 
@@ -521,8 +523,7 @@ Format:
 
 ### macOS: nothing has run on a Mac
 - Where: every `cfg(target_os = "macos")` path and `scripts/package.sh macos` (ADR-0035)
-- Gap: CI compiles and tests on `macos-latest` and checks that the bundled
-  libmpv loads, but no one has opened the app. The window, playback over
+- Gap: CI compiles and tests on `macos-latest` but no one has opened the app. The window, playback over
   the OpenGL render API, `hwdec=auto-safe`, Now Playing, keep-awake and the
   `~/Library` folders are UNKNOWN.
 - Why: there is no Mac in development.
@@ -548,15 +549,12 @@ Format:
 - Instead: the README explains how to open it.
 - Exit: sign with a Developer ID and notarize in CI.
 
-### macOS: an older libmpv
-- Where: [libmpv-macos.env](../scripts/libmpv-macos.env)
-- Gap: the bundled build is mpv 0.36.0 with FFmpeg 6.0 (2023), older than
-  on Linux and Windows. Behavior differences are UNKNOWN.
-- Why: it is the newest LGPL universal macOS build found that ships ready
-  dylibs (media-kit/libmpv-darwin-build v0.7.3).
-- Instead: a Homebrew libmpv in `/opt/homebrew/lib` or `/usr/local/lib`
-  is used only when the bundle has none.
-- Exit: build libmpv for macOS in CI from pinned sources, as for Android.
+### Windows and macOS: the built-in libmpv has never been built
+- Where: [build.rs](../crates/cineo-player/build.rs)
+- Gap: the CI trial of 2026-12-08 failed on both; the fixes since then have
+  not run. Whether libmpv builds, links and plays there is UNKNOWN.
+- Why: the owner removed the prebuilt libmpv first (2026-12-08).
+- Exit: green `check` and `build` jobs on Windows and macOS.
 
 ### Linux: an in-app update keeps the old license texts
 - Where: [self_update.rs](../crates/cineo-desktop/src/self_update.rs) (`install`), [install.sh](../scripts/install.sh)
@@ -571,50 +569,13 @@ Format:
 ### Windows: nothing has run on a Windows machine
 - Where: every `cfg(windows)` path (ADR-0027)
 - Gap: CI compiles and tests on `windows-latest`, and the app starts under
-  wine, but no one has started it on real Windows. Playback with the embedded libmpv over the OpenGL
+  wine, but no one has started it on real Windows. Playback over the OpenGL
   render API, `hwdec=auto-safe`, the loopback link handover, `reg.exe` registration,
   SMTC, keep-awake and `install.ps1` are UNKNOWN.
 - Why: there is no Windows machine in development.
 - Instead: Windows is marked Untested in COMPATIBILITY.md.
 - Exit: run the [manual test](DEVELOPMENT.md#manual-gui-test) on Windows
   10 and 11 and record the results.
-
-### Windows: the bundled libmpv's license texts are inferred
-- Where: [scripts/windows/licenses/](../scripts/windows/licenses/),
-  [licenses.txt](../scripts/windows/licenses.txt)
-- Gap: the texts come from the packages that shinchiro/mpv-winbuild-cmake at
-  `bda10a2` (its last commit before the build), with zhongfly's LGPL patch,
-  lists under `mpv`: 73 packages, each read at its last commit before
-  2026-11-05 12:47 UTC, or from its pinned tarball (VERIFIED 2026-11-17).
-  mpv and FFmpeg are at the build's own commits. zhongfly builds most of
-  them from their default branch with cached sources, so the exact
-  revisions in the DLL, and whether every package is linked in, are
-  INFERRED; this is not legal advice.
-- Gap: the pin moved to the 2026-11-23 build (mpv `35efcf5`, FFmpeg
-  `N-129249-g4dfdbc94c` by the DLL's own strings), and the texts and
-  `licenses.txt` were not redone: they are still those of the 2026-11-05
-  build. The recipe at its last commit before that build (`7e36e1e`) moved
-  libiconv to 1.19.1, libopenmpt to 0.8.10 and SVT-AV1 to GitHub.
-- Why: the build publishes no list of what it linked, and its logs need a
-  GitHub login.
-- Instead: the list errs on the side of more packages, and copyright
-  notices rarely change between nearby commits.
-- Exit: redo the list from the build log, or from a build that publishes
-  one, when the pin moves.
-
-### Windows: the bundled libmpv reads HTTP through libcurl
-- Where: the pinned build in [libmpv-windows.env](../scripts/libmpv-windows.env)
-- Gap: this mpv build opens `http(s)` with libcurl, not FFmpeg. Against a
-  server without `Accept-Ranges`, it treats the stream as not seekable:
-  the duration is estimated and resume and seeking fail. FFmpeg (libmpv
-  0.41 on Linux) tries a range request anyway. Seen under wine,
-  2026-11-03. `--curl-enabled=no` still opened the stream with libcurl.
-- Why: zhongfly builds mpv with `-Dlibcurl=enabled`.
-- Instead: Cineo's own torrent server sends `Accept-Ranges`, and so do
-  the test server and the usual CDNs; an addon stream from a server that
-  does not is not seekable on Windows.
-- Exit: find the mpv option that falls back to FFmpeg's HTTP, or pin a
-  build without libcurl.
 
 ### Windows: private files rely on the profile's ACL
 - Where: `create_private_dir` in `cineo-store` and `cineo-stream`,

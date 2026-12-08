@@ -15,13 +15,11 @@ check_version() {
 check_assets() {
   local dir=${1:?$usage} status=0 name
   [[ -d $dir ]] || die "$dir is not a directory"
-  source scripts/libmpv-windows.env
   local expected=(
     cineo-x86_64-linux
     cineo-x86_64-windows.exe
     cineo-arm64-android.apk
     cineo-universal-macos.dmg
-    "$LIBMPV_FILE"
     cineo-licenses.zip
     cineo.png
     install.sh

@@ -881,6 +881,8 @@ local network (ADR-0044). On by default on the desktop.
   libmpv 0.41 on Linux; SMTC is not available in wine (`0x80040154`,
   logged).
 - Not seen under wine: the window's contents and video in it.
+- The libmpv results are of the DLL bundled up to v1.12.10. libmpv is now
+  linked in (ADR-0048); that build has not run yet (UNKNOWN).
 - Nobody has run the app on real Windows yet, so playback, the link
   handover, scheme registration, SMTC media keys and keep-awake are UNKNOWN
   there (`desktop_commands_map_to_remotes` covers only the button mapping).
@@ -891,14 +893,11 @@ local network (ADR-0044). On by default on the desktop.
 
 - Restored 2026-11-12 (ADR-0035); released as `cineo-universal-macos.dmg`
   with `Cineo.app` (arm64 and x86_64, macOS 11 or newer), signed ad hoc and
-  not notarized, with libmpv 0.36.0 and FFmpeg 6.0 from
-  media-kit/libmpv-darwin-build in `Contents/Frameworks`.
-- CI runs clippy and the tests on `macos-latest`; the release job checks
-  that the bundled `libmpv.dylib` and its libraries load (`dlopen`).
-- Library lookup order is tested on every platform
-  (`the_bundled_library_comes_after_the_executable_dir_and_before_the_system`)
-  and inside a bundle on macOS
-  (`inside_an_app_bundle_the_frameworks_folder_is_searched_too`).
+  not notarized. From the release after v1.12.10 libmpv is linked in
+  (ADR-0048); that build has not run yet (UNKNOWN).
+- CI runs clippy and the tests on `macos-latest`.
+- A libmpv next to the executable replaces the built-in one
+  (`only_a_library_next_to_the_executable_replaces_the_built_in_one`).
 - `stremio://` and `cineo://` links are not handled on macOS, and the
   setting that registers them is hidden.
 - Nobody has run the app on a Mac, so the window, playback, hardware

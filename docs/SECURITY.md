@@ -68,8 +68,8 @@ process and no IPC socket.
 | Header injection via `proxyHeaders`                                                      | Header names must be RFC 7230 tokens, and values must not contain CR/LF/NUL. Otherwise the stream is rejected.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | Raw command passthrough from the UI                                                      | The UI sends typed `PlayerCommand`s only (`embedded::PlayerCommand`: pause, seek, volume, mute, track ids, stop), formatted from numbers by `cineo-player`. There is no "send arbitrary mpv command" path, unlike shell-ng.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | Track names from the media file                                                          | Shown as plain text, one line, at most 60 characters. The same applies to addon subtitle languages and labels in the Subtitles menu.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| Loading a planted libmpv                                                                 | libmpv is looked up next to the executable first (on macOS also in the bundle's `Contents/Frameworks`), then on the system's library path, and on macOS last in `/opt/homebrew/lib` and `/usr/local/lib` (`embedded::ffi`). Whoever can write the install directory already controls the executable.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| Tampered downloads                                                                       | `install.sh` and `install.ps1` check every file against the release's `SHA256SUMS` before installing anything, and stop if one has no line in it; release files also have build-provenance attestations. `SHA256SUMS` is signed with minisign by a key only the `release-signing` environment can read (`minisign.pub`); `install.sh` refuses a latest release whose signature is missing or does not verify when `minisign` is installed, and skips the check without it. `install.ps1` does not check the signature. Checksums alone protect against corrupted or swapped mirror files; the signature also against release files replaced by someone who can write to the repository but not read the key.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Loading a planted libmpv                                                                 | A libmpv next to the executable replaces the built-in one; nothing else is searched (`embedded::ffi`). Whoever can write the install directory already controls the executable.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Tampered downloads                                                                       | `install.sh` and `install.ps1` check every file against the release's `SHA256SUMS` before installing anything, and stop if one has no line in it. `SHA256SUMS` is signed with minisign by a key only the `release-signing` environment can read (`minisign.pub`); `install.sh` refuses a latest release whose signature is missing or does not verify when `minisign` is installed, and skips the check without it. `install.ps1` does not check the signature. Checksums alone protect against corrupted or swapped mirror files; the signature also against release files replaced by someone who can write to the repository but not read the key.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | Tampered in-app updates (Windows and Linux, ADR-0040, ADR-0041) | Nothing is replaced until `SHA256SUMS.minisig` verifies with the public key built into Cineo (`self_update::PUBLIC_KEY`, kept equal to `minisign.pub` by `scripts/release.sh key`), its trusted comment names exactly the offered version (no replay of an older signed release), and the executable and license zip match their lines. Downloads go through `cineo-net` with public HTTPS only, at most 256 MiB and 10 minutes. Only an update the user clicks is downloaded. A leaked signing key would let someone ship an update; it lives only in the `release-signing` environment and there is no rotation path yet. |
 
 ### Subtitles
@@ -394,28 +394,17 @@ in the browser requires a user confirmation and an `http(s)` scheme.
   The screen is kept awake with `SetThreadExecutionState`, and links are
   registered under `HKCU\Software\Classes` with `reg.exe` (no
   administrator rights).
-- The Windows release embeds `libmpv-2.dll` from a third-party build
-  (zhongfly/mpv-winbuild), pinned by SHA-256 in
-  `scripts/libmpv-windows.env` and checked before every build. It is
-  embedded gzip-compressed and written to `<cache dir>\libmpv\<CRC32>\`,
-  named by the checksum in the gzip trailer, and replaced when its size
-  differs; a damaged archive fails its CRC check and writes nothing. A `libmpv-2.dll` next to the executable is loaded first, so
-  anyone who can write there can run code as Cineo.
-
-- The Linux release has libmpv, FFmpeg, OpenSSL and their libraries linked
-  in (ADR-0048), built by `scripts/build-libmpv-linux.sh` from sources
-  pinned by SHA-256. Their security fixes need a Cineo release. mpv verifies
-  TLS certificates against `SSL_CERT_FILE` or the distro's CA bundle
-  (`the_first_existing_certificate_file_is_used`); without one, HTTPS streams
-  fail. A `libmpv.so.2` next to the executable is loaded instead.
-- The macOS release carries libmpv and its libraries from a third-party
-  build (media-kit/libmpv-darwin-build), pinned by SHA-256 in
-  `scripts/libmpv-macos.env` and checked before every build, inside
-  `Cineo.app/Contents/Frameworks`. The app and the libraries are signed
-  ad hoc, not with a Developer ID, and not notarized: Gatekeeper cannot
-  tell who built them. Without a bundled copy, `/opt/homebrew/lib` and
-  `/usr/local/lib` (Homebrew on Intel) are searched after the system path. On macOS the media controls are Now
-  Playing, and the screen is kept awake with an IOKit assertion.
+- The Linux, Windows and macOS builds have libmpv, FFmpeg and their
+  libraries linked in (ADR-0048), built by `crates/cineo-player/build.rs`
+  from sources pinned by SHA-256 or git commit. Their security fixes need a
+  Cineo release. On Linux and macOS mpv verifies TLS certificates against
+  `SSL_CERT_FILE` or the system's CA file
+  (`the_first_existing_certificate_file_is_used`); without one, HTTPS
+  streams fail. Windows uses Schannel.
+- The macOS app is signed ad hoc, not with a Developer ID, and not
+  notarized: Gatekeeper cannot tell who built it. On macOS the media
+  controls are Now Playing, and the screen is kept awake with an IOKit
+  assertion.
 
 ### Code and CI rules
 
@@ -428,8 +417,7 @@ in the browser requires a user confirmation and an `http(s)` scheme.
 - GitHub workflows and the local actions in `.github/actions/`: reference
   `actions/*` by an exact version tag (`@vX.Y.Z`) and every other action
   by a full commit hash, listed with its version in `docs/DEVELOPMENT.md`
-  (a moved tag of a third-party action cannot reach the signing key or the
-  attestations);
+  (a moved tag of a third-party action cannot reach the signing key);
   default `permissions: contents: read`; `persist-credentials: false`; pass
   inputs through `env:`, never by interpolating them into `run:`.
 - Build caches (`Swatinem/rust-cache`) are written only by runs on `main`.
@@ -437,12 +425,11 @@ in the browser requires a user confirmation and an `http(s)` scheme.
   restores one, so a release binary is always built from a clean target
   directory.
 - The Linux and Android libmpv builds are cached by the hash of their
-  scripts and pins, only by the build jobs, which never run for pull
-  requests. GitHub shows a tag's caches to that tag only, so a release
-  carries a libmpv built by `main` or by its own tag.
+  scripts and pins. GitHub shows a pull request's or a tag's caches to
+  that ref only, so a release carries a libmpv built by `main` or by its
+  own tag.
 - The build jobs run alongside the checks; `publish` needs every check and
-  build, so nothing is released unless all checks pass. A failed check can
-  still leave build attestations for artifacts that are never published.
+  build, so nothing is released unless all checks pass.
 - The Android release key is only in repository secrets, decoded into
   the runner's temporary directory by `build (android)`, which runs on
   pushes only, never for pull requests. Pull requests build an unsigned

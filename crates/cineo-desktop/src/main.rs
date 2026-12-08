@@ -74,7 +74,8 @@ fn start(cli: Cli, data_dir: Option<PathBuf>, cache_dir: Option<PathBuf>) -> any
         .cache_dir
         .or(cache_dir)
         .unwrap_or_else(|| data_dir.join("cache"));
-    cineo_desktop::libmpv::install(&cache_dir);
+    // Windows releases up to v1.12.10 unpacked libmpv here.
+    let _ = std::fs::remove_dir_all(cache_dir.join("libmpv"));
     cineo_desktop::run(cineo_desktop::Options {
         data_dir,
         cache_dir,

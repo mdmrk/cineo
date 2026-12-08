@@ -108,10 +108,21 @@ On the desktop, your addons and library are kept. To remove them too, delete:
 ## Build
 
 ```sh
-cargo run --release
+cargo build --release
 ```
 
-Needs Rust, and libmpv to play video. See [Development](docs/DEVELOPMENT.md).
+The executable is `target/release/cineo`, with libmpv inside. The first build
+downloads and compiles libmpv, which takes several minutes; later builds
+reuse it. Besides Rust it needs git, Python 3 and:
+
+| System | Packages |
+| --- | --- |
+| Arch | `base-devel nasm hwdata libpulse alsa-lib libglvnd libva fontconfig` |
+| Debian, Ubuntu | `build-essential nasm python3-venv hwdata pkg-config libpulse-dev libasound2-dev libegl-dev libva-dev libfontconfig-dev` |
+| macOS (untested) | Xcode, and `nasm pkgconf` from Homebrew |
+| Windows (untested) | Visual Studio with C++, LLVM and NASM, both in `PATH` |
+
+See [Development](docs/DEVELOPMENT.md).
 
 ## Architecture
 

@@ -3,6 +3,13 @@
 - Status: Accepted
 - Date: 2026-12-08
 - Amends: 0014 (the Linux release no longer uses the system libmpv)
+- Amended: 2026-12-08, by the owner. Every Linux build links libmpv, so
+  `cargo build` is the only step: `crates/cineo-player/build.rs` builds it
+  with Meson, and the `static-libmpv` feature and
+  `scripts/build-libmpv-linux.sh` are gone. The Implib.so shims are gone
+  too: the system libraries are linked normally, and Cineo does not start
+  if one is missing. Windows and macOS build libmpv the same way; the
+  prebuilt DLL (0027) and dylibs (0035) are gone.
 
 ## Context
 Linux was the only platform where the user had to install mpv. The owner

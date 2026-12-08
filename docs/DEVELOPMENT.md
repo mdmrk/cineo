@@ -16,39 +16,14 @@ holds the details it links to.
 1. Install [rustup](https://rustup.rs). It installs the Rust version that
    `rust-toolchain.toml` pins, with rustfmt and clippy, the first time you
    run `cargo` (ADR-0036).
-2. Optional tools, which CI always runs:
-   ```sh
-   cargo install --locked cargo-nextest cargo-deny taplo-cli typos-cli cargo-machete
-   ```
-   `shellcheck` and `shfmt` come from your package manager. `scripts/fmt.sh`
-   and `scripts/check.sh` skip a missing tool locally
-   (`check.sh` runs `cargo test` without nextest) and fail on it in CI.
-3. libmpv (mpv 0.35 or newer) to play anything; the app loads it at
-   runtime (ADR-0014). On Windows, put a `libmpv-2.dll` next to the
-   executable, or build with `--features bundled-libmpv` and
-   `CINEO_LIBMPV_DLL_GZ` set to the gzip-compressed DLL
-   (`scripts/fetch-libmpv.sh windows <dir>` downloads the pinned one and writes
-   `<dir>/libmpv-2.dll.gz`). On macOS, `brew install mpv` for
-   `cargo run`; `scripts/fetch-libmpv.sh macos target/libmpv-macos` then
-   `scripts/package.sh macos` (after release builds for
-   `aarch64-apple-darwin` and `x86_64-apple-darwin`) makes the `.dmg`.
-   To build the Linux release with libmpv linked in (ADR-0048), install
-   nasm, ninja, cmake, hwdata and the development files of PulseAudio, ALSA,
-   EGL, libva and fontconfig, then:
-   ```sh
-   scripts/build-libmpv-linux.sh
-   CINEO_LIBMPV_STATIC=$PWD/target/libmpv-linux/out/lib \
-     cargo build -p cineo-desktop --release --locked --features static-libmpv
-   ```
-4. To check the Windows build from Linux:
-   `rustup target add x86_64-pc-windows-gnu`, plus the `mingw-w64-gcc`
-   package for the C dependencies, then
-   `cargo clippy --workspace --all-targets --target x86_64-pc-windows-gnu -- -D warnings`.
-   Run the tests with `CARGO_TARGET_X86_64_PC_WINDOWS_GNU_RUNNER=wine`.
-   The engine tests need an absolute Windows path, which a cross-compiled
-   `CARGO_TARGET_TMPDIR` (`/home/…`) is not, so they fail under wine only.
-   CI tests on `windows-latest` (MSVC).
-5. To build the Android app, see [Android](#android).
+2. For `scripts/check.sh`: `cargo install --locked cargo-deny` and
+   `rustup target add wasm32-unknown-unknown`.
+3. libmpv: `crates/cineo-player/build.rs` builds it with Meson from the
+   sources it pins and links it in (ADR-0048). `README.md` lists what it
+   needs. The result stays in `target/libmpv` until `build.rs` changes.
+   `scripts/package.sh macos`, after release builds for
+   `aarch64-apple-darwin` and `x86_64-apple-darwin`, makes the `.dmg`.
+4. To build the Android app, see [Android](#android).
 
 If you build with a distro-packaged Rust instead of rustup, make sure it is
 the version `rust-toolchain.toml` pins or newer. Some distro builds expect a cross linker name; if
@@ -143,11 +118,11 @@ fails if its version differs from `rustls-platform-verifier-android` in
 
 | Task                 | Command                                                                                     |
 | -------------------- | ------------------------------------------------------------------------------------------- |
-| Everything CI checks | `scripts/check.sh` (`--quick` stops after the tests: no taplo, shellcheck, typos, cargo-machete, doc references, release scripts, deny or Android) |
+| Everything CI checks | `scripts/check.sh` except Android (`--quick` stops after the tests) |
 | Run the desktop app  | `cargo run -- -v` (`--data-dir`, `--cache-dir`, `--portable`, `--allow-private-network`) |
-| Format everything    | `scripts/fmt.sh` (Rust, TOML, shell; `--check` only verifies)                               |
+| Format everything    | `cargo fmt --all`                                                                           |
 | Lint                 | `cargo clippy --workspace --all-targets --locked -- -D warnings`                            |
-| Test                 | `cargo nextest run --workspace` or `cargo test --workspace`                                 |
+| Test                 | `cargo test --workspace`                                 |
 | One test             | `cargo test -p cineo-core some_name`                                                        |
 | Dependency policy    | `cargo deny --config .config/deny.toml check`                                               |
 | Translations         | `scripts/update-translations.sh` (GNU gettext 0.24+; refreshes `cineo.pot` and merges it into every `.po`) |
@@ -491,7 +466,7 @@ Updates are manual (`cargo update`, then `scripts/check.sh`); there is
 no Dependabot, so no bot branches.
 
 Every direct dependency gets a row **when it is added**, with the version
-in `Cargo.toml`; `scripts/check-docs.sh` fails otherwise. Research the
+in `Cargo.toml`. Research the
 current version when adding one.
 
 ### In use
@@ -516,7 +491,6 @@ current version when adding one.
 | `iconflow` (`pack-tabler` only; no default features)                                   | 2.1.0                                                                                                                                  | Tabler icon font and codepoints for the desktop UI (desktop)                                                                                    | MIT; Tabler font MIT                 |
 | `image` (`jpeg`, `png`, `webp` only)                                                   | 0.25.10                                                                                                                                | Image header checks and decoding (desktop)                                                                                                      | MIT/Apache                           |
 | `winresource` (build dependency; no default features)                                  | 0.1.34                                                                                                                                 | Puts the Cineo icon (`assets/brand/icon.ico`) and the version into the Windows executable (desktop); runs only for Windows targets              | MIT                                  |
-| `flate2` (`zlib-rs`) | 1.1.11 | Decompresses the bundled `libmpv-2.dll` (desktop, ADR-0027); already in the graph through librqbit. `zlib-rs` replaces `miniz_oxide` as its backend in the desktop build, also for gzip HTTP responses | MIT/Apache (`zlib-rs`: Zlib) |
 | `gethostname`                                                                           | 1.1.0                                                                                                                                  | The computer's name in its remote control announcement (desktop, ADR-0044); already in the graph through x11rb on Linux                                | Apache-2.0                           |
 | `mimalloc` | 0.1.52 | Global allocator of the desktop binary; libmpv keeps the system one. Compiles bundled C code. Its effect on speed and memory is not measured yet (UNKNOWN) | MIT |
 | `minisign-verify`                                                                      | 0.3.0                                                                                                                                  | Verifies the release's `SHA256SUMS.minisig` before an in-app update (desktop, Windows and Linux, ADR-0040, ADR-0041); no dependencies | MIT |
@@ -637,13 +611,7 @@ alpha (`colour_and_transparency_survive_downscaling`).
 
 | Tool          | Version | Use                                 |
 | ------------- | ------- | ----------------------------------- |
-| cargo-nextest | 0.9.152 | CI test runner                      |
 | cargo-deny    | 0.22.1  | Licenses, advisories, bans, sources |
-| taplo         | 0.10.0  | TOML format and lint                |
-| typos         | 1.52.2  | Spell check of code and docs        |
-| cargo-machete | 0.10.1  | Unused dependencies                 |
-| shellcheck    | 0.11.0  | Shell script lint                   |
-| shfmt         | 3.14.1  | Shell script format                 |
 | minisign      | 0.12    | Release checksum signatures; CI takes the author's static Linux build, checked by SHA-256 (`scripts/release.sh tool`), not Ubuntu's archive |
 | worker-build  | 0.9.0   | Builds the sync server's Worker host to `build/worker/shim.mjs` (run by wrangler, ADR-0043) |
 | wrangler      | 4.161.0 | Runs the sync Worker locally and deploys it (`npx wrangler@4.161.0`, [SYNC_SERVER.md](SYNC_SERVER.md)); not used by CI |
@@ -651,8 +619,7 @@ alpha (`colour_and_transparency_survive_downscaling`).
 ### CI actions
 
 `actions/*` are referenced by version tag; other actions by commit, with
-the version here (`docs/SECURITY.md`). `scripts/check-docs.sh` fails if a
-pinned commit in `.github/` is not in this table.
+the version here (`docs/SECURITY.md`).
 
 | Action                        | Version | Commit                                     |
 | ----------------------------- | ------- | ------------------------------------------ |
@@ -677,12 +644,10 @@ checks, and `publish` waits for both:
 | tag `vX.Y.Z`             | the checks and build → publish `vX.Y.Z` → reproduce (android)          |
 
 **Checks.**
-- `check (linux)` runs `scripts/check.sh` (`scripts/fmt.sh --check`,
-  clippy, nextest with the `ci` profile, the static checks, the release
-  script tests, cargo-deny).
-- `check (windows)` and `check (macos)` run clippy and nextest. Both leave
-  out `cineo-android`: its host tests have nothing specific to either
-  system and run in `check (linux)`.
+- `check` runs `scripts/check.sh` on Linux, Windows and macOS: rustfmt,
+  clippy and the tests. Windows and macOS leave out `cineo-android`. Linux
+  adds the tests that need libmpv, clippy for the sync worker, cargo-deny
+  and the release notes and key checks.
 - `check (android)` runs `cargo ndk … clippy -p cineo-android` at
   `ANDROID_API`, then `./gradlew -Pcineo.werror testDebugUnitTest lintDebug`,
   plus `assembleDebug` outside pushes: on a push `build (android)` already
@@ -695,21 +660,18 @@ checks, and `publish` waits for both:
   on: `scripts/package.sh linux` fails if it needs a glibc above
   `linux_glibc_max` (2.39). v1.5.0 to v1.9.7 were built on Ubuntu 26.04
   when `ubuntu-latest` moved to it, and need glibc 2.43. It also fails if
-  the binary links anything but `libc`, `libm`, `libgcc_s` and the loader
+  the binary links anything but the C runtime and the six libraries of
+  ADR-0048
   (`check_linked` in `scripts/common.sh`).
 - `build` builds `cineo-desktop` for Linux x86_64 and Windows x86_64 at the
-  `x86-64-v2` level (Linux with `static-libmpv`, Windows with `bundled-libmpv`, after
-  `scripts/fetch-libmpv.sh windows` checks the pinned archive), and one universal
+  `x86-64-v2` level, and one universal
   macOS binary for `aarch64-apple-darwin` and `x86_64-apple-darwin`, its
   x86_64 half also at `x86-64-v2`
-  (`MACOSX_DEPLOYMENT_TARGET=11.0`, after `scripts/fetch-libmpv.sh macos`).
-  `.cargo/config.toml` sets the level, for local builds too. The Linux build
-  first builds libmpv, or restores it from its cache, and runs every
-  `cineo-player` test with it, the ones that need libmpv included.
+  (`MACOSX_DEPLOYMENT_TARGET=11.0`).
+  `.cargo/config.toml` sets the level, for local builds too.
   It puts the files into `dist/` with
   `scripts/package.sh <linux|windows|macos>`, which fails if the binary's
-  `--version` is not `cineo` followed by the workspace version, and
-  attests build provenance.
+  `--version` is not `cineo` followed by the workspace version.
 - On tags, `build` and `build (android)` first run
   `scripts/release.sh version <tag>`, which fails unless the tag
   without its `v` is the workspace version, so a tag pushed before the
@@ -743,13 +705,11 @@ checks, and `publish` waits for both:
 saves `shared-key: android` and `build (android)` saves
 `shared-key: android-release`, because their release profiles differ; tag
 builds start without a Rust cache. libmpv for Linux and Android is cached
-by the hash of its scripts. GitHub evicts old caches by itself.
+by the hash of what builds it. GitHub evicts old caches by itself.
 
 **Publishing.** `publish` runs `scripts/release.sh assets dist`,
 which fails if a file of the table below is missing or `dist/` holds any
-other file (`scripts/test-release.sh`, run by `scripts/check.sh`,
-covers both checks), then writes `SHA256SUMS` (check a file with
-`gh attestation verify <file> --repo <owner>/cineo`). It is the only job
+other file, then writes `SHA256SUMS`. It is the only job
 that can write to the repository. `reproduce (android)` then builds the
 pushed commit as F-Droid does and fails if it does not match the APK just
 published, the release's on tags and the prerelease's on `main`
@@ -765,11 +725,10 @@ Every release has these files, with the same names in every release so that
 | File                 | What                                                                                                                |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `cineo-x86_64-linux` | The executable, built for `x86-64-v2` (`-C target-cpu=x86-64-v2`) against glibc 2.39, with libmpv linked in (ADR-0048) |
-| `cineo-x86_64-windows.exe` | The Windows executable, built for `x86-64-v2`, with `libmpv-2.dll` embedded gzip-compressed (ADR-0027)      |
+| `cineo-x86_64-windows.exe` | The Windows executable, built for `x86-64-v2`, with libmpv linked in (ADR-0048) |
 | `cineo-arm64-android.apk` | The Android app for arm64-v8a, signed with the release key, with libmpv and its licenses; `libmpv.md` names the pinned sources (ADR-0029) |
-| `cineo-universal-macos.dmg` | `Cineo.app` for arm64 and x86_64 (`x86-64-v2`; macOS 11 or newer), signed ad hoc, with libmpv's dylibs and their licenses (ADR-0035) |
-| `mpv-dev-lgpl-x86_64-….7z` | The unmodified libmpv archive the Windows build embeds, named as upstream names it (`LIBMPV_FILE`, so the name changes with the pin); `scripts/fetch-libmpv.sh` takes it from here before upstream, which deletes old builds (ADR-0027) |
-| `cineo-licenses.zip` | Cineo's license, the font licenses, `libmpv.md` and, in `libmpv/`, the license texts of every package in the Windows libmpv build (`scripts/windows/licenses/`); `libmpv-linux.md` and `linux-*` for the Linux one |
+| `cineo-universal-macos.dmg` | `Cineo.app` for arm64 and x86_64 (`x86-64-v2`; macOS 11 or newer), signed ad hoc, with libmpv linked in (ADR-0048) |
+| `cineo-licenses.zip` | Cineo's license, the font licenses, and `libmpv.md` with the license texts of libmpv and its libraries |
 | `cineo.png`          | App icon, used by `install.sh`                                                                                      |
 | `install.sh`         | Per-user installer (README, Install). Uninstall: `… \| sh -s -- --uninstall`. `CINEO_VERSION` picks another release |
 | `install.ps1`        | Per-user Windows installer into `%LOCALAPPDATA%\Programs\Cineo` with a Start menu shortcut. `CINEO_UNINSTALL=1` removes it; `CINEO_VERSION` picks another release |
@@ -802,17 +761,14 @@ It moves the `prerelease` tag to the pushed commit and replaces the
 release's files (`gh release upload --clobber`), so the release and its
 links stay in place; the first push creates it.
 
-The desktop artifacts are not code-signed; build provenance attestations,
-`SHA256SUMS` and its minisign signature are the integrity checks.
+The desktop artifacts are not code-signed; `SHA256SUMS` and its minisign signature are the integrity checks.
 `publish` signs `SHA256SUMS` with `scripts/release.sh sign`, which fails
 rather than publish unsigned checksums when the key is missing, and checks
-the signature against `minisign.pub` (`scripts/test-release.sh`).
+the signature against `minisign.pub`.
 The key is the secret `CINEO_MINISIGN_KEY`, the whole secret key file of
 `minisign -G -W` (no password; the secret is the protection), in the
 `release-signing` environment, which deploys only from `main` and `v*` tags.
-`scripts/install.sh` carries the same public key as `minisign.pub`
-(`scripts/test-release.sh` runs it against signed, unsigned, re-signed and
-altered releases);
+`scripts/install.sh` carries the same public key as `minisign.pub`;
 `scripts/release.sh key` fails if they differ. A new key means
 changing both, and installers from older releases keep the old one.
 
@@ -857,10 +813,8 @@ with the tag's full commit hash. `fdroid checkupdates --auto`
 `scripts/install-rust.sh`, so it builds each tag with the version that
 tag's `rust-toolchain.toml` pins, and cargo-ndk at that tag's
 `CARGO_NDK_VERSION` (`scripts/android.env`). Only the NDK (`ndk:`) is a
-literal, because F-Droid installs it before the build; `scripts/check-docs.sh`
-fails if it differs from `NDK_VERSION` in `scripts/libmpv-android.env`, or
-if the recipe's `UpdateCheckData` does not read the workspace version and
-its `versionCode` from `Cargo.toml`. A release that changes the NDK needs
+literal, because F-Droid installs it before the build; it must
+match `NDK_VERSION` in `scripts/libmpv-android.env`. A release that changes the NDK needs
 the same change in `fdroiddata` by hand.
 
 **Reproducibility.** The build is reproducible across directories on one

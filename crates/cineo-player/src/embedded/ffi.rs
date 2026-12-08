@@ -6,8 +6,10 @@ use std::sync::{Mutex, OnceLock};
 
 use tracing::{debug, info};
 
-#[cfg(feature = "static-libmpv")]
-pub(crate) mod built_in;
+#[cfg(not(target_os = "android"))]
+mod built_in;
+#[cfg(target_os = "linux")]
+pub(crate) mod linux;
 
 #[repr(C)]
 pub(crate) struct Handle {
@@ -69,7 +71,7 @@ pub(crate) struct OpenGlFbo {
     pub(crate) internal_format: c_int,
 }
 
-#[cfg(feature = "static-libmpv")]
+#[cfg(target_os = "linux")]
 #[repr(C)]
 #[derive(Debug)]
 pub(crate) struct OpenGlDrmParams {
@@ -102,7 +104,7 @@ pub(crate) const RENDER_PARAM_OPENGL_FBO: c_int = 3;
 pub(crate) const RENDER_PARAM_FLIP_Y: c_int = 4;
 pub(crate) const RENDER_PARAM_X11_DISPLAY: c_int = 8;
 pub(crate) const RENDER_PARAM_WL_DISPLAY: c_int = 9;
-#[cfg(feature = "static-libmpv")]
+#[cfg(target_os = "linux")]
 pub(crate) const RENDER_PARAM_DRM_DISPLAY_V2: c_int = 16;
 pub(crate) const RENDER_PARAM_BLOCK_FOR_TARGET_TIME: c_int = 12;
 
@@ -138,15 +140,15 @@ pub(crate) struct Lib {
 }
 
 impl Lib {
-    #[cfg(feature = "static-libmpv")]
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
     pub(crate) fn is_built_in(&self) -> bool {
         self._library.is_none()
     }
 
     pub(crate) fn system_options(&self) -> &'static [(&'static str, String)] {
-        #[cfg(feature = "static-libmpv")]
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
         if self.is_built_in() {
-            return built_in::options();
+            return super::system::options();
         }
         &[]
     }
@@ -164,50 +166,18 @@ const NAMES: &[&str] = &["libmpv-2.dll", "mpv-2.dll"];
 #[cfg(target_os = "macos")]
 const NAMES: &[&str] = &["libmpv.2.dylib", "libmpv.dylib"];
 
-#[cfg(target_os = "macos")]
-const SYSTEM_DIRS: &[&str] = &["/opt/homebrew/lib", "/usr/local/lib"];
-#[cfg(not(target_os = "macos"))]
-const SYSTEM_DIRS: &[&str] = &[];
-
-static BUNDLED: OnceLock<PathBuf> = OnceLock::new();
-
-pub(crate) fn set_bundled(path: PathBuf) {
-    let _ = BUNDLED.set(path);
-}
-
 fn candidates() -> Vec<PathBuf> {
-    let dirs = std::env::current_exe()
+    if cfg!(target_os = "android") {
+        return NAMES.iter().map(PathBuf::from).collect();
+    }
+    std::env::current_exe()
         .ok()
-        .and_then(|exe| exe.parent().map(library_dirs_from))
-        .unwrap_or_default();
-    let mut paths = candidates_from(&dirs, BUNDLED.get().map(PathBuf::as_path));
-    if cfg!(feature = "static-libmpv") {
-        paths.retain(|path| path.is_absolute());
-    }
-    paths
+        .and_then(|exe| exe.parent().map(next_to))
+        .unwrap_or_default()
 }
 
-fn library_dirs_from(exe_dir: &Path) -> Vec<PathBuf> {
-    let mut dirs = vec![exe_dir.to_path_buf()];
-    if cfg!(target_os = "macos")
-        && let Some(contents) = exe_dir.parent()
-    {
-        dirs.push(contents.join("Frameworks"));
-    }
-    dirs
-}
-
-fn candidates_from(dirs: &[PathBuf], bundled: Option<&Path>) -> Vec<PathBuf> {
-    let in_dirs = |dirs: Vec<PathBuf>| {
-        dirs.into_iter()
-            .flat_map(|dir| NAMES.iter().map(move |name| dir.join(name)))
-            .collect::<Vec<_>>()
-    };
-    let mut paths = in_dirs(dirs.to_vec());
-    paths.extend(bundled.map(Path::to_path_buf));
-    paths.extend(NAMES.iter().map(PathBuf::from));
-    paths.extend(in_dirs(SYSTEM_DIRS.iter().map(PathBuf::from).collect()));
-    paths
+fn next_to(exe_dir: &Path) -> Vec<PathBuf> {
+    NAMES.iter().map(|name| exe_dir.join(name)).collect()
 }
 
 fn load() -> Result<Lib, String> {
@@ -228,12 +198,12 @@ fn load() -> Result<Lib, String> {
             }
         }
     }
-    #[cfg(feature = "static-libmpv")]
+    #[cfg(not(target_os = "android"))]
     {
         debug!(%last, "no libmpv next to the executable");
         Ok(built_in::lib())
     }
-    #[cfg(not(feature = "static-libmpv"))]
+    #[cfg(target_os = "android")]
     Err(format!("libmpv was not found ({last})"))
 }
 
@@ -558,55 +528,11 @@ mod tests {
     }
 
     #[test]
-    fn the_bundled_library_comes_after_the_executable_dir_and_before_the_system() {
-        let exe_dir = PathBuf::from("/opt/cineo");
-        let bundled = Path::new("/cache/libmpv/1.5.1/libmpv-2.dll");
-        let paths = candidates_from(std::slice::from_ref(&exe_dir), Some(bundled));
-        let system: Vec<PathBuf> = NAMES
-            .iter()
-            .map(PathBuf::from)
-            .chain(
-                SYSTEM_DIRS
-                    .iter()
-                    .flat_map(|dir| NAMES.iter().map(move |name| Path::new(dir).join(name))),
-            )
-            .collect();
-        let mut expected: Vec<PathBuf> = NAMES.iter().map(|name| exe_dir.join(name)).collect();
-        expected.push(bundled.to_path_buf());
-        expected.extend(system.iter().cloned());
-        assert_eq!(paths, expected);
-        assert_eq!(candidates_from(&[], None), system);
-    }
-
-    #[test]
-    fn the_executable_dir_is_searched_first() {
-        let dirs = library_dirs_from(Path::new("/opt/cineo"));
-        assert_eq!(dirs.first(), Some(&PathBuf::from("/opt/cineo")));
-    }
-
-    #[cfg(target_os = "macos")]
-    #[test]
-    fn inside_an_app_bundle_the_frameworks_folder_is_searched_too() {
-        let dirs = library_dirs_from(Path::new("/Applications/Cineo.app/Contents/MacOS"));
-        assert_eq!(
-            dirs,
-            [
-                PathBuf::from("/Applications/Cineo.app/Contents/MacOS"),
-                PathBuf::from("/Applications/Cineo.app/Contents/Frameworks"),
-            ]
-        );
-        assert!(NAMES.contains(&"libmpv.dylib"));
-    }
-
-    #[cfg(target_os = "macos")]
-    #[test]
-    fn homebrew_is_searched_on_apple_silicon_and_on_intel_after_the_system() {
-        let paths = candidates_from(&[], None);
-        let at = |path: &str| paths.iter().position(|p| p == Path::new(path));
-        let system = at("libmpv.dylib").unwrap();
-        let arm = at("/opt/homebrew/lib/libmpv.dylib").unwrap();
-        let intel = at("/usr/local/lib/libmpv.dylib").unwrap();
-        assert!(system < arm && arm < intel, "{paths:?}");
+    fn only_a_library_next_to_the_executable_replaces_the_built_in_one() {
+        let dir = Path::new("/opt/cineo");
+        let paths = next_to(dir);
+        assert_eq!(paths.len(), NAMES.len());
+        assert!(paths.iter().all(|path| path.parent() == Some(dir)));
     }
 
     #[test]

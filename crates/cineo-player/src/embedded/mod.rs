@@ -2,10 +2,10 @@ mod events;
 mod ffi;
 mod options;
 mod render;
-#[cfg(any(test, feature = "static-libmpv"))]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod system;
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -279,10 +279,6 @@ fn load(core: &Core, url: &Url) -> Result<(), ffi::MpvError> {
     core.command(&["loadfile", url.as_str(), "replace"])?;
     info!(origin = %url.origin().ascii_serialization(), "libmpv playback started");
     Ok(())
-}
-
-pub fn use_bundled_libmpv(path: PathBuf) {
-    ffi::set_bundled(path);
 }
 
 const OPTIONS: &[(&str, &str)] = &[

@@ -5,14 +5,6 @@ die() {
   exit 1
 }
 have() { command -v "$1" >/dev/null 2>&1; }
-need() {
-  if have "$1"; then
-    return 0
-  fi
-  [[ -z "${CI:-}" ]] || die "$1 is required in CI"
-  echo "$1 not installed; skipped. Install: $2"
-  return 1
-}
 workspace_version() {
   sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' "${1:-Cargo.toml}"
 }
@@ -22,6 +14,7 @@ check_linked() {
   for lib in $(sed -n 's/.*(NEEDED).*\[\(.*\)\]$/\1/p' <<<"$dynamic"); do
     case $lib in
       libc.so.6 | libm.so.6 | libgcc_s.so.1 | ld-linux-x86-64.so.2) ;;
+      libpulse.so.0 | libasound.so.2 | libEGL.so.1 | libva.so.2 | libva-drm.so.2 | libfontconfig.so.1) ;;
       *) die "$1 links $lib, which Linux releases must not need" ;;
     esac
   done

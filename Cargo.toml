@@ -42,7 +42,6 @@ fastframe-now-playing = { git = "https://github.com/crmne/fastframe", tag = "v0.
 fastframe-power = { git = "https://github.com/crmne/fastframe", tag = "v0.20.0" }
 fastframe-scroll = { git = "https://github.com/crmne/fastframe", tag = "v0.20.0" }
 fastframe-text = { git = "https://github.com/crmne/fastframe", tag = "v0.20.0", features = ["watch"] }
-flate2 = { version = "1.1.11", features = ["zlib-rs"] }
 futures-util = { version = "0.3.34", default-features = false }
 gethostname = "1.1.0"
 getrandom = "0.4.4"

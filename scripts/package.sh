@@ -21,39 +21,38 @@ check_glibc() {
     die "$1 needs glibc $needed, above the $linux_glibc_max that Linux releases support"
 }
 
-common_licenses() {
+licenses() {
   cp LICENSE "$1/cineo-MIT.txt"
   cp crates/cineo-desktop/assets/fonts/*-OFL.txt "$(crate_dir iconflow)/THIRD_PARTY_LICENSES_FONTS.md" "$1/"
+  cp "target/libmpv/$2/licenses/"* "$1/"
+  {
+    cat <<EOT
+# libmpv
+
+Cineo for Linux, Windows and macOS contains libmpv and FFmpeg, linked
+statically and built without GPL, version3 or nonfree code, so both are
+LGPL-2.1-or-later (mpv-LGPL-2.1.txt, ffmpeg-LGPL-2.1.txt). Copyright the mpv
+developers and the FFmpeg developers. The texts of the libraries they link
+are next to this file; win-iconv (Windows) is in the public domain, and
+GCC's libstdc++ (Linux) is under the GCC Runtime Library Exception.
+
+To use your own build, put a libmpv.so.2, libmpv-2.dll or libmpv.2.dylib next
+to the executable; it is used instead of the built-in one. Or change
+crates/cineo-player/build.rs, which names every source and change, in
+https://github.com/mdmrk/cineo at the tag of this release, and run
+\`cargo build --release\`.
+
+## Sources
+
+EOT
+    sed -nE 's/^(source_url|url|revision|source_hash) = /- /p' crates/cineo-player/build.rs
+  } >"$1/libmpv.md"
 }
 
 case "${1:-linux}" in
   linux)
     mkdir -p dist/cineo-licenses
-    common_licenses dist/cineo-licenses
-    mkdir dist/cineo-licenses/libmpv
-    cp scripts/windows/licenses/* scripts/windows/licenses.txt dist/cineo-licenses/libmpv/
-    source scripts/libmpv-windows.env
-    cat >dist/cineo-licenses/libmpv.md <<EOT
-# libmpv (Windows build only)
-
-cineo-x86_64-windows.exe contains an unmodified LGPL build of libmpv-2.dll:
-mpv is LGPL-2.1-or-later (libmpv/mpv-LGPL-2.1.txt, libmpv/mpv-Copyright.txt),
-and FFmpeg is built with --enable-version3, so it is LGPL-3.0-or-later
-(libmpv/ffmpeg-LGPL-3.0.txt, which builds on libmpv/ffmpeg-GPL-3.0.txt). The
-other libraries it is built with, and their license texts, are in libmpv/;
-libmpv/licenses.txt names the repository, commit and file of each text.
-
-- Binary: ${LIBMPV_UPSTREAM}/${LIBMPV_FILE}
-  (SHA-256 ${LIBMPV_SHA256}); every Cineo release carries the same file
-- mpv source: https://github.com/mpv-player/mpv/commit/${LIBMPV_MPV_COMMIT}
-- Build scripts and the sources of every library: https://github.com/zhongfly/mpv-winbuild
-  (build log: ${LIBMPV_BUILD_LOG})
-
-Cineo writes the DLL to %LOCALAPPDATA%\\Cineo\\cache\\libmpv\\<CRC32>\\.
-To use your own build, put a libmpv-2.dll next to cineo-x86_64-windows.exe;
-it is loaded first.
-EOT
-    cp target/libmpv-linux/out/libmpv-linux.md target/libmpv-linux/out/licenses/* dist/cineo-licenses/
+    licenses dist/cineo-licenses x86_64-unknown-linux-gnu
     (cd dist && python3 -I -m zipfile -c cineo-licenses.zip cineo-licenses)
     rm -rf dist/cineo-licenses
     cp target/release/cineo dist/cineo-x86_64-linux
@@ -64,10 +63,8 @@ EOT
     cp scripts/install.sh scripts/install.ps1 dist/
     ;;
   windows)
-    source scripts/libmpv-windows.env
     cp target/release/cineo.exe dist/cineo-x86_64-windows.exe
     check_version dist/cineo-x86_64-windows.exe
-    cp "$(dirname "${CINEO_LIBMPV_DLL_GZ:?set CINEO_LIBMPV_DLL_GZ as for the build}")/$LIBMPV_FILE" dist/
     ;;
   android)
     apk=dist/cineo-arm64-android.apk
@@ -120,13 +117,11 @@ while at < cd - 24:
 PY
     ;;
   macos)
-    source scripts/libmpv-macos.env
-    libmpv=target/libmpv-macos
     work=$(mktemp -d)
     mkdir "$work/stage"
     app=$work/stage/Cineo.app
     contents=$app/Contents
-    mkdir -p "$contents/MacOS" "$contents/Frameworks" "$contents/Resources/licenses"
+    mkdir -p "$contents/MacOS" "$contents/Resources/licenses"
     lipo -create target/aarch64-apple-darwin/release/cineo \
       target/x86_64-apple-darwin/release/cineo -output "$contents/MacOS/cineo"
     check_version "$contents/MacOS/cineo"
@@ -142,45 +137,10 @@ PY
     done
     cp "$icon" "$iconset/icon_256x256.png"
     iconutil -c icns "$iconset" -o "$contents/Resources/cineo.icns"
-    cp "$libmpv"/lib/*.dylib "$contents/Frameworks/"
-    for lib in "$contents"/Frameworks/*.dylib; do
-      chmod u+w "$lib"
-      install_name_tool -add_rpath @loader_path "$lib"
-      codesign --force --sign - "$lib"
-    done
-    licenses=$contents/Resources/licenses
-    common_licenses "$licenses"
-    cp "$libmpv"/licenses/* "$licenses/"
-    cat >"$licenses/libmpv.md" <<EOT
-# libmpv (macOS build)
-
-Cineo.app/Contents/Frameworks holds unmodified LGPL builds of libmpv
-${LIBMPV_MACOS_MPV_VERSION} and FFmpeg ${LIBMPV_MACOS_FFMPEG_VERSION} with the libraries they use, from
-media-kit/libmpv-darwin-build ${LIBMPV_MACOS_TAG} (variant video-default).
-mpv is LGPL-2.1-or-later; FFmpeg is built with --enable-version3, so it is
-LGPL-3.0-or-later. License texts are in this folder.
-
-- Binary: ${LIBMPV_MACOS_UPSTREAM}/${LIBMPV_MACOS_FILE}
-  (SHA-256 ${LIBMPV_MACOS_SHA256})
-- Build scripts and the source of every library:
-  https://github.com/media-kit/libmpv-darwin-build/tree/${LIBMPV_MACOS_TAG}
-  (sources: packages.lock.nix)
-
-The only change Cineo makes is an @loader_path run path in each library, so
-they find each other inside the app. To use your own build, replace the
-.dylib files in Cineo.app/Contents/Frameworks and sign the app again with
-\`codesign --force --deep --sign - Cineo.app\`.
-EOT
+    licenses "$contents/Resources/licenses" aarch64-apple-darwin
     codesign --force --sign - "$app"
     codesign --verify --strict --deep "$app"
-    check=$work/dlopen
-    printf '%s\n' '#include <dlfcn.h>' '#include <stdio.h>' \
-      'int main(int argc, char **argv) { (void)argc; if (!dlopen(argv[1], RTLD_NOW)) { fprintf(stderr, "%s\n", dlerror()); return 1; } return 0; }' |
-      cc -x c -o "$check" -
-    "$check" "$contents/Frameworks/libmpv.dylib"
-    for binary in "$contents/MacOS/cineo" "$contents"/Frameworks/*.dylib; do
-      lipo "$binary" -verify_arch arm64 x86_64
-    done
+    lipo "$contents/MacOS/cineo" -verify_arch arm64 x86_64
     ln -s /Applications "$work/stage/Applications"
     hdiutil create -volname Cineo -srcfolder "$work/stage" -format UDZO dist/cineo-universal-macos.dmg
     rm -rf "$work"

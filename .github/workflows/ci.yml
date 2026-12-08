@@ -18,50 +18,52 @@ env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: 0
   CARGO_PROFILE_DEV_DEBUG: 0
-  NEXTEST_PROFILE: ci
 
 jobs:
-  linux:
-    name: check (linux)
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
+  check:
+    name: check (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: linux, os: ubuntu-24.04 }
+          - { platform: windows, os: windows-latest }
+          - { platform: macos, os: macos-latest }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: bash
     steps:
       - &checkout
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - run: scripts/install-rust.sh wasm32-unknown-unknown
+      - run: scripts/install-rust.sh ${{ matrix.platform == 'linux' && 'wasm32-unknown-unknown' || '' }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
-      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83
+      - &libmpv-packages
+        name: Install what libmpv is built with
+        run: |
+          case "$RUNNER_OS" in
+            Linux)
+              sudo apt-get -o Acquire::Retries=5 update -qq
+              sudo apt-get -o Acquire::Retries=5 install -y -qq nasm hwdata pkg-config python3-venv libpulse-dev libasound2-dev libegl-dev libva-dev libfontconfig-dev > /dev/null
+              ;;
+            macOS) brew install --quiet nasm pkgconf ;;
+            Windows) choco install -y --no-progress nasm && echo 'C:\Program Files\NASM' >> "$GITHUB_PATH" ;;
+          esac
+      - &libmpv-cache
+        uses: actions/cache@v6.1.0
         with:
-          tool: cargo-nextest@0.9.152,cargo-deny@0.22.1,taplo@0.10.0,typos@1.52.2,cargo-machete@0.10.1,shellcheck@0.11.0,shfmt@3.14.1
-      - &minisign
-        run: scripts/release.sh tool "$RUNNER_TEMP/bin" && echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          path: target/libmpv
+          key: libmpv-${{ github.job }}-${{ matrix.platform }}-${{ hashFiles('crates/cineo-player/build.rs') }}
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83
+        if: matrix.platform == 'linux'
+        with:
+          tool: cargo-deny@0.22.1
       - run: scripts/check.sh
-
-  desktop:
-    name: check (${{ matrix.platform }})
-    strategy:
-      matrix:
-        platform: [windows, macos]
-    runs-on: ${{ matrix.platform }}-latest
-    timeout-minutes: 45
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - *checkout
-      - run: scripts/install-rust.sh
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
-        with:
-          save-if: ${{ github.ref == 'refs/heads/main' }}
-      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83
-        with:
-          tool: cargo-nextest@0.9.152
-      - run: cargo clippy --workspace --exclude cineo-android --all-targets --locked -- -D warnings
-      - run: cargo nextest run --workspace --exclude cineo-android --locked
 
   android:
     name: check (android)
@@ -93,20 +95,14 @@ jobs:
       fail-fast: true
       matrix:
         include:
-          - { platform: linux, os: ubuntu-24.04, args: --features static-libmpv }
-          - { platform: windows, os: windows-latest, args: --features bundled-libmpv }
+          - { platform: linux, os: ubuntu-24.04 }
+          - { platform: windows, os: windows-latest }
           - { platform: macos, os: macos-latest, args: --target aarch64-apple-darwin --target x86_64-apple-darwin }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
-    permissions: &attest
-      contents: read
-      id-token: write
-      attestations: write
     defaults:
       run:
         shell: bash
-    env:
-      CINEO_LIBMPV_STATIC: ${{ github.workspace }}/target/libmpv-linux/out/lib
     steps:
       - *checkout
       - &check-tag
@@ -119,39 +115,12 @@ jobs:
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
-      - name: Restore libmpv (Linux)
-        if: matrix.platform == 'linux'
-        id: libmpv
-        uses: actions/cache@v6.1.0
-        with:
-          path: target/libmpv-linux/out
-          key: libmpv-linux-${{ hashFiles('scripts/build-libmpv-linux.sh', 'scripts/libmpv-linux.env', 'scripts/libmpv-android.env', 'crates/cineo-player/src/embedded/ffi/built_in.rs') }}
-      - name: Build libmpv (Linux)
-        if: matrix.platform == 'linux' && steps.libmpv.outputs.cache-hit != 'true'
-        run: |
-          sudo apt-get -o Acquire::Retries=5 update -qq
-          sudo apt-get -o Acquire::Retries=5 install -y -qq nasm ninja-build hwdata libpulse-dev libasound2-dev libegl-dev libva-dev libfontconfig-dev > /dev/null
-          scripts/build-libmpv-linux.sh
-      - name: Test the player with the built-in libmpv (Linux)
-        if: matrix.platform == 'linux'
-        run: |
-          cargo clippy -p cineo-player --all-targets --locked --features static-libmpv -- -D warnings
-          cargo test -p cineo-player --locked --features static-libmpv -- --include-ignored
-      - name: Fetch libmpv (Windows)
-        if: matrix.platform == 'windows'
-        run: |
-          scripts/fetch-libmpv.sh windows libmpv
-          echo "CINEO_LIBMPV_DLL_GZ=$(cygpath -m "$PWD/libmpv/libmpv-2.dll.gz")" >> "$GITHUB_ENV"
-      - name: Fetch libmpv (macOS)
-        if: matrix.platform == 'macos'
-        run: scripts/fetch-libmpv.sh macos target/libmpv-macos
+      - *libmpv-packages
+      - *libmpv-cache
       - run: cargo build -p cineo-desktop --release --locked ${{ matrix.args }}
         env:
           MACOSX_DEPLOYMENT_TARGET: "11.0"
       - run: scripts/package.sh ${{ matrix.platform }}
-      - uses: actions/attest-build-provenance@v4.2.2
-        with:
-          subject-path: dist/*
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: dist-${{ matrix.platform }}
@@ -163,7 +132,6 @@ jobs:
     if: *release-push
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    permissions: *attest
     steps:
       - *checkout
       - *check-tag
@@ -192,9 +160,6 @@ jobs:
           CINEO_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           CINEO_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           CINEO_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-      - uses: actions/attest-build-provenance@v4.2.2
-        with:
-          subject-path: dist/*
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: dist-android
@@ -203,7 +168,7 @@ jobs:
 
   publish:
     name: publish
-    needs: [linux, desktop, android, build, build-android]
+    needs: [check, android, build, build-android]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: release-signing
@@ -218,7 +183,7 @@ jobs:
           merge-multiple: true
       - run: scripts/release.sh assets dist
       - run: cd dist && sha256sum -- * > SHA256SUMS
-      - *minisign
+      - run: scripts/release.sh tool "$RUNNER_TEMP/bin" && echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - run: scripts/release.sh sign dist "$RELEASE"
         env:
           CINEO_MINISIGN_KEY: ${{ secrets.CINEO_MINISIGN_KEY }}

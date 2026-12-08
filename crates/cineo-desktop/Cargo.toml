@@ -12,13 +12,6 @@ publish.workspace = true
 name = "cineo"
 path = "src/main.rs"
 
-[package.metadata.cargo-machete]
-ignored = ["winresource"]
-
-[features]
-bundled-libmpv = []
-static-libmpv = ["cineo-player/static-libmpv"]
-
 [dependencies]
 anyhow.workspace = true
 aws-lc-rs.workspace = true
@@ -42,7 +35,6 @@ fastframe-now-playing.workspace = true
 fastframe-power.workspace = true
 fastframe-scroll.workspace = true
 fastframe-text.workspace = true
-flate2.workspace = true
 gethostname.workspace = true
 iconflow.workspace = true
 image.workspace = true
