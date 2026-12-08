@@ -41,6 +41,13 @@ single piece without hole punching (platform-specific, `unsafe` FFI).
   disk with 1 GB**, a new choice ("disk-1024"), so the desktop no longer
   keeps torrent data in memory unless asked. Settings already saved stay;
   a desktop that saved its settings before keeps in memory with 1 GB.
+- **Amended 2026-12-08 (owner decision): Android picks the window itself.**
+  It has no "Torrent data" setting any more: torrent data is always on
+  disk, with 4 GB if 8 GB are free when the app starts, 2 GB if 4 GB are,
+  else 1 GB. Values saved before are ignored, like those of the other
+  torrent settings Android no longer shows (limits, peers, DHT, port).
+  TV sticks often have 8 GB of storage in all, and a 32-bit process has no
+  room for 2 GB in memory (INFERRED, ADR-0050).
 - Nothing is kept as a cache, as ADR-0015 decided: the data is deleted when
   playback stops. The setting's help text says so.
 

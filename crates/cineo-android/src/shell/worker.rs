@@ -384,6 +384,7 @@ mod tests {
             listener: Arc::new(Ignore),
             players: Arc::new(Mpv {
                 fonts_dir: std::env::temp_dir(),
+                buffer_bytes: 64 << 20,
             }),
             screen: Arc::default(),
             subtitle_dir: std::env::temp_dir(),

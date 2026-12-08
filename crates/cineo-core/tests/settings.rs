@@ -141,13 +141,8 @@ fn numeric_choices_match_what_is_saved() {
     for &watched_at in WatchedAt::ALL {
         let saved = Setting::WatchedAt(watched_at).value();
         assert_eq!(watched_at.percent().to_string(), saved);
-        assert_eq!(
-            WatchedAt::from_percent(watched_at.percent()),
-            Some(watched_at)
-        );
     }
     assert_eq!(SeekStep::from_seconds(7), None);
-    assert_eq!(WatchedAt::from_percent(100), None);
     assert_eq!(WatchedAt::P92.fraction(), 0.92);
     assert_eq!(SeekStep::S15.seconds(), 15.0);
 }

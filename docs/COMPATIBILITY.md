@@ -312,7 +312,8 @@ The full evidence for the rows above whose notes do not fit in the table.
   stream.
 - mpv buffers at most 120 s ahead of the playhead, and at most 512 MiB
   (`cache-secs=120`, `demuxer-max-bytes=512MiB`, ADR-0024), so above about
-  35 Mbps it holds less than 2 minutes; not seen with a real stream.
+  35 Mbps it holds less than 2 minutes (Android has its own limit,
+  [below](#android)); not seen with a real stream.
 - For torrents mpv stops reading at 120 s and resumes at 100 s
   (`demuxer-hysteresis-secs`), and the torrent downloads up to where mpv
   will read, from the desktop's torrent task rather than the UI thread
@@ -983,16 +984,13 @@ local network (ADR-0044). On by default on the desktop.
   `a_favourite_stays_after_a_restart_until_it_is_unmarked_or_cleared`; on
   the Redmi 9 a played item resumed at its saved position, and the Library
   tab, its menu and favourites worked, owner, 2026-11-04).
-- Settings: hardware decoding, seek step, watched-at threshold,
-  hide-controls delay, first and second audio and subtitle language, the
-  desktop's subtitle style with a preview drawn in Inter, the font the
-  player uses on Android
+- Settings (cut down 2026-12-08): hardware decoding, seek step, playing the
+  next episode, what happens when leaving the app (not on a TV), first and
+  second audio and subtitle language, subtitle size, color and background
+  with a preview drawn in Inter, the font the player uses on Android
   (`the_subtitle_preview_follows_the_style_settings`,
   `a_subtitle_background_replaces_the_outline_in_the_preview`; not yet seen
-  on a phone), the torrent settings (upload, data storage, on
-  disk with 4 GB by default on Android where the desktop keeps 1 GB on
-  disk, download and upload limits, peers, DHT, port;
-  `a_new_install_keeps_torrent_data_on_disk_until_changed_and_again_after_a_reset`),
+  on a phone), P2P and uploading on or off,
   local network addresses, clearing the history and resetting, and an About
   section with the version and the bundled license texts
   (`the_app_reports_the_workspace_version`; the license screen has no test);
@@ -1003,6 +1001,16 @@ local network (ADR-0044). On by default on the desktop.
   were seen on the Settings screen of the Redmi 9 but not yet tried in
   playback, 2026-11-05; on the Redmi 9 the seek buttons jumped the chosen 30
   s and the other settings and addon actions responded, owner, 2026-11-04).
+- The desktop's other player and subtitle settings keep their saved or
+  synced value on Android. The torrent limits, peers, DHT and port, and the
+  subtitle height, always have their default, whatever was saved
+  (`saved_settings_android_hides_are_assumed_unless_they_sync`).
+- Torrent data is always on disk, with 4, 2 or 1 GB by the space free when
+  the app starts
+  (`torrent_data_takes_at_most_half_of_the_free_disk_down_to_1_gb`), and
+  mpv buffers at most an eighth of the device's memory, between 64 and
+  512 MiB (`the_player_buffer_is_an_eighth_of_the_memory_within_bounds`).
+- A TV has no remote control for a computer (no test).
 - Torrent streams play through `cineo-stream` after the P2P notice, with a
   connecting screen, peers and speed, and a foreground service while a
   torrent is open

@@ -8,7 +8,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use cineo_core::addon::TransportUrl;
 use cineo_core::app::{
     Action, Effect, Language, Notice, Resolution, Route, SeekStep, Setting, Settings, State,
-    StreamSort, SubtitleGroup, TorrentStorage, WatchedAt, parse_link,
+    StreamSort, SubtitleGroup, parse_link,
 };
 use cineo_core::remote::{Command, Computer, Peer, computer_name, parse_address};
 use cineo_core::sync::{Pairing, SyncKey};
@@ -24,6 +24,7 @@ use tokio::runtime::{Handle, Runtime};
 use tracing::{error, warn};
 use url::Url;
 
+use crate::device::{Device, assume_hidden};
 use crate::player::{Mpv, Playback, Players};
 use crate::view::{
     AppView, ArtView, ComputerChoiceView, RemoteCommandView, RemoteFailure, RemoteInputError,
@@ -143,7 +144,6 @@ pub enum SettingChange {
     SubtitleLanguage { code: Option<String> },
     SecondaryAudioLanguage { code: Option<String> },
     SecondarySubtitleLanguage { code: Option<String> },
-    WatchedAt { percent: u32 },
     AllowPrivateNetwork { on: bool },
     P2pEnabled { on: bool },
     Value { key: String, value: String },
@@ -166,7 +166,6 @@ impl SettingChange {
             Self::SecondarySubtitleLanguage { code } => {
                 Setting::SecondarySubtitleLanguage(language(code)?)
             }
-            Self::WatchedAt { percent } => Setting::WatchedAt(WatchedAt::from_percent(percent)?),
             Self::AllowPrivateNetwork { on } => Setting::AllowPrivateNetwork(on),
             Self::P2pEnabled { on } => Setting::P2pEnabled(on),
             Self::Value { key, value } => Setting::parse(&key, &value).ok()?,
@@ -209,13 +208,6 @@ pub struct AddonSubtitleView {
     pub url: String,
     pub label: String,
     pub selected: bool,
-}
-
-fn phone_settings() -> Settings {
-    Settings {
-        torrent_storage: TorrentStorage::Disk4096,
-        ..Settings::default()
-    }
 }
 
 fn track_views(status: &Status, kind: TrackKind) -> Vec<TrackView> {
@@ -424,6 +416,7 @@ impl Cineo {
         data_dir: &str,
         cache_dir: &str,
         fonts_dir: &str,
+        device: Device,
         listener: Arc<dyn StateListener>,
     ) -> Result<Arc<Self>, StartError> {
         let cache_dir = PathBuf::from(cache_dir);
@@ -435,7 +428,9 @@ impl Cineo {
             listener,
             Arc::new(Mpv {
                 fonts_dir: PathBuf::from(fonts_dir),
+                buffer_bytes: device.buffer_bytes(),
             }),
+            device.default_settings(),
         )
     }
 
@@ -847,6 +842,7 @@ impl Cineo {
         engine: EngineOptions,
         listener: Arc<dyn StateListener>,
         players: Arc<dyn Players>,
+        defaults: Settings,
     ) -> Result<Arc<Self>, StartError> {
         let runtime = tokio::runtime::Builder::new_multi_thread()
             .enable_all()
@@ -862,8 +858,9 @@ impl Cineo {
             addons: store.addons().map_err(store_error)?,
             library: store.library().map_err(store_error)?,
         };
-        let settings = store.settings_over(phone_settings()).map_err(store_error)?;
-        let sync = store.sync(phone_settings()).map_err(store_error)?;
+        let saved = store.settings_over(defaults).map_err(store_error)?;
+        let settings = assume_hidden(saved, defaults);
+        let sync = store.sync(defaults).map_err(store_error)?;
         let stored_remote = store.remote().map_err(store_error)?;
         let remote: Remote = Arc::default();
         let client = AddonClient::new(NetPolicy {
@@ -892,8 +889,8 @@ impl Cineo {
         );
         let shell = Shell {
             state: State {
-                settings: phone_settings(),
-                default_settings: phone_settings(),
+                settings: defaults,
+                default_settings: defaults,
                 ..State::default()
             },
             client: client.clone(),

@@ -25,11 +25,13 @@ pub trait Players: Send + Sync + std::fmt::Debug {
 #[derive(Debug)]
 pub(crate) struct Mpv {
     pub(crate) fonts_dir: PathBuf,
+    pub(crate) buffer_bytes: u64,
 }
 
 impl Players for Mpv {
     fn start(&self, request: &PlayRequest) -> Result<Started, PlayerError> {
-        let (player, events) = Player::start_on_surface(request, Arc::new(|| {}), &self.fonts_dir)?;
+        let (player, events) =
+            Player::start_on_surface(request, Arc::new(|| {}), &self.fonts_dir, self.buffer_bytes)?;
         Ok((Box::new(OwnThreadDrop(Some(player))), events))
     }
 }

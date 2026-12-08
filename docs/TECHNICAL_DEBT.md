@@ -671,9 +671,8 @@ Format:
   keeps DHT and uploads on with the desktop's defaults; how much battery
   and data this uses on a phone is UNKNOWN.
 - Why: step 4 of ADR-0028 only brought torrents over.
-- Instead: the P2P notice and the desktop's torrent settings (upload,
-  limits, peers, DHT, storage, port; in Settings since 2026-11-05) are the
-  controls on Android; none of them knows about mobile data.
+- Instead: the P2P notice and the settings to turn P2P or uploading off
+  are the controls on Android; neither knows about mobile data.
 - Exit: measure on a phone, then add a Wi-Fi-only option.
 
 ### Android: no subtitle style or delay in the player
@@ -692,8 +691,8 @@ Format:
 - Where: [mod.rs](../crates/cineo-player/src/embedded/mod.rs)
   (`surface_font_options`),
   [SubtitleFont.kt](../android/app/src/main/java/io/github/mdmrk/cineo/SubtitleFont.kt)
-- Gap: every subtitle is drawn with Inter, so the Sans, Serif and Mono
-  choice in Settings has no effect on Android, and scripts Inter does not
+- Gap: every subtitle is drawn with Inter, so the font
+  chosen on a synced desktop has no effect on Android, and scripts Inter does not
   cover (Chinese, Japanese, Korean, Arabic, Hebrew, Thai, Hindi and
   others) do not show. Fonts embedded in a video file are still used.
 - Why: our libass has no fontconfig and no Android font provider, so it
@@ -823,13 +822,14 @@ Format:
   [release-android.sh](../scripts/release-android.sh)
 - Gap: `cineo-arm32-android.apk` was only tried as a debug build on a
   Redmi 9 (ADR-0050). Devices with 1 or 2 GB of memory, 4K and software
-  decoding are UNKNOWN. Playing a torrent used 1.9 GB of address space, so
-  keeping torrent data in memory, up to 2 GB in Settings, may run out of
-  the 4 GB a 32-bit process has (INFERRED).
+  decoding are UNKNOWN. Playing a torrent used 1.9 GB of the 4 GB of
+  address space a 32-bit process has.
 - Why: no 32-bit device to test on.
-- Instead: torrent data is on disk by default. x86_64 devices (most
+- Instead: torrent data stays on disk and the player's buffer follows the
+  device's memory (ADR-0020, ADR-0024). With less than 1 GB free a torrent
+  can fill the disk. x86_64 devices (most
   emulators) are unsupported.
-- Exit: a test on a 32-bit TV device, and a lower memory limit if needed.
+- Exit: a test on a 32-bit TV device.
 
 ### Android TV: never run on a device
 - Where: [Tv.kt](../android/app/src/main/java/io/github/mdmrk/cineo/ui/Tv.kt),
@@ -840,8 +840,7 @@ Format:
   5.1 sound on a TV are UNKNOWN. Search, Catalog, Library, Addons and
   Settings are the phone's pages, where sliders and some menus show only
   Material's faint focus. The TV detail page has no stream
-  filters. "When leaving the app" is still in Settings, where it does
-  nothing on a TV. A phone that already syncs cannot pair a TV
+  filters. A phone that already syncs cannot pair a TV
   by scanning it: the TV needs the code typed in.
 - Why: no TV device to test on (ADR-0049).
 - Instead: the TV interface is listed as experimental.
@@ -853,12 +852,16 @@ Format:
   [shell/mod.rs](../crates/cineo-android/src/shell/mod.rs) (`SettingChange`)
 - Gap: Android has no setting for the short seek step, Escape leaving
   fullscreen, remembering the volume, audio output or passthrough,
-  interface scale, start page or interface language.
-- Why: they were not brought over; some have no matching feature on
-  Android (no Escape key).
-- Instead: those settings keep their saved values, and reset still
-  resets them.
-- Exit: add each one that applies, with its feature.
+  interface scale, start page or interface language. Since 2026-12-08 it
+  also has none for the watched-at threshold, the hide-controls delay, the
+  next-video notice, most of the subtitle style, and the torrent limits,
+  peers, DHT, port and storage.
+- Why: some have no matching feature on Android (no Escape key); the rest
+  are details few phone and TV users change (owner decision 2026-12-08).
+- Instead: the torrent settings and the subtitle height have their default;
+  the others keep their saved or synced values, and reset still resets
+  them.
+- Exit: none planned; bring one back if users ask for it.
 
 ### Android: an addon subtitle is saved while the player lock is held
 - Where: [shell/worker.rs](../crates/cineo-android/src/shell/worker.rs) (`subtitle_fetched`),

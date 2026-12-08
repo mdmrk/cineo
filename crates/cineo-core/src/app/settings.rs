@@ -350,13 +350,6 @@ impl WatchedAt {
     pub fn fraction(self) -> f64 {
         f64::from(self.percent()) / 100.0
     }
-
-    pub fn from_percent(percent: u32) -> Option<Self> {
-        Self::ALL
-            .iter()
-            .copied()
-            .find(|watched_at| watched_at.percent() == percent)
-    }
 }
 
 pub type SubtitleSize = Ranged<50, 200>;

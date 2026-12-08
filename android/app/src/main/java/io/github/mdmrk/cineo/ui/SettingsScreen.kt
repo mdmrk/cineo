@@ -61,7 +61,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -116,6 +115,7 @@ fun SettingsScreen(
     cineo: Cineo,
     padding: PaddingValues,
 ) {
+    val tv = LocalTv.current
     val change = cineo::changeSetting
     val locale = LocalConfiguration.current.locales[0]
     val collator = remember(locale) { Collator.getInstance(locale) }
@@ -125,7 +125,7 @@ fun SettingsScreen(
     val languageLabel = @Composable { code: String? -> code?.let { languageNames[it] ?: it } ?: none }
     val set = { key: String, value: String -> change(SettingChange.Value(key, value)) }
     val uri = LocalUriHandler.current
-    val groups = listOf(
+    val groups = listOfNotNull(
         group("player", stringResource(R.string.section_player)) {
             toggle(
                 stringResource(R.string.hardware_decoding),
@@ -139,51 +139,29 @@ fun SettingsScreen(
                 settings.seekStepS,
                 { stringResource(R.string.seconds, it.toInt()) },
             ) { change(SettingChange.SeekStep(it)) }
-            picker(
-                stringResource(R.string.watched_at),
-                stringResource(R.string.watched_at_help),
-                settings.watchedAtChoices,
-                settings.watchedAtPercent,
-                { stringResource(R.string.watched_percent, it.toInt()) },
-            ) { change(SettingChange.WatchedAt(it)) }
-            choice(
-                stringResource(R.string.hide_controls),
-                stringResource(R.string.hide_controls_help),
-                settings.hideControls,
-                { stringResource(R.string.seconds_decimal, it) },
-                set,
-            )
             switch(
                 stringResource(R.string.binge_watching),
                 stringResource(R.string.binge_watching_help),
                 settings.bingeWatching,
                 set,
             )
-            choice(
-                stringResource(R.string.on_leave),
-                stringResource(R.string.on_leave_help),
-                settings.onLeave,
-                {
-                    stringResource(
-                        when (it) {
-                            "pause" -> R.string.on_leave_pause
-                            "play" -> R.string.on_leave_play
-                            else -> R.string.on_leave_pip
-                        },
-                    )
-                },
-                set,
-            )
-            choice(
-                stringResource(R.string.next_notice),
-                stringResource(R.string.next_notice_help),
-                settings.nextVideoNotice,
-                {
-                    if (it == "0") stringResource(R.string.next_notice_off)
-                    else stringResource(R.string.seconds, it.toInt())
-                },
-                set,
-            )
+            if (!tv) {
+                choice(
+                    stringResource(R.string.on_leave),
+                    stringResource(R.string.on_leave_help),
+                    settings.onLeave,
+                    {
+                        stringResource(
+                            when (it) {
+                                "pause" -> R.string.on_leave_pause
+                                "play" -> R.string.on_leave_play
+                                else -> R.string.on_leave_pip
+                            },
+                        )
+                    },
+                    set,
+                )
+            }
         },
         group("languages", stringResource(R.string.section_languages)) {
             picker(
@@ -219,17 +197,7 @@ fun SettingsScreen(
             val style = stringResource(R.string.subtitle_style_help)
             add(divided = false) { SubtitlePreview(settings.subtitlePreview) }
             range(stringResource(R.string.subtitle_size), style, settings.subtitleSize, 5, set)
-            choice(stringResource(R.string.subtitle_font), style, settings.subtitleFont, { fontName(it) }, set)
-            switch(stringResource(R.string.subtitle_bold), style, settings.subtitleBold, set)
             choice(stringResource(R.string.subtitle_color), style, settings.subtitleColor, { colorName(it) }, set)
-            range(stringResource(R.string.subtitle_opacity), style, settings.subtitleOpacity, 5, set)
-            choice(
-                stringResource(R.string.subtitle_outline),
-                stringResource(R.string.subtitle_outline_help),
-                settings.subtitleOutline,
-                { outlineName(it) },
-                set,
-            )
             choice(
                 stringResource(R.string.subtitle_background),
                 style,
@@ -237,22 +205,8 @@ fun SettingsScreen(
                 { backgroundName(it) },
                 set,
             )
-            range(
-                stringResource(R.string.subtitle_raise),
-                stringResource(R.string.subtitle_raise_help),
-                settings.subtitlePosition,
-                1,
-                set,
-            )
-            switch(
-                stringResource(R.string.subtitle_keep_styles),
-                stringResource(R.string.subtitle_keep_styles_help),
-                settings.keepSubtitleStyles,
-                set,
-            )
         },
         group("torrents", stringResource(R.string.section_torrents)) {
-            val next = stringResource(R.string.next_torrent)
             toggle(
                 stringResource(R.string.p2p_enabled),
                 stringResource(R.string.p2p_help),
@@ -264,24 +218,6 @@ fun SettingsScreen(
                 settings.torrentUpload,
                 set,
             )
-            choice(
-                stringResource(R.string.torrent_storage),
-                stringResource(R.string.torrent_storage_help),
-                settings.torrentStorage,
-                { storageName(it) },
-                set,
-            )
-            choice(stringResource(R.string.download_limit), next, settings.downloadLimit, { rateName(it) }, set)
-            choice(stringResource(R.string.upload_limit), next, settings.uploadLimit, { rateName(it) }, set)
-            choice(
-                stringResource(R.string.peer_limit),
-                stringResource(R.string.peer_limit_help),
-                settings.peerLimit,
-                { it },
-                set,
-            )
-            switch(stringResource(R.string.dht), stringResource(R.string.dht_help), settings.torrentDht, set)
-            port(stringResource(R.string.torrent_port), stringResource(R.string.torrent_port_help), settings.torrentPort, set)
         },
         group("data", stringResource(R.string.section_data)) {
             val privateTitle = stringResource(R.string.private_network)
@@ -323,7 +259,7 @@ fun SettingsScreen(
                 stringResource(R.string.remote_pair_title),
                 stringResource(R.string.remote_pair_help),
             ) { RemoteSettings(computers, remoteLink, onRemoteLinkUsed, onOpenRemote, cineo) }
-        },
+        }.takeIf { !tv },
         group("about", stringResource(R.string.section_about)) {
             val version = stringResource(R.string.app_version, version())
             add(version) { ListItem(colors = rowColors) { Text(version) } }
@@ -448,9 +384,6 @@ private fun <T> GroupScope.picker(
 
 private fun GroupScope.range(title: String, help: String, view: RangeView, step: Int, set: (String, String) -> Unit) =
     add(title, help) { Range(title, help, view, step, set) }
-
-private fun GroupScope.port(title: String, help: String, view: RangeView, set: (String, String) -> Unit) =
-    add(title, help) { Port(title, help, view, set) }
 
 private fun GroupScope.confirmed(
     title: String,
@@ -645,46 +578,6 @@ private fun Range(title: String, help: String, view: RangeView, step: Int, set: 
 }
 
 @Composable
-private fun Port(title: String, help: String, view: RangeView, set: (String, String) -> Unit) {
-    var editing by remember { mutableStateOf(false) }
-    SettingRow(title, help, Modifier.clickable { editing = true }) {
-        Text(view.value.toString(), color = Brand.TextBright, style = MaterialTheme.typography.labelLarge)
-    }
-    if (editing) {
-        var text by remember { mutableStateOf(view.value.toString()) }
-        val port = text.toIntOrNull()?.takeIf { it in view.min.toInt()..view.max.toInt() }
-        AlertDialog(
-            onDismissRequest = { editing = false },
-            title = { Text(title) },
-            text = {
-                CineoField(
-                    value = text,
-                    onValueChange = { text = it.filter(Char::isDigit).take(5) },
-                    placeholder = "${view.min}–${view.max}",
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                )
-            },
-            confirmButton = {
-                TextButton(modifier = Modifier.focusRing(), onClick = { editing = false; set(view.key, port.toString()) }, enabled = port != null) {
-                    Text(stringResource(R.string.save))
-                }
-            },
-            dismissButton = {
-                TextButton(modifier = Modifier.focusRing(), onClick = { editing = false }) { Text(stringResource(R.string.cancel)) }
-            },
-        )
-    }
-}
-
-@Composable
-private fun fontName(value: String) = when (value) {
-    "sans" -> stringResource(R.string.font_sans)
-    "serif" -> stringResource(R.string.font_serif)
-    "mono" -> stringResource(R.string.font_mono)
-    else -> value
-}
-
-@Composable
 private fun colorName(value: String) = when (value) {
     "white" -> stringResource(R.string.color_white)
     "yellow" -> stringResource(R.string.color_yellow)
@@ -694,39 +587,11 @@ private fun colorName(value: String) = when (value) {
 }
 
 @Composable
-private fun outlineName(value: String) = when (value) {
-    "black" -> stringResource(R.string.outline_black)
-    "gray" -> stringResource(R.string.outline_gray)
-    "none" -> stringResource(R.string.outline_none)
-    else -> value
-}
-
-@Composable
 private fun backgroundName(value: String) = when (value) {
     "none" -> stringResource(R.string.background_none)
     "black" -> stringResource(R.string.background_black)
     "gray" -> stringResource(R.string.background_gray)
     else -> value
-}
-
-@Composable
-private fun storageName(value: String) = when (value) {
-    "ram-256" -> stringResource(R.string.storage_memory, "256 MB")
-    "ram-512" -> stringResource(R.string.storage_memory, "512 MB")
-    "ram-1024" -> stringResource(R.string.storage_memory, "1 GB")
-    "ram-2048" -> stringResource(R.string.storage_memory, "2 GB")
-    "disk-1024" -> stringResource(R.string.storage_disk, "1 GB")
-    "disk-2048" -> stringResource(R.string.storage_disk, "2 GB")
-    "disk" -> stringResource(R.string.storage_disk, "4 GB")
-    "disk-8192" -> stringResource(R.string.storage_disk, "8 GB")
-    else -> value
-}
-
-@Composable
-private fun rateName(value: String) = when {
-    value == "none" -> stringResource(R.string.no_limit)
-    value.endsWith("k") -> "${value.dropLast(1)} kB/s"
-    else -> "$value MB/s"
 }
 
 private const val SEARCHABLE_FROM = 12

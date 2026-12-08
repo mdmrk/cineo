@@ -139,14 +139,18 @@ fn surface_audio_prefers_aaudio_which_pauses_without_dropping_its_buffer() {
 #[test]
 fn surface_subtitles_are_drawn_with_the_font_in_the_given_folder() {
     assert_eq!(
-        surface_font_options("/data/fonts"),
-        [("sub-fonts-dir", "/data/fonts"), ("sub-font", "Inter")]
+        surface_options("/data/fonts", "134217728"),
+        [
+            ("sub-fonts-dir", "/data/fonts"),
+            ("sub-font", "Inter"),
+            ("demuxer-max-bytes", "134217728")
+        ]
     );
 }
 
 #[test]
 #[ignore = "needs libmpv"]
-fn real_libmpv_accepts_the_surface_font_options_over_a_chosen_font() {
+fn real_libmpv_accepts_the_surface_options_over_a_chosen_font() {
     let (url, _heads) = serve(wav(1));
     let request = PlayRequest {
         settings: Settings {
@@ -157,9 +161,9 @@ fn real_libmpv_accepts_the_surface_font_options_over_a_chosen_font() {
     };
     let dir = tempfile::tempdir().unwrap();
     let mut options = AUDIO_ONLY.to_vec();
-    options.extend(surface_font_options(dir.path().to_str().unwrap()));
+    options.extend(surface_options(dir.path().to_str().unwrap(), "134217728"));
     let started = Player::start_with(&request, Arc::new(|| {}), Output::None, &options);
-    assert!(started.is_ok(), "mpv accepts the surface font options");
+    assert!(started.is_ok(), "mpv accepts the surface options");
 }
 
 #[test]

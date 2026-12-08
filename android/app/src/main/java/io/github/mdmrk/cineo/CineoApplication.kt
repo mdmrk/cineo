@@ -1,10 +1,13 @@
 package io.github.mdmrk.cineo
 
 import android.annotation.SuppressLint
+import android.app.ActivityManager
 import android.app.Application
+import android.os.StatFs
 import android.util.Log
 import io.github.mdmrk.cineo.rust.AppView
 import io.github.mdmrk.cineo.rust.Cineo
+import io.github.mdmrk.cineo.rust.Device
 import io.github.mdmrk.cineo.rust.StartException
 import io.github.mdmrk.cineo.rust.StateListener
 import io.github.mdmrk.cineo.ui.isTv
@@ -33,13 +36,18 @@ class CineoApplication : Application() {
         startup = Startup(scope, Dispatchers.IO, Started.Loading) {
             Native.init(this)
             try {
-                val cineo = Cineo(filesDir.resolve("data").path, cacheDir.path, subtitleFontDir().path, Views(views))
+                val cineo = Cineo(filesDir.resolve("data").path, cacheDir.path, subtitleFontDir().path, device(), Views(views))
                 if (isTv(this)) cineo.alwaysPauseOnLeave()
                 Started.Running(cineo, Player(cineo, view, scope))
             } catch (e: StartException) {
                 Started.Failed(e.message.orEmpty())
             }
         }
+    }
+
+    private fun device(): Device {
+        val memory = ActivityManager.MemoryInfo().also { getSystemService(ActivityManager::class.java).getMemoryInfo(it) }
+        return Device(StatFs(cacheDir.path).availableBytes.toULong(), memory.totalMem.toULong())
     }
 
     @SuppressLint("ResourceType")

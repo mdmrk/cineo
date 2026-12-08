@@ -194,10 +194,11 @@ const SURFACE_OPTIONS: &[(&str, &str)] = &[
 
 const SURFACE_SUBTITLE_FONT: &str = "Inter";
 
-fn surface_font_options(fonts_dir: &str) -> [(&str, &str); 2] {
+fn surface_options<'a>(fonts_dir: &'a str, buffer_bytes: &'a str) -> [(&'a str, &'a str); 3] {
     [
         ("sub-fonts-dir", fonts_dir),
         ("sub-font", SURFACE_SUBTITLE_FONT),
+        ("demuxer-max-bytes", buffer_bytes),
     ]
 }
 
@@ -346,6 +347,7 @@ impl Player {
         request: &PlayRequest,
         notify: Arc<dyn Fn() + Send + Sync>,
         fonts_dir: &Path,
+        buffer_bytes: u64,
     ) -> Result<(Self, mpsc::UnboundedReceiver<PlayerEvent>), PlayerError> {
         let fonts_dir = fonts_dir
             .to_str()
@@ -354,7 +356,7 @@ impl Player {
             request,
             notify,
             Output::Surface,
-            &surface_font_options(fonts_dir),
+            &surface_options(fonts_dir, &buffer_bytes.to_string()),
         )?;
         Ok((player, events))
     }

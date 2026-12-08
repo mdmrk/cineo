@@ -1,9 +1,11 @@
+mod device;
 #[cfg(target_os = "android")]
 mod native;
 mod player;
 mod shell;
 mod view;
 
+pub use device::Device;
 pub use player::{Playback, Players, Started};
 pub use shell::{
     AddonSubtitleView, CachedSpanView, Cineo, DecoderView, ImageError, PlayerStatsView,

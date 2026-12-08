@@ -120,7 +120,7 @@ class MainActivity : ComponentActivity() {
     private fun takeLinks(intent: Intent?, restored: Boolean) {
         val link = launchLink(intent?.action, intent?.dataString, restored) ?: return
         syncLink(link)?.let { pendingSync = it }
-        remoteLink(link)?.let { pendingRemote = it }
+        if (!tv) remoteLink(link)?.let { pendingRemote = it }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -233,7 +233,7 @@ class MainActivity : ComponentActivity() {
                                 cineo.closeDetail()
                             }
                         }
-                        val remote = current?.remote
+                        val remote = current?.remote.takeIf { !tv }
                         var onComputer by rememberSaveable { mutableStateOf(false) }
                         val playTarget = remote.takeIf { onComputer }
                         val connecting = current?.connecting
@@ -410,7 +410,7 @@ class MainActivity : ComponentActivity() {
                             remote?.let { peer ->
                                 Box(Modifier.fillMaxSize().remoteSheet(sheet)) {
                                     BackHandler(enabled = remoteOpen) { remoteOpen = false }
-                                    RemoteScreen(peer, current.computers, cineo) { remoteOpen = false }
+                                    RemoteScreen(peer, current?.computers.orEmpty(), cineo) { remoteOpen = false }
                                 }
                             }
                         }

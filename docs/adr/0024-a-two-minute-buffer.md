@@ -28,6 +28,10 @@ ADR-0023's hysteresis).
 
 ## Decision
 - Option 2. mpv gets `cache-secs=120` and `demuxer-max-bytes=512MiB`.
+- **Amended 2026-12-08 (owner decision): on Android `demuxer-max-bytes` is
+  an eighth of the device's memory, between 64 and 512 MiB**, so a TV
+  device with 1 GB gets 128 MiB at most, not 512. There 2 minutes fit up to
+  about 9 Mbps.
 - The torrent hysteresis of ADR-0023 stays, with new numbers: fill up to
   120 s, stop once mpv holds 119 s, resume below 100 s.
 

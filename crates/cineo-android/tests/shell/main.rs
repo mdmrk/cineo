@@ -12,13 +12,15 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use cineo_android::{
-    AddonListItems, AddonSubtitleView, AppView, CachedSpanView, Cineo, DecoderView, ImageError,
-    InstallView, MetaStatus, Playback, PlayerStatsView, Players, ProblemView, RowItems,
+    AddonListItems, AddonSubtitleView, AppView, CachedSpanView, Cineo, DecoderView, Device,
+    ImageError, InstallView, MetaStatus, Playback, PlayerStatsView, Players, ProblemView, RowItems,
     SettingChange, Started, StateListener, StreamItems, TorrentView, TrackView, VideoSizeView,
     version,
 };
-use cineo_core::app::{PlayRequest, Resolution, StreamSort, SubtitleFont, Tier};
-use cineo_core::app::{Settings, TorrentStorage};
+use cineo_core::app::{
+    DownloadLimit, HideControls, PeerLimit, PlayRequest, Resolution, Settings, StreamSort,
+    SubtitleColor, SubtitleFont, SubtitlePosition, Tier, TorrentPort, TorrentStorage, UploadLimit,
+};
 use cineo_player::embedded::{PlayerCommand, Stats, Status, Track, TrackKind};
 use cineo_player::{PlayerError, PlayerEvent};
 use cineo_store::Store;
@@ -56,6 +58,10 @@ fn start(dir: &Path) -> (Arc<Cineo>, Receiver<AppView>) {
         dir.to_str().unwrap(),
         dir.join("cache").to_str().unwrap(),
         dir.join("fonts").to_str().unwrap(),
+        Device {
+            free_disk_bytes: 5 << 30,
+            memory_bytes: 2 << 30,
+        },
         Arc::new(Views(Mutex::new(tx))),
     )
     .unwrap();
@@ -220,6 +226,7 @@ fn start_seeded(
         local_engine(dir, peers),
         Arc::new(Views(Mutex::new(tx))),
         Arc::clone(players) as Arc<dyn Players>,
+        Settings::default(),
     )
     .unwrap();
     (cineo, views)
@@ -333,11 +340,11 @@ fn local_data_dir() -> TempDir {
 }
 
 fn shell_caught_up(cineo: &Cineo, views: &Receiver<AppView>) {
-    for on in ["true", "false"] {
+    for color in ["yellow", "white"] {
         cineo.change_setting(SettingChange::Value {
-            key: "subtitle_bold".into(),
-            value: on.into(),
+            key: "subtitle_color".into(),
+            value: color.into(),
         });
-        wait_for(views, |v| v.settings.subtitle_bold.on.to_string() == on);
+        wait_for(views, |v| v.settings.subtitle_color.value == color);
     }
 }
