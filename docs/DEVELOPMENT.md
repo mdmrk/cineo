@@ -651,7 +651,7 @@ checks, and `publish` waits for both:
   when `ubuntu-latest` moved to it, and need glibc 2.43. It also fails if
   the binary links anything but the C runtime and the six libraries of
   ADR-0048
-  (`check_linked` in `scripts/common.sh`).
+  (`check_linked`).
 - `build` builds `cineo-desktop` for Linux x86_64 and Windows x86_64 at the
   `x86-64-v2` level, and one universal
   macOS binary for `aarch64-apple-darwin` and `x86_64-apple-darwin`, its

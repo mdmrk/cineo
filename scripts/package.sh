@@ -21,6 +21,26 @@ check_glibc() {
     die "$1 needs glibc $needed, above the $linux_glibc_max that Linux releases support"
 }
 
+check_linked() {
+  local dynamic lib
+  dynamic=$(readelf -dW "$1") || die "readelf cannot read $1"
+  for lib in $(sed -n 's/.*(NEEDED).*\[\(.*\)\]$/\1/p' <<<"$dynamic"); do
+    case $lib in
+      libc.so.6 | libm.so.6 | libgcc_s.so.1 | ld-linux-x86-64.so.2) ;;
+      libpulse.so.0 | libasound.so.2 | libEGL.so.1 | libva.so.2 | libva-drm.so.2 | libfontconfig.so.1) ;;
+      *) die "$1 links $lib, which Linux releases must not need" ;;
+    esac
+  done
+}
+
+crate_dir() {
+  local manifest
+  manifest=$(cargo metadata --format-version 1 --locked |
+    jq -r --arg name "$1" 'first(.packages[] | select(.name == $name) | .manifest_path)')
+  [[ -n $manifest ]] || die "cargo metadata has no crate $1"
+  dirname "$manifest"
+}
+
 licenses() {
   cp LICENSE "$1/cineo-MIT.txt"
   cp crates/cineo-desktop/assets/fonts/*-OFL.txt "$(crate_dir iconflow)/THIRD_PARTY_LICENSES_FONTS.md" "$1/"
