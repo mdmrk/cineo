@@ -24,7 +24,7 @@ impl Resume {
     }
 }
 
-pub fn prefetch_offsets(len: u64, piece_len: u64, resume: Option<Resume>) -> Vec<u64> {
+pub fn prefetch_offsets(len: u64, resume: Option<Resume>) -> Vec<u64> {
     let Some(last) = len.checked_sub(1) else {
         return Vec::new();
     };
@@ -32,11 +32,10 @@ pub fn prefetch_offsets(len: u64, piece_len: u64, resume: Option<Resume>) -> Vec
     if let Some(resume) = resume {
         let at = u128::from(len) * u128::from(resume.at_ms) / u128::from(resume.duration_ms);
         let at = u64::try_from(at).unwrap_or(last).min(last);
-        offsets.push(at);
-        offsets.push(at.saturating_add(piece_len).min(last));
+        if at != last {
+            offsets.push(at);
+        }
     }
-    offsets.sort_unstable();
-    offsets.dedup();
     offsets
 }
 
@@ -274,17 +273,14 @@ mod tests {
     }
 
     #[test]
-    fn the_end_and_the_estimated_resume_point_are_fetched_ahead() {
-        assert_eq!(prefetch_offsets(1000, 100, None), vec![999]);
+    fn the_end_and_then_the_estimated_resume_point_are_fetched_ahead() {
+        assert_eq!(prefetch_offsets(1000, None), vec![999]);
         assert_eq!(
-            prefetch_offsets(1000, 100, Resume::new(250, 1000)),
-            vec![250, 350, 999]
+            prefetch_offsets(1000, Resume::new(250, 1000)),
+            vec![999, 250]
         );
-        assert_eq!(
-            prefetch_offsets(1000, 100, Resume::new(950, 1000)),
-            vec![950, 999]
-        );
-        assert!(prefetch_offsets(0, 100, Resume::new(1, 2)).is_empty());
+        assert_eq!(prefetch_offsets(1000, Resume::new(9999, 10_000)), vec![999]);
+        assert!(prefetch_offsets(0, Resume::new(1, 2)).is_empty());
     }
 
     #[test]

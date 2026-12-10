@@ -139,4 +139,4 @@ debug-assertions = false
 strip = "symbols"
 
 [patch.crates-io]
-librqbit = { git = "https://github.com/mdmrk/rqbit", rev = "61df00c5a02f1fb83926204290150de67b839fc4" }
+librqbit = { git = "https://github.com/mdmrk/rqbit", rev = "fb5c11db65825d46f4e744d871db5254c7edde9e" }

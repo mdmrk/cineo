@@ -339,7 +339,7 @@ impl Engine {
             &torrent,
             index,
             pieces,
-            prefetch_offsets(len, piece_len, request.resume),
+            prefetch_offsets(len, request.resume),
         );
         if let Ok(mut current) = self.ctx.current.write() {
             *current = Some(Arc::new(Served {
@@ -433,39 +433,48 @@ impl Engine {
             .lock()
             .unwrap_or_else(PoisonError::into_inner);
         let mut seen = HashSet::from([pieces.of(0)]);
-        for offset in offsets {
-            let piece = pieces.of(offset);
-            if !seen.insert(piece) {
-                continue;
-            }
-            debug!(offset, piece, "prefetching a piece");
-            let torrent = Arc::clone(torrent);
-            let task = tokio::spawn(async move {
-                let started = Instant::now();
-                let mut stream = match torrent.stream(file).await {
+        let targets: Vec<(u64, u64)> = offsets
+            .into_iter()
+            .map(|offset| (offset, pieces.of(offset)))
+            .filter(|(_, piece)| seen.insert(*piece))
+            .collect();
+        if targets.is_empty() {
+            return;
+        }
+        let torrent = Arc::clone(torrent);
+        let task = tokio::spawn(async move {
+            let started = Instant::now();
+            let mut readers = tokio::task::JoinSet::new();
+            for (offset, piece) in targets {
+                debug!(offset, piece, "prefetching a piece");
+                let mut stream = match Arc::clone(&torrent).stream_in_background(file).await {
                     Ok(stream) => stream,
                     Err(err) => {
                         debug!(error = %format!("{err:#}"), "prefetch stream failed");
-                        return;
+                        continue;
                     }
                 };
                 if let Err(err) = stream.seek(std::io::SeekFrom::Start(offset)).await {
                     debug!(%err, "prefetch seek failed");
-                    return;
+                    continue;
                 }
-                let mut byte = [0u8; 1];
-                match stream.read(&mut byte).await {
-                    Ok(_) => debug!(piece, ms = elapsed_ms(started), "prefetched piece ready"),
-                    Err(err) => {
-                        debug!(%err, "prefetch read failed");
-                        return;
+                readers.spawn(async move {
+                    let mut byte = [0u8; 1];
+                    match stream.read(&mut byte).await {
+                        Ok(_) => debug!(piece, ms = elapsed_ms(started), "prefetched piece ready"),
+                        Err(err) => {
+                            debug!(%err, "prefetch read failed");
+                            return;
+                        }
                     }
-                }
-                std::future::pending::<()>().await;
-                drop(stream);
-            });
-            tasks.push(task.abort_handle());
-        }
+                    std::future::pending::<()>().await;
+                    drop(stream);
+                });
+            }
+            std::future::pending::<()>().await;
+            drop(readers);
+        });
+        tasks.push(task.abort_handle());
     }
 
     fn stop_prefetch(&self) {

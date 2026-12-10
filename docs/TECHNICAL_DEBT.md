@@ -354,7 +354,8 @@ Format:
 - Where: `crates/librqbit/src/piece_tracker.rs` and
   `torrent_state/live/mod.rs` in our librqbit fork
   ([commit be52c57a](https://github.com/mdmrk/rqbit/commit/be52c57a0d6c85d6d35467a2c8d5d60f66924aea), ADR-0016;
-  [commit 61df00c5](https://github.com/mdmrk/rqbit/commit/61df00c5a02f1fb83926204290150de67b839fc4), ADR-0051)
+  [commit 61df00c5](https://github.com/mdmrk/rqbit/commit/61df00c5a02f1fb83926204290150de67b839fc4) and
+  [fb5c11db](https://github.com/mdmrk/rqbit/commit/fb5c11db65825d46f4e744d871db5254c7edde9e), ADR-0051)
 - Gap: up to three peers download each of the next four pieces a stream
   needs, and any number the piece a stream waits for. Peers ask for
   different chunks until each missing chunk is asked for; after that a
@@ -381,7 +382,8 @@ Format:
   piece is fetched even for files mpv does not read at their end.
 - Why: the byte of a time is only known from the file's index, which mpv
   reads after the start of the file arrives.
-- Instead: the estimated piece and the one after it are fetched.
+- Instead: the estimated piece is fetched; a wrong guess is downloaded
+  for nothing and the right piece waits like before.
 - Exit: read the container index in the engine, or ask mpv for the byte
   of the seek before it reads it.
 
