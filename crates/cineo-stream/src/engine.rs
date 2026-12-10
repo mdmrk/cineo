@@ -20,7 +20,7 @@ use tracing::{debug, info, warn};
 use url::Url;
 
 use crate::memory::MemoryStorageFactory;
-use crate::server::{self, Ctx, Served};
+use crate::server::{self, Ctx, Pieces, Served};
 use crate::storage::{CacheStorageFactory, torrent_dir};
 use crate::{blocklist, cache, socks};
 
@@ -298,21 +298,29 @@ impl Engine {
             .map_err(add_failed)?;
         info!(info_hash = %hash, ms = elapsed_ms(opened), "torrent initialized");
 
-        let mut files: Vec<(String, u64)> = torrent
+        let (mut files, piece_len): (Vec<(String, u64, u64)>, u64) = torrent
             .with_metadata(|m| {
-                m.file_infos
+                let files = m
+                    .file_infos
                     .iter()
-                    .map(|f| (f.relative_filename.to_string_lossy().into_owned(), f.len))
-                    .collect()
+                    .map(|f| {
+                        (
+                            f.relative_filename.to_string_lossy().into_owned(),
+                            f.len,
+                            f.offset_in_torrent,
+                        )
+                    })
+                    .collect();
+                (files, u64::from(m.lengths().default_piece_length()))
             })
             .map_err(add_failed)?;
         let views: Vec<TorrentFile<'_>> = files
             .iter()
-            .map(|(path, len)| TorrentFile { path, len: *len })
+            .map(|(path, len, _)| TorrentFile { path, len: *len })
             .collect();
         let index = choose_file(&views, request.file_idx, request.filename.as_deref())
             .ok_or(StreamError::NoFiles)?;
-        let (name, len) = files.swap_remove(index);
+        let (name, len, offset) = files.swap_remove(index);
 
         self.session
             .update_only_files(&torrent, &HashSet::from([index]))
@@ -327,6 +335,7 @@ impl Engine {
                 info_hash: hash.clone(),
                 file: index,
                 len,
+                pieces: Pieces { offset, piece_len },
                 name,
                 torrent,
                 opened,
@@ -337,6 +346,8 @@ impl Engine {
             info_hash = %hash,
             file = index,
             bytes = len,
+            piece_bytes = piece_len,
+            first_piece = offset / piece_len.max(1),
             ms = elapsed_ms(opened),
             "serving a torrent"
         );

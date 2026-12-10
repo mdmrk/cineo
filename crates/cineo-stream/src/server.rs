@@ -28,11 +28,24 @@ type Body = BoxBody<Bytes, std::io::Error>;
 pub(crate) struct Served {
     pub(crate) info_hash: String,
     pub(crate) file: usize,
+    pub(crate) pieces: Pieces,
     pub(crate) len: u64,
     pub(crate) name: String,
     pub(crate) torrent: Arc<ManagedTorrent>,
     pub(crate) opened: Instant,
     pub(crate) first_bytes: Once,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Pieces {
+    pub(crate) offset: u64,
+    pub(crate) piece_len: u64,
+}
+
+impl Pieces {
+    pub(crate) fn of(self, at: u64) -> u64 {
+        (self.offset + at) / self.piece_len.max(1)
+    }
 }
 
 impl Served {
@@ -165,6 +178,17 @@ async fn handle(ctx: &Ctx, req: Request<Incoming>) -> Response<Body> {
         }
     };
     let length = if served.len == 0 { 0 } else { end - start + 1 };
+    debug!(
+        from = start,
+        to = end,
+        file_bytes = served.len,
+        percent = start.saturating_mul(100) / served.len.max(1),
+        first_piece = served.pieces.of(start),
+        last_piece = served.pieces.of(end),
+        head = req.method() == Method::HEAD,
+        "player range requested"
+    );
+    let requested = Instant::now();
 
     let body = if req.method() == Method::HEAD || length == 0 {
         empty_body()
@@ -177,9 +201,18 @@ async fn handle(ctx: &Ctx, req: Request<Incoming>) -> Response<Body> {
                 }
                 let reader = stream.take(length);
                 let sent = Arc::clone(&served);
+                let mut waiting = Some(requested);
                 StreamBody::new(
                     ReaderStream::with_capacity(reader, CHUNK).map_ok(move |bytes| {
                         sent.sent_bytes();
+                        if let Some(requested) = waiting.take() {
+                            debug!(
+                                from = start,
+                                piece = sent.pieces.of(start),
+                                ms = elapsed_ms(requested),
+                                "player range first bytes"
+                            );
+                        }
                         Frame::data(bytes)
                     }),
                 )
@@ -212,6 +245,25 @@ async fn handle(ctx: &Ctx, req: Request<Incoming>) -> Response<Body> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_file_position_maps_to_its_torrent_piece() {
+        let pieces = Pieces {
+            offset: 10,
+            piece_len: 4,
+        };
+        assert_eq!(pieces.of(0), 2);
+        assert_eq!(pieces.of(1), 2);
+        assert_eq!(pieces.of(2), 3);
+        assert_eq!(
+            Pieces {
+                offset: 7,
+                piece_len: 0
+            }
+            .of(3),
+            10
+        );
+    }
 
     #[tokio::test]
     async fn an_accept_error_pauses_before_the_next_try() {

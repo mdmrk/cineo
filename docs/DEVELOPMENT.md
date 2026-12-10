@@ -333,7 +333,10 @@ with tokens, or headers from `proxyHeaders`. Log the origin and path instead.
   …) are listed but refused with a notice naming the source kind.
 - Logs: `RUST_LOG=cineo_net=debug` shows each `addon_request` span with its
   resource path; `RUST_LOG=cineo_stream=debug` shows player connections and
-  proxy handshakes of the torrent engine.
+  proxy handshakes of the torrent engine, and for every range the player
+  asks for its byte span, its first and last torrent piece and how long the
+  first bytes took (`player range requested`, `player range first bytes`).
+  `serving a torrent` names the piece size and the file's first piece.
 
 #### Playback failures
 
