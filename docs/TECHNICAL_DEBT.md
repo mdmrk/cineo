@@ -351,19 +351,38 @@ Format:
   adjust.
 
 ### Streaming engine: shared urgent pieces waste some bandwidth and blame
-- Where: `crates/librqbit/src/piece_tracker.rs` in our librqbit fork
-  ([commit be52c57a](https://github.com/mdmrk/rqbit/commit/be52c57a0d6c85d6d35467a2c8d5d60f66924aea), ADR-0016)
+- Where: `crates/librqbit/src/piece_tracker.rs` and
+  `torrent_state/live/mod.rs` in our librqbit fork
+  ([commit be52c57a](https://github.com/mdmrk/rqbit/commit/be52c57a0d6c85d6d35467a2c8d5d60f66924aea), ADR-0016;
+  [commit 61df00c5](https://github.com/mdmrk/rqbit/commit/61df00c5a02f1fb83926204290150de67b839fc4), ADR-0051)
 - Gap: up to three peers download each of the next four pieces a stream
-  needs. When one finishes, the others are not sent BitTorrent `cancel`
-  messages, so their chunks still arrive and are dropped. If a shared
-  piece fails its hash check, the peer that completed it is disconnected,
-  though a helper may have sent the bad chunk (INFERRED from the code).
+  needs, and any number the piece a stream waits for. Peers ask for
+  different chunks until each missing chunk is asked for; after that a
+  peer may ask again for one another peer asked for, and both arrive.
+  When a piece completes, the other peers are not sent BitTorrent
+  `cancel` messages, so their chunks still arrive and are dropped. If a
+  shared piece fails its hash check, the peer that completed it is
+  disconnected, though a helper may have sent the bad chunk (INFERRED
+  from the code). How much is wasted with a real swarm is UNKNOWN.
 - Why: upstream librqbit sends no cancellations when a piece completes
   either; tracking which peer wrote each chunk is a larger change.
-- Instead: the waste is bounded (four pieces, two helpers each); a failed
-  piece is downloaded again.
+- Instead: duplicates only start once every missing chunk is asked for,
+  and each peer asks for a chunk at most once; a failed piece is
+  downloaded again.
 - Exit: send `cancel` to helpers on completion; remember the writer of
   each chunk of a shared piece.
+
+### Streaming engine: the start waits for pieces one after another
+- Where: [engine.rs](../crates/cineo-stream/src/engine.rs) (`open`)
+- Gap: mpv reads the start of a file, then often its end (Matroska Cues,
+  MP4 `moov`) and then the resume point, and each read waits for its
+  piece before the next is asked for. With 16 MiB pieces one start took
+  56 s, 46 s and about 63 s for these three (2026-12-10, before
+  ADR-0051).
+- Why: the engine only asks for what a stream reads.
+- Instead: ADR-0051 puts every peer on the piece being waited for.
+- Exit: ask for the last piece and the piece at the resume point when a
+  torrent opens.
 
 ### Streaming engine: ringbuf advisory ignored
 - Where: `librqbit-utp` 0.7.0 → `ringbuf` 0.4.8; `.config/deny.toml`

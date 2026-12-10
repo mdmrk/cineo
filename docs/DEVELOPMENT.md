@@ -518,7 +518,7 @@ current version when adding one.
 | `qrcode` (no default features) | 0.15.0 | Makes the sync QR code in Settings → Sync; the `image`, `svg` and `pic` features are off (desktop, android, ADR-0043) | MIT OR Apache-2.0 |
 | `fast_image_resize` (default features)                                                 | 6.2.0                                                                                                                                  | SIMD downscaling of posters and backdrops (desktop)                                                                                             | MIT/Apache                           |
 | `egui_kittest` (dev, no default features)                                              | 0.38.0 (ADR-0046)                                                                                                                                 | Headless UI tests via AccessKit (desktop)                                                                                                       | MIT/Apache                           |
-| `librqbit` (`rust-tls`, `disable-upload`, no default features)                         | 9.1.0 + our patch, pinned to commit `984d0a4f` of the [fork](https://github.com/mdmrk/rqbit)'s `main` (upstream `main` merged with `feat/stream-window`) | BitTorrent session (stream, ADR-0012)                                                                                                           | Apache-2.0                           |
+| `librqbit` (`rust-tls`, `disable-upload`, no default features)                         | 9.1.0 + our patch, pinned to commit `61df00c5` of the [fork](https://github.com/mdmrk/rqbit)'s `main` (upstream `main` merged with `feat/stream-window`) | BitTorrent session (stream, ADR-0012)                                                                                                           | Apache-2.0                           |
 | `zbus` (`async-io`; no default features; Linux only)                      | 5.19.0, the version `accesskit_unix` uses; `mpris-server` brings zbus 6 beside it (ADR-0046)                                              | Keeps the screen awake during playback over the session D-Bus (desktop)                                                                         | MIT                                  |
 | `fastframe-now-playing` (git, tag; not on crates.io)                                   | v0.20.0 (ADR-0047) | Media keys and the desktop's media controls: MPRIS through `mpris-server` 0.11.0 on Linux, SMTC through `souvlaki` 0.9.3 on Windows, Now Playing through it on macOS (desktop, ADR-0031, ADR-0035) | MIT (`mpris-server`: MPL-2.0)        |
 | `fastframe-instance` (git, tag; not on crates.io) | v0.20.0 (ADR-0047) | Hands a link from a new launch to the running window (desktop, ADR-0032) | MIT |
@@ -585,7 +585,10 @@ the blocklist before metadata is asked for (ADR-0026). Since 2026-11-15
 (`8981a054`, with upstream up to 2026-11-12) they also give up, after a
 seek, the in-flight pieces no stream wants and cancel their requests, and
 take a chunk out of the upload queue when its peer sends `cancel`. Since
-2026-11-19 (`984d0a4f`) closing a stream gives them up too. To
+2026-11-19 (`984d0a4f`) closing a stream gives them up too. Since
+2026-12-10 (`61df00c5`, ADR-0051) every peer that has the piece a stream
+waits for joins it, leaving its own piece parked, and peers on one piece
+ask for different chunks. To
 update: merge
 upstream `main` into the fork's `main`, push, set `rev` to the new commit
 and run `scripts/check.sh`. Dropping the fork once upstream releases the
