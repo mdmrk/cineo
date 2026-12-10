@@ -54,12 +54,15 @@ Option 2, in the fork (commit `61df00c5` on `main`):
 
 Option 3, in Cineo, on top:
 
-- When a torrent opens, `cineo-stream` opens a stream of its own at the
-  file's last byte and, when playback resumes, at the resume point and one
-  piece after it, and reads one byte from each. Their reads wait like the
-  player's, so their pieces get the swarm at the same time as the start of
-  the file. The resume point is estimated from the saved position and
-  duration as a share of the file size (`prefetch_offsets`); `Resume` in
+- When a torrent opens, `cineo-stream` opens background streams of its
+  own (`stream_in_background`, fork commit `fb5c11db`), first at the
+  file's last byte and then, when playback resumes, at the resume point,
+  and reads one byte from each. Their reads wait like the player's, so
+  their pieces get the swarm while the start of the file comes. Pieces the
+  player waits for go first; background streams follow in the order they
+  were opened, since mpv reads the end of a Matroska file before it seeks.
+  The resume point is estimated from the saved position and duration as a
+  share of the file size (`prefetch_offsets`); `Resume` in
   `TorrentRequest` carries them. The streams stay open until the torrent
   stops, so their pieces stay in the window.
 
@@ -73,16 +76,18 @@ Option 3, in Cineo, on top:
 - A parked piece can still be stolen by the slow-peer rule; its downloaded
   chunks stay.
 - A file that mpv does not read at its end (an MP4 with `moov` first)
-  costs one piece downloaded for nothing; a resume estimate off by more
-  than a piece costs two (INFERRED: the measured file reached its resume
-  cluster about 8 MB after the estimate).
+  costs one piece downloaded for nothing. A resume estimate in the wrong
+  piece costs one, and the wait for the right one is not overlapped
+  (INFERRED: in three starts of the measured file mpv's seek fell in the
+  estimated piece or the next).
 - Core tests: `a_resume_point_needs_a_position_inside_a_known_duration`,
-  `the_end_and_the_estimated_resume_point_are_fetched_ahead`,
+  `the_end_and_then_the_estimated_resume_point_are_fetched_ahead`,
   `a_torrent_resumed_where_it_was_left_names_its_resume_point`.
 - The fork's tests: `peers_on_one_piece_ask_for_different_chunks_until_none_is_left`,
   `a_blocked_piece_takes_helpers_past_the_urgent_limit_while_chunks_are_free`,
   `a_peer_helps_only_with_blocked_pieces_it_has_and_does_not_download`,
-  `a_dead_or_robbed_peer_gives_its_chunks_back`.
+  `a_dead_or_robbed_peer_gives_its_chunks_back`,
+  `blocked_pieces_come_in_stream_order_with_background_streams_last`.
 
 ## Rejected alternatives
 - Option 1: does not reach the peers busy with other pieces, which were
@@ -92,3 +97,7 @@ Option 3, in Cineo, on top:
 - Measured with option 2 only (VERIFIED 2026-12-10, same episode and
   resume point): 38.8 s, 11.7 s and 13.9 s, 64.5 s to the first frame
   instead of 165 s; the three waits still followed one another.
+- Measured with option 3 too, before background streams went last and
+  with two resume pieces (VERIFIED 2026-12-10): the start in 5.9 s, the
+  resume piece ready before mpv asked, the last piece after 32 s because
+  blocked pieces went by piece number; 32 s to the first frame.
