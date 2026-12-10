@@ -30,7 +30,7 @@ old one *Superseded by NNNN*.
 | [0012](0012-torrent-engine-librqbit.md) | Torrent engine: librqbit; BitTorrent traffic outside `cineo-net` | Accepted (cache and unpatched librqbit: superseded by 0015; incoming connections and peer proxy: amended by 0026) |
 | [0013](0013-local-agent-tooling.md) | Agent tool configuration is local; the repo keeps AGENTS.md and docs | Accepted |
 | [0014](0014-embedded-libmpv-player.md) | Embedded playback with libmpv, loaded at runtime | Accepted (Windows bundling: superseded by 0022, restored by 0027; commands from the phone: amended by 0044) |
-| [0015](0015-no-torrent-cache-and-patched-librqbit.md) | No torrent cache; a vendored, patched librqbit | Accepted (vendoring: superseded by 0016; in-memory option: 0019; disk layout: superseded by 0020) |
+| [0015](0015-no-torrent-cache-and-patched-librqbit.md) | No torrent cache; a vendored, patched librqbit | Accepted (vendoring: superseded by 0016; in-memory option: 0019; disk layout: superseded by 0020; helpers of the piece a stream waits for: amended by 0051) |
 | [0016](0016-librqbit-from-a-fork.md) | librqbit from the owner's fork instead of a vendored copy | Accepted |
 | [0017](0017-localization-with-fluent.md) | Localization: Fluent catalogs in the desktop shell; core reports typed messages | Accepted (Fluent: superseded by 0021) |
 | [0018](0018-deep-links-single-instance-and-scheme-registration.md) | Deep links: typed routes in core, single-instance handover, opt-in scheme registration | Accepted (Windows and macOS: superseded by 0022) |
@@ -66,6 +66,7 @@ old one *Superseded by NNNN*.
 | [0048](0048-static-libmpv-on-linux.md) | libmpv linked statically into the Linux release | Accepted |
 | [0049](0049-android-tv.md) | Android TV and Google TV in the same APK | Accepted |
 | [0050](0050-android-arm32.md) | Android for 32-bit ARM | Accepted |
+| [0051](0051-every-peer-on-the-piece-a-stream-waits-for.md) | Every peer on the piece a stream waits for | Accepted |
 
 ## What we took from the reference projects
 

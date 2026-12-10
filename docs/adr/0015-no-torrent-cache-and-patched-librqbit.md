@@ -1,6 +1,6 @@
 # 0015. No torrent cache; a vendored, patched librqbit
 
-- Status: Accepted (vendoring librqbit: superseded by 0016)
+- Status: Accepted (vendoring librqbit: superseded by 0016; helpers of the piece a stream waits for: amended by 0051)
 - Date: 2026-10-07
 
 ## Context
