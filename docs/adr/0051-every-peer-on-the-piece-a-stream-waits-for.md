@@ -30,8 +30,8 @@ helpers ask for the chunks from the end, so the second repeats the first.
    joins, peers on one piece ask for different chunks, and a peer leaves
    its own piece for a while to help.**
 3. Ask for the first and last pieces and the resume point when a torrent
-   opens. Overlaps the waits but does not shorten them; kept for a later
-   change.
+   opens. Overlaps the waits but does not shorten them alone; added on top
+   of option 2 (below).
 
 ## Decision
 Option 2, in the fork (commit `61df00c5` on `main`):
@@ -52,6 +52,17 @@ Option 2, in the fork (commit `61df00c5` on `main`):
   asked for itself (endgame). A dead peer's or robbed owner's requests no
   longer count.
 
+Option 3, in Cineo, on top:
+
+- When a torrent opens, `cineo-stream` opens a stream of its own at the
+  file's last byte and, when playback resumes, at the resume point and one
+  piece after it, and reads one byte from each. Their reads wait like the
+  player's, so their pieces get the swarm at the same time as the start of
+  the file. The resume point is estimated from the saved position and
+  duration as a share of the file size (`prefetch_offsets`); `Resume` in
+  `TorrentRequest` carries them. The streams stay open until the torrent
+  stops, so their pieces stay in the window.
+
 ## Consequences
 - The wait for one piece is bounded by the swarm's total speed instead of
   three peers' (INFERRED; to be measured with the same episode and the
@@ -61,6 +72,13 @@ Option 2, in the fork (commit `61df00c5` on `main`):
   (TECHNICAL_DEBT.md, "shared urgent pieces").
 - A parked piece can still be stolen by the slow-peer rule; its downloaded
   chunks stay.
+- A file that mpv does not read at its end (an MP4 with `moov` first)
+  costs one piece downloaded for nothing; a resume estimate off by more
+  than a piece costs two (INFERRED: the measured file reached its resume
+  cluster about 8 MB after the estimate).
+- Core tests: `a_resume_point_needs_a_position_inside_a_known_duration`,
+  `the_end_and_the_estimated_resume_point_are_fetched_ahead`,
+  `a_torrent_resumed_where_it_was_left_names_its_resume_point`.
 - The fork's tests: `peers_on_one_piece_ask_for_different_chunks_until_none_is_left`,
   `a_blocked_piece_takes_helpers_past_the_urgent_limit_while_chunks_are_free`,
   `a_peer_helps_only_with_blocked_pieces_it_has_and_does_not_download`,
@@ -71,3 +89,6 @@ Option 2, in the fork (commit `61df00c5` on `main`):
   most of them in the measured start.
 - Option 3 alone: the three waits would overlap but each would stay about a
   minute with these pieces.
+- Measured with option 2 only (VERIFIED 2026-12-10, same episode and
+  resume point): 38.8 s, 11.7 s and 13.9 s, 64.5 s to the first frame
+  instead of 165 s; the three waits still followed one another.
