@@ -183,7 +183,9 @@ The full evidence for the rows above whose notes do not fit in the table.
   ([ADDON_PROTOCOL.md](ADDON_PROTOCOL.md#streams);
   `the_next_video_skips_specials_and_unreleased_episodes`,
   `an_ended_episode_plays_the_next_one_from_the_same_binge_group`,
-  `without_binge_watching_a_finished_episode_moves_continue_watching_on`).
+  `without_binge_watching_a_finished_episode_moves_continue_watching_on`,
+  `a_resumed_episode_falls_back_to_the_next_meta_addon_to_move_continue_watching_on`,
+  `a_finished_episode_stopped_before_its_meta_came_moves_continue_watching_on`).
 - A stream that ends before the video counts as watched does not start the
   next one and keeps its position
   (`a_stream_that_ends_early_does_not_binge_into_the_next_episode`).

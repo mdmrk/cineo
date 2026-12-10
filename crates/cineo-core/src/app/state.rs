@@ -199,6 +199,7 @@ pub struct Playing {
     pub binge_group: Option<String>,
     pub meta: Option<Meta>,
     pub meta_request: Option<(TransportUrl, ResourcePath)>,
+    pub meta_fallbacks: Vec<(TransportUrl, ResourcePath)>,
     pub next: Option<NextVideo>,
     pub next_checked: bool,
 }

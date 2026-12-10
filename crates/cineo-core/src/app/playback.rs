@@ -245,6 +245,7 @@ fn start_stream(
         binge_group,
         meta,
         meta_request: None,
+        meta_fallbacks: Vec::new(),
         next: None,
         next_checked: false,
     });
@@ -342,9 +343,8 @@ pub(super) fn play_sent(state: &mut State, sent: SentPlay) -> Vec<Effect> {
     }
     preview.logo = saved.logo;
     preview.background = saved.background;
-    let meta_request = plan::meta_candidates(&state.addons, &content_type, &meta_id)
-        .into_iter()
-        .next();
+    let mut meta_fallbacks = plan::meta_candidates(&state.addons, &content_type, &meta_id);
+    let meta_request = (!meta_fallbacks.is_empty()).then(|| meta_fallbacks.remove(0));
     let start = Start {
         title: Some(saved.title),
         content_type,
@@ -359,6 +359,7 @@ pub(super) fn play_sent(state: &mut State, sent: SentPlay) -> Vec<Effect> {
     let mut effects = start_stream(state, start, url, torrent);
     if let Some(playing) = state.playing.as_mut() {
         playing.meta_request.clone_from(&meta_request);
+        playing.meta_fallbacks = meta_fallbacks;
     }
     effects.extend(meta_request.map(|(addon, path)| Effect::FetchMeta { addon, path }));
     effects
@@ -385,9 +386,8 @@ pub(super) fn resume(state: &mut State, meta_id: &str) -> Vec<Effect> {
         &saved.stream,
         &video_id,
     );
-    let meta_request = plan::meta_candidates(&state.addons, &item.content_type, &item.id)
-        .into_iter()
-        .next();
+    let mut meta_fallbacks = plan::meta_candidates(&state.addons, &item.content_type, &item.id);
+    let meta_request = (!meta_fallbacks.is_empty()).then(|| meta_fallbacks.remove(0));
     let request = PlayRequest {
         url,
         title: saved.title,
@@ -413,6 +413,7 @@ pub(super) fn resume(state: &mut State, meta_id: &str) -> Vec<Effect> {
         binge_group: saved.stream.binge_group,
         meta: None,
         meta_request: meta_request.clone(),
+        meta_fallbacks,
         next: None,
         next_checked: false,
     });
@@ -515,7 +516,6 @@ pub(super) fn ended_early(state: &State) -> bool {
 }
 
 fn advance_to_next(state: &mut State, playing: &Playing) -> Option<Effect> {
-    let next = playing.next.as_ref()?;
     let watched_at = state.settings.watched_at;
     let item = state.library.iter_mut().find(|i| {
         i.id == playing.meta_id
@@ -524,21 +524,29 @@ fn advance_to_next(state: &mut State, playing: &Playing) -> Option<Effect> {
             && i.is_finished(watched_at)
     })?;
     let meta = playing.meta.as_ref();
+    let (next_id, next_stream) = match &playing.next {
+        Some(next) => (next.video.id.clone(), next.stream.clone()),
+        None => (
+            meta?
+                .next_video(&playing.video_id, item.updated_ms)?
+                .id
+                .clone(),
+            None,
+        ),
+    };
     let preview = meta.map(|m| &m.preview);
-    item.stream = next
-        .stream
-        .clone()
+    item.stream = next_stream
         .filter(|s| s.source.is_playable())
         .map(|stream| {
             Box::new(SavedStream {
                 addon: playing.addon.clone(),
-                title: video_title(&item.name, preview, meta, &next.video.id),
+                title: video_title(&item.name, preview, meta, &next_id),
                 logo: preview.and_then(|p| p.logo.clone()),
                 background: preview.and_then(|p| p.background.clone()),
                 stream,
             })
         });
-    item.video_id.clone_from(&next.video.id);
+    item.video_id = next_id;
     item.time_offset_ms = 1;
     item.duration_ms = 0;
     Some(Effect::SaveLibraryItem(item.clone()))

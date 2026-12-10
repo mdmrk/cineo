@@ -226,6 +226,11 @@ Binge-watching (`behaviorHints.bingeGroup`):
   `models/player.rs` `item_state_update`, `advance_to_video`). Cineo uses its
   "Count as watched at" setting instead of the reference 90 %
   (`without_binge_watching_a_finished_episode_moves_continue_watching_on`).
+  A video resumed from Continue Watching asks the meta addons in order
+  until one answers, and a video stopped before its meta arrived still
+  moves on once it does
+  (`a_resumed_episode_falls_back_to_the_next_meta_addon_to_move_continue_watching_on`,
+  `a_finished_episode_stopped_before_its_meta_came_moves_continue_watching_on`).
 
 ## Doc vs reference differences
 

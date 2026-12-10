@@ -435,6 +435,88 @@ fn without_binge_watching_a_finished_episode_moves_continue_watching_on() {
     assert_eq!(videos, ["tt0000010:1:2"]);
 }
 
+fn series_resumed(state: &mut State) -> (TransportUrl, ResourcePath) {
+    update(state, episode_progress(500_000));
+    update(state, Action::PlaybackStopped);
+    update(state, Action::CloseDetail);
+    let effects = update(state, Action::Resume("tt0000010".into()));
+    let fetches: Vec<_> = effects
+        .iter()
+        .filter_map(|e| match e {
+            Effect::FetchMeta { addon, path } => Some((addon.clone(), path.clone())),
+            _ => None,
+        })
+        .collect();
+    let [request] = fetches.as_slice() else {
+        panic!("{effects:?}");
+    };
+    request.clone()
+}
+
+fn series_meta_loaded(state: &mut State, (addon, path): (TransportUrl, ResourcePath)) {
+    let meta = parse_meta_response(&fixture("basic/meta-series.json"))
+        .unwrap()
+        .value;
+    update(
+        state,
+        Action::MetaLoaded {
+            addon,
+            path,
+            result: Ok(Box::new(meta)),
+        },
+    );
+}
+
+fn continue_watching_videos(state: &State) -> Vec<&str> {
+    continue_watching(&state.library, WatchedAt::P92)
+        .iter()
+        .map(|i| i.video_id.as_str())
+        .collect()
+}
+
+#[test]
+fn a_resumed_episode_falls_back_to_the_next_meta_addon_to_move_continue_watching_on() {
+    const MIRROR: &str = "https://mirror.example/manifest.json";
+    let mut state = series_playing(false);
+    update(&mut state, Action::InstallAddon(MIRROR.into()));
+    update(
+        &mut state,
+        Action::ManifestLoaded {
+            transport: url(MIRROR),
+            result: Ok(manifest("basic/manifest.json")),
+            origin: ManifestOrigin::Install,
+        },
+    );
+    let (addon, path) = series_resumed(&mut state);
+    assert_eq!(addon, url(BASIC));
+    let effects = update(
+        &mut state,
+        Action::MetaLoaded {
+            addon,
+            path,
+            result: Err("HTTP 503".into()),
+        },
+    );
+    let [Effect::FetchMeta { addon, path }] = effects.as_slice() else {
+        panic!("{effects:?}");
+    };
+    assert_eq!(addon, &url(MIRROR));
+    series_meta_loaded(&mut state, (addon.clone(), path.clone()));
+    update(&mut state, episode_progress(990_000));
+    update(&mut state, Action::PlaybackStopped);
+    assert_eq!(continue_watching_videos(&state), ["tt0000010:1:2"]);
+}
+
+#[test]
+fn a_finished_episode_stopped_before_its_meta_came_moves_continue_watching_on() {
+    let mut state = series_playing(false);
+    let request = series_resumed(&mut state);
+    update(&mut state, episode_progress(990_000));
+    series_meta_loaded(&mut state, request);
+    update(&mut state, Action::PlaybackStopped);
+    assert_eq!(continue_watching_videos(&state), ["tt0000010:1:2"]);
+}
+
 #[test]
 fn an_addon_subtitle_is_named_by_its_label_or_else_its_addon() {
     let subtitles = parse_subtitles_response(

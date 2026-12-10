@@ -373,15 +373,21 @@ pub(super) fn meta_loaded(
     result: Result<Box<Meta>, String>,
 ) -> Vec<Effect> {
     let request = Some((addon.clone(), path.clone()));
+    let mut effects = Vec::new();
     if let Some(playing) = state.playing.as_mut().filter(|p| p.meta_request == request) {
         playing.meta_request = None;
         playing.meta = result.as_ref().ok().map(|m| (**m).clone());
+        if result.is_err() && !playing.meta_fallbacks.is_empty() {
+            let (addon, path) = playing.meta_fallbacks.remove(0);
+            playing.meta_request = Some((addon.clone(), path.clone()));
+            effects.push(Effect::FetchMeta { addon, path });
+        }
     }
     let Some(detail) = state.detail.as_mut() else {
-        return Vec::new();
+        return effects;
     };
     if detail.meta_request != request {
-        return Vec::new();
+        return effects;
     }
     match result {
         Ok(meta) => {
@@ -394,20 +400,19 @@ pub(super) fn meta_loaded(
             };
             detail.meta = Loadable::Ready(*meta);
             detail.meta_request = None;
-            match auto_video {
-                Some(video_id) => select_video(state, video_id),
-                None => Vec::new(),
+            if let Some(video_id) = auto_video {
+                effects.extend(select_video(state, video_id));
             }
         }
         Err(err) => match next_meta(detail) {
-            Some(effect) => vec![effect],
+            Some(effect) => effects.push(effect),
             None => {
                 detail.meta = Loadable::Failed(Problem::Request(err));
                 detail.meta_request = None;
-                Vec::new()
             }
         },
     }
+    effects
 }
 
 pub(super) fn select_video(state: &mut State, video_id: String) -> Vec<Effect> {
