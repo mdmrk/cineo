@@ -466,7 +466,9 @@ impl Player {
             }
         }
         core.initialize().map_err(fail)?;
-        core.request_log_messages("warn").map_err(fail)?;
+        let detailed = tracing::enabled!(target: "libmpv", tracing::Level::DEBUG);
+        core.request_log_messages(events::requested_log_level(detailed))
+            .map_err(fail)?;
         for (id, name, format) in OBSERVED {
             core.observe(id, name, format).map_err(fail)?;
         }

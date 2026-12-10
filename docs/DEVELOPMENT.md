@@ -282,7 +282,9 @@ subsystem logs and how to diagnose it.
   crates, `-vv` gives trace for everything. `RUST_LOG` overrides both, for
   example `RUST_LOG=cineo_net=trace`. libmpv's own messages use the target `libmpv`: its
   errors are always shown, its warnings (about the media, some on every
-  frame) only with `-v`. Each run also writes `<data dir>/cineo.log` and
+  frame) and its verbose `v` messages (demuxer opening, seeks, cache) only
+  with `-v`: libmpv is asked for `v` messages only when the target `libmpv`
+  is enabled at debug, and logs them at debug. Each run also writes `<data dir>/cineo.log` and
   keeps the run before it as `cineo.previous.log`. By default that file
   holds Cineo's warnings and other crates' errors only; `-v`, `-vv` and
   `RUST_LOG` widen it too. There is no diagnostics view

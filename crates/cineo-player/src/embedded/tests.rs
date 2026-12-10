@@ -5,8 +5,8 @@ use std::sync::mpsc as std_mpsc;
 use std::time::Duration;
 
 use super::events::{
-    apply_stat, parse_buffered_bitrate, parse_cached_ranges, parse_tracks, replace_shared,
-    without_url_details,
+    apply_stat, log_level, parse_buffered_bitrate, parse_cached_ranges, parse_tracks,
+    replace_shared, requested_log_level, without_url_details,
 };
 use super::ffi::Value;
 use super::*;
@@ -859,4 +859,16 @@ fn libmpv_log_lines_keep_only_the_origin_of_urls() {
         without_url_details("no address at all"),
         "no address at all"
     );
+}
+
+#[test]
+fn verbose_mpv_messages_are_debug_and_only_asked_for_when_wanted() {
+    assert_eq!(log_level("fatal"), tracing::Level::ERROR);
+    assert_eq!(log_level("error"), tracing::Level::ERROR);
+    assert_eq!(log_level("warn"), tracing::Level::INFO);
+    assert_eq!(log_level("info"), tracing::Level::INFO);
+    assert_eq!(log_level("v"), tracing::Level::DEBUG);
+    assert_eq!(log_level("debug"), tracing::Level::DEBUG);
+    assert_eq!(requested_log_level(false), "warn");
+    assert_eq!(requested_log_level(true), "v");
 }

@@ -144,8 +144,13 @@ pub(super) struct EventLoop {
 pub(super) fn log_level(mpv_level: &str) -> tracing::Level {
     match mpv_level {
         "fatal" | "error" => tracing::Level::ERROR,
+        "v" | "debug" | "trace" => tracing::Level::DEBUG,
         _ => tracing::Level::INFO,
     }
+}
+
+pub(super) fn requested_log_level(detailed: bool) -> &'static str {
+    if detailed { "v" } else { "warn" }
 }
 
 impl EventLoop {
@@ -160,10 +165,10 @@ impl EventLoop {
                     text,
                 } => {
                     let text = without_url_details(text.trim_end());
-                    if log_level(&level) == tracing::Level::ERROR {
-                        error!(target: "libmpv", "[{prefix}] {text}");
-                    } else {
-                        info!(target: "libmpv", "[{prefix}] {text}");
+                    match log_level(&level) {
+                        tracing::Level::ERROR => error!(target: "libmpv", "[{prefix}] {text}"),
+                        tracing::Level::DEBUG => debug!(target: "libmpv", "[{prefix}] {text}"),
+                        _ => info!(target: "libmpv", "[{prefix}] {text}"),
                     }
                     None
                 }

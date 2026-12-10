@@ -13,7 +13,7 @@ use tracing_subscriber::{EnvFilter, Layer, fmt};
 const LOG: &str = "cineo.log";
 const PREVIOUS_LOG: &str = "cineo.previous.log";
 
-const VERBOSE: &str = "cineo_desktop=debug,cineo_core=debug,cineo_net=debug,cineo_player=debug,cineo_store=debug,cineo_stream=debug,info";
+const VERBOSE: &str = "cineo_desktop=debug,cineo_core=debug,cineo_net=debug,cineo_player=debug,cineo_store=debug,cineo_stream=debug,libmpv=debug,info";
 const QUIET_FILE: &str = "error,cineo_desktop=warn,cineo_core=warn,cineo_net=warn,cineo_player=warn,cineo_store=warn,cineo_stream=warn";
 
 pub fn init(verbose: u8, data_dir: Option<&Path>) {
