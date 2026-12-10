@@ -26,6 +26,7 @@ fn the_first_torrent_play_asks_for_p2p_consent_and_accepting_starts_the_engine()
             file_idx: Some(2),
             filename: None,
             trackers: vec![url::Url::parse("udp://tracker.example:1337").unwrap()],
+            resume: None,
         }
     );
     assert_eq!(state.p2p_prompt, None);
@@ -35,6 +36,31 @@ fn the_first_torrent_play_asks_for_p2p_consent_and_accepting_starts_the_engine()
         torrent.connecting().is_some(),
         "the shell can show the player while the engine prepares the file"
     );
+}
+
+#[test]
+fn a_torrent_resumed_where_it_was_left_names_its_resume_point() {
+    let mut state = detail_with_p2p_accepted();
+    state.library = vec![LibraryItem {
+        id: "tt0000001".into(),
+        content_type: ContentType::new("movie").unwrap(),
+        name: "Film".into(),
+        poster: None,
+        video_id: "tt0000001".into(),
+        time_offset_ms: 60_000,
+        duration_ms: 600_000,
+        updated_ms: 1,
+        favorited: None,
+        stream: None,
+    }];
+    let effects = update(&mut state, PLAY_TORRENT);
+    let Some(Effect::StartTorrent(request)) = effects
+        .iter()
+        .find(|e| matches!(e, Effect::StartTorrent(_)))
+    else {
+        panic!("{effects:?}");
+    };
+    assert_eq!(request.resume, Resume::new(60_000, 600_000));
 }
 
 #[test]

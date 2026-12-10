@@ -125,6 +125,7 @@ fn request(seeder: &Seeder) -> TorrentRequest {
         file_idx: None,
         filename: None,
         trackers: Vec::new(),
+        resume: None,
     }
 }
 
@@ -551,6 +552,7 @@ async fn shutdown_while_waiting_for_metadata_is_quick() {
                 file_idx: None,
                 filename: None,
                 trackers: Vec::new(),
+                resume: None,
             };
             let _ = engine.open(&request).await;
         })
@@ -650,6 +652,7 @@ async fn a_slow_peer_does_not_hold_back_the_start() {
             file_idx: None,
             filename: None,
             trackers: Vec::new(),
+            resume: None,
         })
         .await
         .unwrap();

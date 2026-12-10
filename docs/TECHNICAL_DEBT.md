@@ -372,17 +372,18 @@ Format:
 - Exit: send `cancel` to helpers on completion; remember the writer of
   each chunk of a shared piece.
 
-### Streaming engine: the start waits for pieces one after another
-- Where: [engine.rs](../crates/cineo-stream/src/engine.rs) (`open`)
-- Gap: mpv reads the start of a file, then often its end (Matroska Cues,
-  MP4 `moov`) and then the resume point, and each read waits for its
-  piece before the next is asked for. With 16 MiB pieces one start took
-  56 s, 46 s and about 63 s for these three (2026-12-10, before
-  ADR-0051).
-- Why: the engine only asks for what a stream reads.
-- Instead: ADR-0051 puts every peer on the piece being waited for.
-- Exit: ask for the last piece and the piece at the resume point when a
-  torrent opens.
+### Streaming engine: the resume point is a guess
+- Where: [torrent.rs](../crates/cineo-core/src/app/torrent.rs) (`prefetch_offsets`),
+  [engine.rs](../crates/cineo-stream/src/engine.rs) (`prefetch`)
+- Gap: the pieces fetched ahead for a resume are where the saved position
+  would fall at a constant bitrate. A variable bitrate can put mpv's seek
+  more than a piece away, and then that wait is not overlapped. The last
+  piece is fetched even for files mpv does not read at their end.
+- Why: the byte of a time is only known from the file's index, which mpv
+  reads after the start of the file arrives.
+- Instead: the estimated piece and the one after it are fetched.
+- Exit: read the container index in the engine, or ask mpv for the byte
+  of the seek before it reads it.
 
 ### Streaming engine: ringbuf advisory ignored
 - Where: `librqbit-utp` 0.7.0 → `ringbuf` 0.4.8; `.config/deny.toml`

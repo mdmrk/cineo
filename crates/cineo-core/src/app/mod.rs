@@ -45,6 +45,6 @@ pub use sync::{
     SyncProblem, SyncState,
 };
 pub use torrent::{
-    Buffered, Lookahead, Refill, TorrentFile, TorrentPlayback, TorrentRequest, TorrentStatus,
-    choose_file, is_engine_url,
+    Buffered, Lookahead, Refill, Resume, TorrentFile, TorrentPlayback, TorrentRequest,
+    TorrentStatus, choose_file, is_engine_url, prefetch_offsets,
 };

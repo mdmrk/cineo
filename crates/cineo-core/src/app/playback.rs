@@ -11,7 +11,7 @@ use super::state::{
     Detail, Effect, InstalledAddon, Loadable, NextVideo, PlayRequest, Playing, State,
     SubtitleGroup, stop_torrent,
 };
-use super::torrent::{TorrentPlayback, TorrentRequest, TorrentStatus};
+use super::torrent::{Resume, TorrentPlayback, TorrentRequest, TorrentStatus};
 use crate::addon::{
     ContentType, ExtraValue, Meta, MetaPreview, Stream, StreamSource, Subtitle, TransportUrl, Video,
 };
@@ -636,7 +636,12 @@ fn start_playback(
             effects.extend(stop_torrent(state));
             effects.push(Effect::Play(Box::new(request)));
         }
-        Some(torrent) => {
+        Some(mut torrent) => {
+            torrent.resume = state
+                .library
+                .iter()
+                .find(|i| i.id == request.meta_id && i.video_id == request.video_id)
+                .and_then(|i| Resume::new(request.start_ms, i.duration_ms));
             state.torrent = Some(TorrentPlayback {
                 info_hash: torrent.info_hash.clone(),
                 status: TorrentStatus::Starting,

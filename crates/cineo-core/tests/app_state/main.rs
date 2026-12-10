@@ -11,7 +11,7 @@ use cineo_core::addon::{
 };
 use cineo_core::app::{
     Action, Buffered, Effect, Language, LibraryItem, Loadable, Lookahead, ManifestOrigin, Notice,
-    PlaybackFailure, Problem, Refill, SavedStream, Setting, Settings, State, SubtitleGroup,
+    PlaybackFailure, Problem, Refill, Resume, SavedStream, Setting, Settings, State, SubtitleGroup,
     TorrentRequest, TorrentStatus, TorrentStorage, WatchedAt, continue_watching, discover_genres,
     featured, find_subtitle, update,
 };

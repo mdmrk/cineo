@@ -9,6 +9,35 @@ pub struct TorrentRequest {
     pub file_idx: Option<u32>,
     pub filename: Option<String>,
     pub trackers: Vec<Url>,
+    pub resume: Option<Resume>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Resume {
+    pub at_ms: u64,
+    pub duration_ms: u64,
+}
+
+impl Resume {
+    pub fn new(at_ms: u64, duration_ms: u64) -> Option<Self> {
+        (at_ms > 0 && at_ms < duration_ms).then_some(Self { at_ms, duration_ms })
+    }
+}
+
+pub fn prefetch_offsets(len: u64, piece_len: u64, resume: Option<Resume>) -> Vec<u64> {
+    let Some(last) = len.checked_sub(1) else {
+        return Vec::new();
+    };
+    let mut offsets = vec![last];
+    if let Some(resume) = resume {
+        let at = u128::from(len) * u128::from(resume.at_ms) / u128::from(resume.duration_ms);
+        let at = u64::try_from(at).unwrap_or(last).min(last);
+        offsets.push(at);
+        offsets.push(at.saturating_add(piece_len).min(last));
+    }
+    offsets.sort_unstable();
+    offsets.dedup();
+    offsets
 }
 
 impl TorrentRequest {
@@ -26,6 +55,7 @@ impl TorrentRequest {
             file_idx: *file_idx,
             filename: stream.filename.clone(),
             trackers: trackers(sources),
+            resume: None,
         })
     }
 
@@ -227,6 +257,34 @@ mod tests {
         list.iter()
             .map(|&(path, len)| TorrentFile { path, len })
             .collect()
+    }
+
+    #[test]
+    fn a_resume_point_needs_a_position_inside_a_known_duration() {
+        assert_eq!(
+            Resume::new(1, 2),
+            Some(Resume {
+                at_ms: 1,
+                duration_ms: 2
+            })
+        );
+        assert_eq!(Resume::new(0, 2), None);
+        assert_eq!(Resume::new(2, 2), None);
+        assert_eq!(Resume::new(5, 0), None);
+    }
+
+    #[test]
+    fn the_end_and_the_estimated_resume_point_are_fetched_ahead() {
+        assert_eq!(prefetch_offsets(1000, 100, None), vec![999]);
+        assert_eq!(
+            prefetch_offsets(1000, 100, Resume::new(250, 1000)),
+            vec![250, 350, 999]
+        );
+        assert_eq!(
+            prefetch_offsets(1000, 100, Resume::new(950, 1000)),
+            vec![950, 999]
+        );
+        assert!(prefetch_offsets(0, 100, Resume::new(1, 2)).is_empty());
     }
 
     #[test]

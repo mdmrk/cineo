@@ -3,19 +3,21 @@ use std::fmt::Write as _;
 use std::net::{IpAddr, Ipv6Addr, SocketAddr};
 use std::num::{NonZeroU32, NonZeroU64};
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, RwLock};
+use std::sync::{Arc, Mutex, PoisonError, RwLock};
 use std::time::{Duration, Instant};
 
-use cineo_core::app::{TorrentFile, TorrentRequest, TorrentStatus, choose_file};
+use cineo_core::app::{TorrentFile, TorrentRequest, TorrentStatus, choose_file, prefetch_offsets};
 use librqbit::api::TorrentIdOrHash;
 use librqbit::dht::DhtPersistenceConfig;
 use librqbit::limits::LimitsConfig;
 use librqbit::storage::StorageFactoryExt as _;
 use librqbit::{
     AddTorrent, AddTorrentOptions, AddTorrentResponse, DhtSessionConfig, ListenerMode,
-    ListenerOptions, Session, SessionOptions,
+    ListenerOptions, ManagedTorrent, Session, SessionOptions,
 };
+use tokio::io::{AsyncReadExt as _, AsyncSeekExt as _};
 use tokio::net::TcpListener;
+use tokio::task::AbortHandle;
 use tracing::{debug, info, warn};
 use url::Url;
 
@@ -158,6 +160,7 @@ pub struct Engine {
     ctx: Arc<Ctx>,
     options: EngineOptions,
     tasks: [tokio::task::JoinHandle<()>; 2],
+    prefetching: Mutex<Vec<AbortHandle>>,
 }
 
 impl std::fmt::Debug for Engine {
@@ -245,6 +248,7 @@ impl Engine {
             ctx,
             options,
             tasks: [server, proxy],
+            prefetching: Mutex::new(Vec::new()),
         })
     }
 
@@ -330,12 +334,19 @@ impl Engine {
             self.session.unpause(&torrent).await.map_err(add_failed)?;
         }
 
+        let pieces = Pieces { offset, piece_len };
+        self.prefetch(
+            &torrent,
+            index,
+            pieces,
+            prefetch_offsets(len, piece_len, request.resume),
+        );
         if let Ok(mut current) = self.ctx.current.write() {
             *current = Some(Arc::new(Served {
                 info_hash: hash.clone(),
                 file: index,
                 len,
-                pieces: Pieces { offset, piece_len },
+                pieces,
                 name,
                 torrent,
                 opened,
@@ -410,7 +421,67 @@ impl Engine {
         debug!(?limit, "torrent download pace set");
     }
 
+    fn prefetch(
+        &self,
+        torrent: &Arc<ManagedTorrent>,
+        file: usize,
+        pieces: Pieces,
+        offsets: Vec<u64>,
+    ) {
+        let mut tasks = self
+            .prefetching
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        let mut seen = HashSet::from([pieces.of(0)]);
+        for offset in offsets {
+            let piece = pieces.of(offset);
+            if !seen.insert(piece) {
+                continue;
+            }
+            debug!(offset, piece, "prefetching a piece");
+            let torrent = Arc::clone(torrent);
+            let task = tokio::spawn(async move {
+                let started = Instant::now();
+                let mut stream = match torrent.stream(file).await {
+                    Ok(stream) => stream,
+                    Err(err) => {
+                        debug!(error = %format!("{err:#}"), "prefetch stream failed");
+                        return;
+                    }
+                };
+                if let Err(err) = stream.seek(std::io::SeekFrom::Start(offset)).await {
+                    debug!(%err, "prefetch seek failed");
+                    return;
+                }
+                let mut byte = [0u8; 1];
+                match stream.read(&mut byte).await {
+                    Ok(_) => debug!(piece, ms = elapsed_ms(started), "prefetched piece ready"),
+                    Err(err) => {
+                        debug!(%err, "prefetch read failed");
+                        return;
+                    }
+                }
+                std::future::pending::<()>().await;
+                drop(stream);
+            });
+            tasks.push(task.abort_handle());
+        }
+    }
+
+    fn stop_prefetch(&self) {
+        let tasks = std::mem::take(
+            &mut *self
+                .prefetching
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner),
+        );
+        for task in tasks {
+            task.abort();
+        }
+    }
+
     pub async fn stop(&self) {
+        self.stop_prefetch();
         if let Ok(mut current) = self.ctx.current.write() {
             *current = None;
         }
