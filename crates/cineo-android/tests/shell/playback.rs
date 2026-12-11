@@ -236,7 +236,14 @@ async fn the_next_stream_starts_while_the_previous_player_is_released() {
         cineo.play(0, 0);
         releasing.recv_timeout(Duration::from_secs(10)).unwrap();
         let deadline = std::time::Instant::now() + Duration::from_secs(2);
-        let attached = || players.calls.lock().unwrap().iter().any(|c| c == "attach 7");
+        let attached = || {
+            players
+                .calls
+                .lock()
+                .unwrap()
+                .iter()
+                .any(|c| c == "attach 7")
+        };
         while (players.requests.lock().unwrap().len() < 2 || !attached())
             && std::time::Instant::now() < deadline
         {
