@@ -10,7 +10,7 @@ use http_body_util::{BodyExt as _, Full, Limited};
 use hyper::body::Incoming;
 use hyper::header::{AUTHORIZATION, CONTENT_LENGTH, CONTENT_TYPE, HeaderValue, RETRY_AFTER};
 use hyper_util::rt::{TokioIo, TokioTimer};
-use rusqlite::types::{ToSqlOutput, ValueRef};
+use rusqlite::types::{Assign, ValueRef};
 use rusqlite::{Connection, ToSql, params_from_iter};
 use tokio::net::TcpListener;
 use tokio::task::JoinSet;
@@ -69,12 +69,12 @@ fn db_error(err: &rusqlite::Error) -> DbError {
 }
 
 impl ToSql for SqlValue {
-    fn to_sql(&self) -> rusqlite::Result<ToSqlOutput<'_>> {
-        Ok(match self {
-            Self::Null => ToSqlOutput::Borrowed(ValueRef::Null),
-            Self::Int(value) => ToSqlOutput::Borrowed(ValueRef::Integer(*value)),
-            Self::Blob(bytes) => ToSqlOutput::Borrowed(ValueRef::Blob(bytes)),
-        })
+    fn to_sql(&self, a: Assign) -> rusqlite::Result<()> {
+        match self {
+            Self::Null => a.assign_null(),
+            Self::Int(value) => a.assign_int(*value),
+            Self::Blob(bytes) => a.assign_transient_blob(bytes),
+        }
     }
 }
 
