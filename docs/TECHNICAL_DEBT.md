@@ -545,13 +545,22 @@ Format:
 
 ### macOS: nothing has run on a Mac
 - Where: every `cfg(target_os = "macos")` path and `scripts/package.sh macos` (ADR-0035)
-- Gap: CI compiles and tests on `macos-latest` but no one has opened the app. The window, playback over
+- Gap: no one has opened the app. The window, playback over
   the OpenGL render API, `hwdec=auto-safe`, Now Playing, keep-awake and the
   `~/Library` folders are UNKNOWN.
 - Why: there is no Mac in development.
 - Instead: macOS is marked Untested in COMPATIBILITY.md.
 - Exit: run the [manual test](DEVELOPMENT.md#manual-gui-test) on a Mac and
   record the results.
+
+### macOS: paused in CI and releases
+- Where: [ci.yml](../.github/workflows/ci.yml), [release.sh](../scripts/release.sh)
+- Gap: the macOS `check` and `build` jobs are commented out and
+  `release.sh` no longer expects or links `cineo-universal-macos.dmg`, so
+  releases after v1.12.10 have no macOS download.
+- Why: the owner left macOS out of CI on 2026-12-11.
+- Exit: restore both jobs, the `.dmg` in `release.sh` and its rows in
+  DEVELOPMENT.md.
 
 ### macOS: links are not handled
 - Where: [register.rs](../crates/cineo-desktop/src/register.rs), [Info.plist](../scripts/macos/Info.plist)

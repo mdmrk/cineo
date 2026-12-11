@@ -648,13 +648,14 @@ checks, and `publish` waits for both:
 
 | Trigger                  | Jobs                                                                   |
 | ------------------------ | ---------------------------------------------------------------------- |
-| pull request, manual run | check (linux), check (windows), check (macos), check (android)         |
+| pull request, manual run | check (linux), check (windows), check (android)                        |
 | push to `main`           | the checks and build → publish `prerelease`                            |
 | tag `vX.Y.Z`             | the checks and build → publish `vX.Y.Z` → reproduce (android)          |
 
 **Checks.**
-- `check` runs `scripts/check.sh` on Linux, Windows and macOS: rustfmt,
-  clippy and the tests. Windows and macOS leave out `cineo-android`. Linux
+- `check` runs `scripts/check.sh` on Linux and Windows: rustfmt, clippy
+  and the tests. Windows leaves out `cineo-android`. The macOS `check` and
+  `build` jobs are paused since 2026-12-11, so releases carry no `.dmg`. Linux
   adds the tests that need libmpv, clippy for the sync worker, cargo-deny
   and the release notes and key checks.
 - `check (android)` runs `cargo ndk … clippy -p cineo-android` for both
@@ -746,7 +747,6 @@ Every release has these files, with the same names in every release so that
 | `cineo-x86_64-windows.exe` | The Windows executable, built for `x86-64-v2`, with libmpv linked in (ADR-0048) |
 | `cineo-arm64-android.apk` | The Android app for arm64-v8a, signed with the release key, with libmpv and its licenses; `libmpv.md` names the pinned sources (ADR-0029) |
 | `cineo-arm32-android.apk` | The same for 32-bit ARM (`armeabi-v7a`), for TV devices and phones that cannot install the arm64 one (ADR-0050) |
-| `cineo-universal-macos.dmg` | `Cineo.app` for arm64 and x86_64 (`x86-64-v2`; macOS 11 or newer), signed ad hoc, with libmpv linked in (ADR-0048) |
 | `cineo-licenses.zip` | Cineo's license, the font licenses, and `libmpv.md` with the license texts of libmpv and its libraries |
 | `cineo.png`          | App icon, used by `install.sh`                                                                                      |
 | `install.sh`         | Per-user installer (README, Install). Uninstall: `… \| sh -s -- --uninstall`. `CINEO_VERSION` picks another release |

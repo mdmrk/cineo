@@ -101,7 +101,7 @@ _Last reviewed: 2026-10-13._
 |----------|--------|-------|
 | Linux x86_64 | Supported | CLI and GUI run (KDE Wayland, 2026-10-06); released as a single `x86-64-v2` executable with libmpv linked in (ADR-0048) and `install.sh`; needs glibc 2.39 or newer (Ubuntu 24.04, Debian 13, Fedora 40 and later), checked on every build by `scripts/package.sh`; v1.5.0 to v1.9.7 need glibc 2.43 |
 | Windows x86_64 | Untested | Released with libmpv embedded; tests pass under wine; never run on real Windows. [Details](#windows) |
-| macOS (arm64, x86_64) | Untested | Restored 2026-11-12 (ADR-0035) as a universal `.dmg` with libmpv inside; never run on a Mac. [Details](#macos) |
+| macOS (arm64, x86_64) | Untested | Restored 2026-11-12 (ADR-0035) as a universal `.dmg`; paused in CI and releases since 2026-12-11; never run on a Mac. [Details](#macos) |
 | Android | Partial | In progress (ADR-0028); a signed arm64 APK in every release since 2026-11-04, and a 32-bit ARM one after v1.12.10; gaps and parts not yet seen on a phone in the details. [Details](#android) |
 | iOS / Web | Unsupported | |
 
@@ -898,7 +898,8 @@ local network (ADR-0044). On by default on the desktop.
   with `Cineo.app` (arm64 and x86_64, macOS 11 or newer), signed ad hoc and
   not notarized. From the release after v1.12.10 libmpv is linked in
   (ADR-0048); that build has not run yet (UNKNOWN).
-- CI runs clippy and the tests on `macos-latest`.
+- Since 2026-12-11 CI neither checks nor builds macOS, and releases after
+  v1.12.10 carry no `.dmg`; v1.12.10 is the last release with one.
 - A libmpv next to the executable replaces the built-in one
   (`only_a_library_next_to_the_executable_replaces_the_built_in_one`).
 - `stremio://` and `cineo://` links are not handled on macOS, and the
