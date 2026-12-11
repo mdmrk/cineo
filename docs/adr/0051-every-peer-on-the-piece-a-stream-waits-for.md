@@ -51,6 +51,8 @@ Option 2, in the fork (commit `61df00c5` on `main`):
   Once each missing chunk is asked for, a peer may ask for one it has not
   asked for itself (endgame). A dead peer's or robbed owner's requests no
   longer count.
+- With a lookahead of zero (Cineo's refill holds 120 s) no piece counts
+  as blocked, so the download stays paused (fork commit `2be08f8b`).
 
 Option 3, in Cineo, on top:
 

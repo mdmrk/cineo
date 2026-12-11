@@ -164,9 +164,9 @@ The full evidence for the rows above whose notes do not fit in the table.
   instead of finishing those pieces first
   (unit tests in the fork); not seen with a real swarm.
 - With a window the torrent is added unpaused, so the peers found for the
-  metadata start the download, and it downloads nothing until the player
-  reads
-  (`a_windowed_torrent_starts_live_without_downloading_before_a_read`); each
+  metadata start the download, and before the player reads it downloads
+  only the file's last piece, fetched ahead (ADR-0051)
+  (`a_windowed_torrent_fetches_only_its_last_piece_before_a_read`); each
   open logs the time to the metadata, to initialization, to serving and to
   the first bytes sent.
 - Peers connect over TCP and uTP and can connect to Cineo on its listening

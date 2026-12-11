@@ -421,7 +421,7 @@ async fn a_zero_lookahead_downloads_nothing_until_it_is_raised() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn a_windowed_torrent_starts_live_without_downloading_before_a_read() {
+async fn a_windowed_torrent_fetches_only_its_last_piece_before_a_read() {
     let seeder = seeder("windowed-open").await;
     let opts = EngineOptions {
         window: std::num::NonZeroU64::new(WINDOW),
@@ -437,7 +437,10 @@ async fn a_windowed_torrent_starts_live_without_downloading_before_a_read() {
             .map(|e| e.unwrap().metadata().unwrap().len())
             .sum::<u64>()
     });
-    assert_eq!(pieces, 0, "no piece of any file before the player reads");
+    assert!(
+        pieces <= 32 * 1024,
+        "{pieces} bytes before the player reads: only the last piece is fetched ahead"
+    );
 
     let full = tokio::time::timeout(
         Duration::from_secs(30),
