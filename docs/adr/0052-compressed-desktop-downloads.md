@@ -6,7 +6,8 @@
 
 ## Context
 The owner asked on 2026-12-11 to serve compressed release files and
-unpack them when installing or updating.
+unpack them when installing or updating, and later that day not to
+publish the uncompressed executables at all.
 
 Facts (2026-12-11, v1.13.0):
 - The desktop executables are released uncompressed:
@@ -37,10 +38,11 @@ Facts (2026-12-11, v1.13.0):
    download links to the executables break.
 
 ## Decision
-Option 1.
-- `publish` runs `scripts/release.sh compress dist`, which writes
-  `cineo-x86_64-linux.gz` and `cineo-x86_64-windows.exe.gz` with
-  `gzip -9 -n` beside the executables. Both are in `SHA256SUMS`.
+Option 3, at the owner's request (first option 1, changed the same day
+before any release had the `.gz` files).
+- `publish` runs `scripts/release.sh compress dist`, which replaces
+  `cineo-x86_64-linux` and `cineo-x86_64-windows.exe` with their
+  `gzip -9 -n` `.gz`. Both are in `SHA256SUMS`.
 - The in-app update downloads the `.gz` of its platform, checks it against
   its line in the signed `SHA256SUMS`, and unpacks it with `flate2`
   (`rust_backend` only) before the swap. An archive that does not unpack,
@@ -51,12 +53,16 @@ Option 1.
 - The APKs, the license zip and the macOS `.dmg` stay as they are.
 
 ## Consequences
-- An update or install downloads about 60% less.
-- Releases carry each desktop executable twice until the uncompressed ones
-  are dropped (`docs/TECHNICAL_DEBT.md`).
+- An update or install downloads about 60% less, and a release is about
+  130 MiB smaller than with option 1.
+- Copies up to v1.13.0 cannot update in the app any more; their users
+  reinstall with `install.sh` or `install.ps1`. Links to
+  `releases/latest/download/cineo-x86_64-linux` and
+  `cineo-x86_64-windows.exe` stop working.
 - `cineo-desktop` depends on `flate2` directly.
 
 ## Rejected alternatives
 - Option 2: the extra saving does not pay for a new dependency and a tool
   `install.sh` would have to require.
-- Option 3: it strands every installed copy up to v1.13.0.
+- Option 1: the owner preferred releases without the uncompressed
+  executables to in-app updates for copies up to v1.13.0.

@@ -729,7 +729,7 @@ builds start without a Rust cache. libmpv for Linux and Android is cached
 by the hash of what builds it. GitHub evicts old caches by itself.
 
 **Publishing.** `publish` runs `scripts/release.sh compress dist`, which
-writes the `.gz` of each desktop executable beside it (ADR-0052), then
+replaces each desktop executable with its `.gz` (ADR-0052), then
 `scripts/release.sh assets dist`,
 which fails if a file of the table below is missing or `dist/` holds any
 other file, then writes `SHA256SUMS`. It is the only job
@@ -747,9 +747,8 @@ Every release has these files, with the same names in every release so that
 
 | File                 | What                                                                                                                |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `cineo-x86_64-linux` | The executable, built for `x86-64-v2` (`-C target-cpu=x86-64-v2`) against glibc 2.39, with libmpv linked in (ADR-0048) |
-| `cineo-x86_64-windows.exe` | The Windows executable, built for `x86-64-v2`, with libmpv linked in (ADR-0048) |
-| `cineo-x86_64-linux.gz`, `cineo-x86_64-windows.exe.gz` | The two executables compressed with `gzip -9 -n`; `install.sh`, `install.ps1` and the in-app update download these (ADR-0052) |
+| `cineo-x86_64-linux.gz` | The executable, built for `x86-64-v2` (`-C target-cpu=x86-64-v2`) against glibc 2.39, with libmpv linked in (ADR-0048), compressed with `gzip -9 -n` (ADR-0052) |
+| `cineo-x86_64-windows.exe.gz` | The Windows executable, built for `x86-64-v2`, with libmpv linked in (ADR-0048), compressed the same way |
 | `cineo-arm64-android.apk` | The Android app for arm64-v8a, signed with the release key, with libmpv and its licenses; `libmpv.md` names the pinned sources (ADR-0029) |
 | `cineo-arm32-android.apk` | The same for 32-bit ARM (`armeabi-v7a`), for TV devices and phones that cannot install the arm64 one (ADR-0050) |
 | `cineo-licenses.zip` | Cineo's license, the font licenses, and `libmpv.md` with the license texts of libmpv and its libraries |

@@ -22,18 +22,6 @@ Format:
 
 ## Entries
 
-### Releases: each desktop executable is published twice
-- Where: [release.sh](../scripts/release.sh) (`compress`, `check_assets`)
-- Gap: every release carries `cineo-x86_64-linux` and
-  `cineo-x86_64-windows.exe` beside their `.gz`, so it is about 130 MiB
-  bigger than needed.
-- Why: copies up to v1.13.0 update by downloading the uncompressed
-  executable; without it they could never update again (ADR-0052).
-- Instead: installs and updates from later versions download only the
-  `.gz`.
-- Exit: drop the uncompressed executables once copies up to v1.13.0 are
-  no longer expected.
-
 ### Remote control: without sync, a new address or port needs a new scan
 - Where: [remote.rs](../crates/cineo-desktop/src/app/remote.rs),
   [server.rs](../crates/cineo-net/src/remote/server.rs)

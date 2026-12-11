@@ -861,10 +861,11 @@ local network (ADR-0044). On by default on the desktop.
   `an_update_shows_its_download_and_then_asks_for_a_restart`).
 - macOS and Android: no in-app install; the user installs the new
   release.
-- Copies up to v1.13.0 download the uncompressed executable, which every
-  release still carries (ADR-0052). Updating from v1.13.0 to a release with
-  `.gz` files, and from one with them to the next, is UNKNOWN (not done
-  yet).
+- Copies up to v1.13.0 download the uncompressed executable, which
+  releases after v1.13.0 no longer carry (ADR-0052), so they cannot update
+  in the app: their users reinstall with `install.sh` or `install.ps1`
+  (INFERRED: the download is missing). Updating from one release with
+  `.gz` files to the next is UNKNOWN (not done yet).
 - `install.sh` downloads `cineo-x86_64-linux.gz`, checks it and unpacks it
   with `gzip`; with `CINEO_VERSION` naming a release without it, it takes
   the uncompressed executable (tried 2026-12-11 against a local copy of
@@ -874,7 +875,7 @@ local network (ADR-0044). On by default on the desktop.
 ### Windows
 
 - Restored 2026-11-03 (ADR-0027); released as a single
-  `cineo-x86_64-windows.exe` with libmpv embedded, and `install.ps1`.
+  `cineo-x86_64-windows.exe` with libmpv embedded, published as `cineo-x86_64-windows.exe.gz` (ADR-0052), and `install.ps1`.
 - CI runs clippy and the tests on `windows-latest`.
 - The executable carries the Cineo icon and its version as Windows
   resources (`winresource`), so Explorer and the Start menu shortcut can
