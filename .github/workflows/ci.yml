@@ -196,6 +196,14 @@ jobs:
       - run: scripts/release.sh publish dist
         env:
           GH_TOKEN: ${{ github.token }}
+      - if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        run: |
+          gh release view prerelease --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' |
+            while read -r name; do
+              [[ -e "dist/$name" ]] || gh release delete-asset prerelease "$name" --repo "$GITHUB_REPOSITORY" --yes
+            done
+        env:
+          GH_TOKEN: ${{ github.token }}
 
   reproduce-android:
     name: reproduce (android)

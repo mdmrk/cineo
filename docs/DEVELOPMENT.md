@@ -777,7 +777,9 @@ publishes it once they pass, except a push whose head commit starts with
 `chore(release):`; that commit gets the real release from its tag instead.
 It moves the `prerelease` tag to the pushed commit and replaces the
 release's files (`gh release upload --clobber`), so the release and its
-links stay in place; the first push creates it.
+links stay in place; the first push creates it. Then `publish` deletes
+every file of the prerelease that this build did not make, such as the
+`.dmg` left from before macOS was paused.
 
 The desktop artifacts are not code-signed; `SHA256SUMS` and its minisign signature are the integrity checks.
 `publish` signs `SHA256SUMS` with `scripts/release.sh sign`, which fails
