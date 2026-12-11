@@ -726,7 +726,15 @@ checks, and `publish` waits for both:
 saves `shared-key: android` and `build (android)` saves
 `shared-key: android-release-<abi>`, because their profiles differ; tag
 builds start without a Rust cache. libmpv for Linux and Android is cached
-by the hash of what builds it. GitHub evicts old caches by itself.
+by the hash of what builds it. GitHub evicts old caches by itself; the
+repository's 10 GB is nearly full (9.98 GB on 2026-12-11, 7.4 GB of it
+the seven Rust caches), so an older entry goes when a new one is saved.
+`check (android)` passes the `GRADLE_ENCRYPTION_KEY` secret
+(`openssl rand -base64 16`) to setup-gradle, which then also saves and
+restores Gradle's configuration cache; without the secret, Gradle
+calculates the task graph again. `build (android)` does not, because its
+configuration holds the signing passwords. `reproduce (android)` pulls
+the F-Droid image while it frees disk space.
 
 **Publishing.** `publish` runs `scripts/release.sh compress dist`, which
 writes the `.gz` of each desktop executable beside it (ADR-0052), then
