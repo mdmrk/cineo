@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source scripts/common.sh
-usage="usage: release.sh version TAG | assets DIR | notes | key | body TAG [PREVIOUS_TAG] | sign DIR TAG | publish DIR | tool DIR"
+usage="usage: release.sh version TAG | compress DIR | assets DIR | notes | key | body TAG [PREVIOUS_TAG] | sign DIR TAG | publish DIR | tool DIR"
 minisign_url=https://github.com/jedisct1/minisign/releases/download/0.12/minisign-0.12-linux.tar.gz
 minisign_sha256=9a599b48ba6eb7b1e80f12f36b94ceca7c00b7a5173c95c3efc88d9822957e73
 check_version() {
@@ -18,13 +18,19 @@ check_assets() {
     cineo-arm64-android.apk
     cineo-licenses.zip
     cineo-x86_64-linux
+    cineo-x86_64-linux.gz
     cineo-x86_64-windows.exe
+    cineo-x86_64-windows.exe.gz
     cineo.png
     install.ps1
     install.sh
   )
   diff <(printf '%s\n' "${expected[@]}" | sort) <(find "$dir" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort) ||
     die "$dir does not hold exactly the release files (< missing, > extra)"
+}
+compress() {
+  local dir=${1:?$usage}
+  gzip -9 -n -k -f "$dir/cineo-x86_64-linux" "$dir/cineo-x86_64-windows.exe"
 }
 check_notes() {
   local version notes
@@ -97,6 +103,7 @@ command=${1:-}
 shift || true
 case "$command" in
   version) check_version "$@" ;;
+  compress) compress "$@" ;;
   assets) check_assets "$@" ;;
   notes) check_notes ;;
   key) check_key ;;

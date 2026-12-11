@@ -809,9 +809,13 @@ local network (ADR-0044). On by default on the desktop.
 - Windows (ADR-0040): a copy installed by `install.ps1`, or a portable
   `cineo.exe` in a
   writable folder, shows "Update to vX.Y.Z"
-  instead, and a click downloads the release's executable, checksums and
+  instead, and a click downloads the release's gzip-compressed executable
+  (`cineo-x86_64-windows.exe.gz`, ADR-0052), checksums and
   signature. The checksums must be signed by the release key for exactly
-  that version and every file must match them; then the running
+  that version and every file must match them; the executable is unpacked,
+  at most 512 MiB
+  (`the_downloaded_archive_unpacks_to_the_executable`,
+  `an_archive_that_does_not_unpack_or_is_too_big_is_not_installed`); then the running
   executable is renamed aside, the new one takes its place and
   `licenses\` is replaced. "Restart to update" starts the new copy,
   which waits until the old one has closed
@@ -833,7 +837,7 @@ local network (ADR-0044). On by default on the desktop.
   `a_failed_update_can_be_tried_again`). An update from one published
   release to the next is UNKNOWN (not done yet).
 - Linux (ADR-0041): the same update for a `cineo` in a writable
-  folder, as `install.sh` installs it, with `cineo-x86_64-linux` as the
+  folder, as `install.sh` installs it, with `cineo-x86_64-linux.gz` as the
   executable; the new one is written runnable and the running one is
   swapped while it runs; the license texts are not replaced. "Restart
   to update" starts the path Cineo was launched from, because after the
@@ -857,6 +861,15 @@ local network (ADR-0044). On by default on the desktop.
   `an_update_shows_its_download_and_then_asks_for_a_restart`).
 - macOS and Android: no in-app install; the user installs the new
   release.
+- Copies up to v1.13.0 download the uncompressed executable, which every
+  release still carries (ADR-0052). Updating from v1.13.0 to a release with
+  `.gz` files, and from one with them to the next, is UNKNOWN (not done
+  yet).
+- `install.sh` downloads `cineo-x86_64-linux.gz`, checks it and unpacks it
+  with `gzip`; with `CINEO_VERSION` naming a release without it, it takes
+  the uncompressed executable (tried 2026-12-11 against a local copy of
+  both kinds of release, and a changed `.gz` was refused). `install.ps1`
+  does the same with `GZipStream`; it has not run on Windows (UNKNOWN).
 
 ### Windows
 

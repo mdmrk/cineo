@@ -55,8 +55,8 @@ old one *Superseded by NNNN*.
 | [0037](0037-vendored-tls-verifier.md) | The TLS verifier's Kotlin source in the tree | Accepted (libmpv cache on tags: withdrawn) |
 | [0038](0038-bindgen-tool-crate.md) | The UniFFI binding generator in its own crate | Accepted |
 | [0039](0039-linux-appimage.md) | A Linux AppImage with its own LGPL libmpv | Withdrawn |
-| [0040](0040-windows-in-app-update.md) | In-app update on Windows | Accepted |
-| [0041](0041-linux-in-app-update.md) | In-app update on Linux | Accepted |
+| [0040](0040-windows-in-app-update.md) | In-app update on Windows | Accepted (download: amended by 0052) |
+| [0041](0041-linux-in-app-update.md) | In-app update on Linux | Accepted (download: amended by 0052) |
 | [0042](0042-egui-0-37-with-fastframe-main.md) | egui 0.37 with fastframe from its main branch | Accepted (fastframe by commit: superseded by 0045) |
 | [0043](0043-end-to-end-encrypted-sync.md) | End-to-end encrypted sync through our own server | Accepted |
 | [0044](0044-lan-remote-control.md) | Remote control from the phone over the local network | Accepted |
@@ -67,6 +67,7 @@ old one *Superseded by NNNN*.
 | [0049](0049-android-tv.md) | Android TV and Google TV in the same APK | Accepted |
 | [0050](0050-android-arm32.md) | Android for 32-bit ARM | Accepted |
 | [0051](0051-every-peer-on-the-piece-a-stream-waits-for.md) | Every peer on the piece a stream waits for | Accepted |
+| [0052](0052-compressed-desktop-downloads.md) | Compressed desktop downloads | Accepted |
 
 ## What we took from the reference projects
 

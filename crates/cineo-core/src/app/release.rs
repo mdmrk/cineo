@@ -14,8 +14,8 @@ pub enum UpdateTarget {
 impl UpdateTarget {
     pub fn executable(self) -> &'static str {
         match self {
-            Self::Windows => "cineo-x86_64-windows.exe",
-            Self::Linux => "cineo-x86_64-linux",
+            Self::Windows => "cineo-x86_64-windows.exe.gz",
+            Self::Linux => "cineo-x86_64-linux.gz",
         }
     }
 }

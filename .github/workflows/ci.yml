@@ -190,6 +190,7 @@ jobs:
           pattern: dist-*
           path: dist
           merge-multiple: true
+      - run: scripts/release.sh compress dist
       - run: scripts/release.sh assets dist
       - run: cd dist && sha256sum -- * > SHA256SUMS
       - run: scripts/release.sh tool "$RUNNER_TEMP/bin" && echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"

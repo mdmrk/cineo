@@ -29,6 +29,7 @@ fi
 [ "$(uname -m)" = x86_64 ] || die "no build for $(uname -m)"
 command -v curl >/dev/null || die "curl is required"
 command -v sha256sum >/dev/null || die "sha256sum is required"
+command -v gzip >/dev/null || die "gzip is required"
 
 if [ "$version" = latest ]; then
   base=https://github.com/$repo/releases/latest/download
@@ -40,12 +41,20 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
 say "Downloading Cineo ($version)..."
-for file in cineo-x86_64-linux cineo.png cineo-licenses.zip SHA256SUMS; do
-  curl -fsSL --retry 3 -o "$tmp/$file" "$base/$file" || die "could not download $base/$file"
+executable=cineo-x86_64-linux.gz
+if ! curl -fsL --retry 3 -o "$tmp/$executable" "$base/$executable"; then
+  [ "$version" != latest ] || die "could not download $base/$executable"
+  executable=cineo-x86_64-linux
+fi
+for file in $executable cineo.png cineo-licenses.zip SHA256SUMS; do
+  [ -f "$tmp/$file" ] || curl -fsSL --retry 3 -o "$tmp/$file" "$base/$file" || die "could not download $base/$file"
 done
-(cd "$tmp" && grep -E ' \*?(cineo-x86_64-linux|cineo\.png|cineo-licenses\.zip)$' SHA256SUMS >checked &&
+(cd "$tmp" && grep -E " \*?($executable|cineo\.png|cineo-licenses\.zip)\$" SHA256SUMS >checked &&
   [ "$(wc -l <checked)" -eq 3 ] && sha256sum -c --quiet checked) ||
   die "checksum mismatch; nothing was installed"
+if [ "$executable" != cineo-x86_64-linux ]; then
+  gzip -dc "$tmp/$executable" >"$tmp/cineo-x86_64-linux" || die "the download does not unpack; nothing was installed"
+fi
 if command -v minisign >/dev/null; then
   if curl -fsSL --retry 3 -o "$tmp/SHA256SUMS.minisig" "$base/SHA256SUMS.minisig"; then
     minisign -V -q -P "$minisign_key" -m "$tmp/SHA256SUMS" -x "$tmp/SHA256SUMS.minisig" ||

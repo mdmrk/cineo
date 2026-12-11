@@ -1120,6 +1120,7 @@ dependencies = [
  "fastframe-power",
  "fastframe-scroll",
  "fastframe-text",
+ "flate2",
  "gethostname",
  "iconflow",
  "image",

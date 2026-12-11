@@ -21,6 +21,7 @@ const TARGET: Option<UpdateTarget> = if cfg!(windows) {
     None
 };
 const MAX_DOWNLOAD: usize = 256 * 1024 * 1024;
+const MAX_EXECUTABLE: u64 = 512 * 1024 * 1024;
 
 pub(crate) fn policy() -> NetPolicy {
     NetPolicy {
@@ -92,6 +93,23 @@ fn check_file(sums: &[u8], name: &str, bytes: &[u8]) -> Result<(), UpdateFailure
     } else {
         Err(UpdateFailure::Checksum)
     }
+}
+
+fn unpack(archive: &[u8], limit: u64) -> Result<Vec<u8>, UpdateFailure> {
+    use std::io::Read as _;
+    let mut executable = Vec::new();
+    if let Err(err) = flate2::read::GzDecoder::new(archive)
+        .take(limit + 1)
+        .read_to_end(&mut executable)
+    {
+        warn!(%err, "the update does not unpack");
+        return Err(UpdateFailure::Install);
+    }
+    if executable.len() as u64 > limit {
+        warn!(limit, "the update unpacks to more than the limit");
+        return Err(UpdateFailure::Install);
+    }
+    Ok(executable)
 }
 
 fn beside(exe: &Path, suffix: &str) -> PathBuf {
@@ -238,13 +256,13 @@ pub(crate) async fn install(
     let signature = download(client, &request.signature, |_, _| {}).await?;
     verify_sums(PUBLIC_KEY, &request.version, &sums, &signature)?;
     let mut throttle = Throttle::default();
-    let executable = download(client, &request.executable, |received, total| {
+    let archive = download(client, &request.executable, |received, total| {
         if throttle.due(received, total) {
             progress(received, total);
         }
     })
     .await?;
-    check_file(&sums, request.target.executable(), &executable)?;
+    check_file(&sums, request.target.executable(), &archive)?;
     let dir = exe.parent().map_or_else(PathBuf::new, Path::to_path_buf);
     let licenses = if request.target == UpdateTarget::Windows && dir.join("licenses").is_dir() {
         let zip = download(client, &request.licenses, |_, _| {}).await?;
@@ -254,6 +272,7 @@ pub(crate) async fn install(
         None
     };
     tokio::task::spawn_blocking(move || {
+        let executable = unpack(&archive, MAX_EXECUTABLE)?;
         if let Some(zip) = licenses {
             replace_licenses(&dir, &zip)?;
         }
@@ -423,22 +442,44 @@ mod tests {
     fn a_file_must_match_its_line_in_the_checksums() {
         let sums = fixture("SHA256SUMS");
         assert_eq!(
-            check_file(&sums, UpdateTarget::Windows.executable(), b"new executable"),
+            check_file(&sums, "cineo-x86_64-windows.exe", b"new executable"),
             Ok(())
         );
         assert_eq!(check_file(&sums, LICENSES, b"licenses zip"), Ok(()));
         assert_eq!(
-            check_file(
-                &sums,
-                UpdateTarget::Windows.executable(),
-                b"another executable"
-            ),
+            check_file(&sums, "cineo-x86_64-windows.exe", b"another executable"),
             Err(UpdateFailure::Checksum)
         );
         assert_eq!(
             check_file(&sums, "cineo-x86_64-linux", b"new executable"),
             Err(UpdateFailure::Checksum)
         );
+    }
+
+    fn gzip(bytes: &[u8]) -> Vec<u8> {
+        use std::io::Write as _;
+        let mut encoder = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::best());
+        encoder.write_all(bytes).unwrap();
+        encoder.finish().unwrap()
+    }
+
+    #[test]
+    fn the_downloaded_archive_unpacks_to_the_executable() {
+        let executable = b"new executable".repeat(1000);
+        assert_eq!(unpack(&gzip(&executable), MAX_EXECUTABLE), Ok(executable));
+    }
+
+    #[test]
+    fn an_archive_that_does_not_unpack_or_is_too_big_is_not_installed() {
+        let (unpacked, log) = logged(|| unpack(b"new executable", MAX_EXECUTABLE));
+        assert_eq!(unpacked, Err(UpdateFailure::Install));
+        assert!(log.contains("the update does not unpack"), "{log}");
+        let mut cut = gzip(b"new executable");
+        cut.truncate(cut.len() - 4);
+        assert_eq!(unpack(&cut, MAX_EXECUTABLE), Err(UpdateFailure::Install));
+        let big = gzip(&[0; 1025]);
+        assert_eq!(unpack(&big, 1024), Err(UpdateFailure::Install));
+        assert_eq!(unpack(&big, 1025), Ok(vec![0; 1025]));
     }
 
     #[test]

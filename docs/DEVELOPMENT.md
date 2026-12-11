@@ -508,6 +508,7 @@ current version when adding one.
 | `winresource` (build dependency; no default features)                                  | 0.1.34                                                                                                                                 | Puts the Cineo icon (`assets/brand/icon.ico`) and the version into the Windows executable (desktop); runs only for Windows targets              | MIT                                  |
 | `gethostname`                                                                           | 1.1.0                                                                                                                                  | The computer's name in its remote control announcement (desktop, ADR-0044); already in the graph through x11rb on Linux                                | Apache-2.0                           |
 | `mimalloc` | 0.1.52 | Global allocator of the desktop binary; libmpv keeps the system one. Compiles bundled C code. Its effect on speed and memory is not measured yet (UNKNOWN) | MIT |
+| `flate2` (`rust_backend` only) | 1.1.11 | Unpacks the gzip-compressed executable of an in-app update (desktop, ADR-0052); already in the tree through reqwest's `gzip` | MIT OR Apache-2.0 |
 | `minisign-verify`                                                                      | 0.3.2                                                                                                                                  | Verifies the release's `SHA256SUMS.minisig` before an in-app update (desktop, Windows and Linux, ADR-0040, ADR-0041); no dependencies | MIT |
 | `aws-lc-rs`                                                                            | 1.19.0                                                                                                                                 | SHA-256 of downloaded update files (desktop, ADR-0040, ADR-0041); sync key derivation, encryption and randomness (net, ADR-0043); already in the graph through rustls and librqbit | ISC AND (Apache-2.0 OR ISC) |
 | `data-encoding`                                                                        | 2.11.1                                                                                                                                 | Base32 sync codes and base64url keys, signatures and blobs (net, ADR-0043); already in the graph | MIT |
@@ -727,7 +728,9 @@ saves `shared-key: android` and `build (android)` saves
 builds start without a Rust cache. libmpv for Linux and Android is cached
 by the hash of what builds it. GitHub evicts old caches by itself.
 
-**Publishing.** `publish` runs `scripts/release.sh assets dist`,
+**Publishing.** `publish` runs `scripts/release.sh compress dist`, which
+writes the `.gz` of each desktop executable beside it (ADR-0052), then
+`scripts/release.sh assets dist`,
 which fails if a file of the table below is missing or `dist/` holds any
 other file, then writes `SHA256SUMS`. It is the only job
 that can write to the repository. On tags it waits for
@@ -746,6 +749,7 @@ Every release has these files, with the same names in every release so that
 | -------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `cineo-x86_64-linux` | The executable, built for `x86-64-v2` (`-C target-cpu=x86-64-v2`) against glibc 2.39, with libmpv linked in (ADR-0048) |
 | `cineo-x86_64-windows.exe` | The Windows executable, built for `x86-64-v2`, with libmpv linked in (ADR-0048) |
+| `cineo-x86_64-linux.gz`, `cineo-x86_64-windows.exe.gz` | The two executables compressed with `gzip -9 -n`; `install.sh`, `install.ps1` and the in-app update download these (ADR-0052) |
 | `cineo-arm64-android.apk` | The Android app for arm64-v8a, signed with the release key, with libmpv and its licenses; `libmpv.md` names the pinned sources (ADR-0029) |
 | `cineo-arm32-android.apk` | The same for 32-bit ARM (`armeabi-v7a`), for TV devices and phones that cannot install the arm64 one (ADR-0050) |
 | `cineo-licenses.zip` | Cineo's license, the font licenses, and `libmpv.md` with the license texts of libmpv and its libraries |

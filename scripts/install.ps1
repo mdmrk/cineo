@@ -30,8 +30,16 @@ $Tmp = Join-Path ([IO.Path]::GetTempPath()) ("cineo-" + [Guid]::NewGuid())
 New-Item -ItemType Directory -Path $Tmp | Out-Null
 try {
     Write-Host "Downloading Cineo ($Version)..."
-    $Files = 'cineo-x86_64-windows.exe', 'cineo-licenses.zip'
-    foreach ($File in $Files + 'SHA256SUMS') {
+    $Executable = 'cineo-x86_64-windows.exe.gz'
+    try {
+        Invoke-WebRequest -UseBasicParsing -Uri "$Base/$Executable" -OutFile (Join-Path $Tmp $Executable)
+    } catch {
+        if ($Version -eq 'latest') { throw }
+        $Executable = 'cineo-x86_64-windows.exe'
+        Invoke-WebRequest -UseBasicParsing -Uri "$Base/$Executable" -OutFile (Join-Path $Tmp $Executable)
+    }
+    $Files = $Executable, 'cineo-licenses.zip'
+    foreach ($File in 'cineo-licenses.zip', 'SHA256SUMS') {
         Invoke-WebRequest -UseBasicParsing -Uri "$Base/$File" -OutFile (Join-Path $Tmp $File)
     }
     $Sums = @{}
@@ -43,6 +51,21 @@ try {
         $Actual = (Get-FileHash -Algorithm SHA256 (Join-Path $Tmp $File)).Hash
         if (-not $Sums[$File] -or $Actual -ne $Sums[$File].ToUpperInvariant()) {
             throw "Checksum mismatch for $File; nothing was installed."
+        }
+    }
+
+    if ($Executable -ne 'cineo-x86_64-windows.exe') {
+        $In = [IO.File]::OpenRead((Join-Path $Tmp $Executable))
+        try {
+            $Out = [IO.File]::Create((Join-Path $Tmp 'cineo-x86_64-windows.exe'))
+            try {
+                $Gzip = New-Object IO.Compression.GZipStream($In, [IO.Compression.CompressionMode]::Decompress)
+                $Gzip.CopyTo($Out)
+            } finally {
+                $Out.Dispose()
+            }
+        } finally {
+            $In.Dispose()
         }
     }
 

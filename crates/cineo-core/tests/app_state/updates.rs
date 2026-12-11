@@ -30,8 +30,8 @@ fn asset(name: &str) -> Url {
 #[test]
 fn installing_an_update_downloads_the_offered_release() {
     for (target, executable) in [
-        (UpdateTarget::Windows, "cineo-x86_64-windows.exe"),
-        (UpdateTarget::Linux, "cineo-x86_64-linux"),
+        (UpdateTarget::Windows, "cineo-x86_64-windows.exe.gz"),
+        (UpdateTarget::Linux, "cineo-x86_64-linux.gz"),
     ] {
         let mut state = offered(Some(target));
         let effects = update(&mut state, Action::InstallUpdate);
