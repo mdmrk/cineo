@@ -819,19 +819,18 @@ Format:
 - Exit: a `versionCode` that also counts prereleases while the literal F-Droid
   reads stays the release's.
 
-### Android: reproducibility is only checked after a release is published
+### Android: reproducibility is only checked on tags
 - Where: [check-fdroid-build.sh](../scripts/check-fdroid-build.sh),
   `reproduce (android)` in [ci.yml](../.github/workflows/ci.yml)
 - Gap: prereleases are not built with the release profile, so they cannot
-  be compared with F-Droid's build. Only a tag is, after `publish`, so a
+  be compared with F-Droid's build. Only a tag is, before `publish`, so a
   change on `main` that breaks reproducibility, or only the release
   profile, shows when the next tag is pushed. libmpv
   is built in the fixed `/tmp/cineo-libmpv-android`, so two libmpv builds
   cannot run at once on one machine, and its sources are downloaded again
   after a reboot.
-- Why: F-Droid compares against the APK at a release URL (`Binaries`),
-  which exists only once that release is published.
-- Instead: a failing tag run shows before F-Droid builds it, and a fixed
+- Why: only a tag builds the APK with the release profile.
+- Instead: a failing tag run publishes nothing; the tag is fixed or a
   patch release follows.
 - Exit: none planned.
 

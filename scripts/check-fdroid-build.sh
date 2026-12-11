@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-usage="usage: scripts/check-fdroid-build.sh <commit or tag> <release>, as root in the fdroidserver buildserver image"
+usage="usage: scripts/check-fdroid-build.sh <commit or tag> <reference APK>, as root in the fdroidserver buildserver image"
 ref=${1:?$usage}
-release=${2:?$usage}
+reference=$(realpath "${2:?$usage}")
+[[ -f $reference ]] || die "$reference is not a file"
 repo=$(cd "$(dirname "$0")/.." && pwd)
 source "$repo/scripts/common.sh"
 app=io.github.mdmrk.cineo
@@ -18,13 +19,16 @@ apt-get update -qq
 apt-get install -y -qq sudo python3-venv git >/dev/null
 python3 -m venv /opt/fdroidserver
 /opt/fdroidserver/bin/pip install --quiet fdroidserver==2.4.5
+python3 -m http.server --bind 127.0.0.1 --directory "$(dirname "$reference")" 8000 >/dev/null 2>&1 &
+server=$!
+trap 'kill "$server"' EXIT
 
 rm -rf "$work"
 mkdir -p "$work/metadata"
 "${git[@]}" show "$commit:docs/fdroid/$app.yml" >"$work/metadata/$app.yml"
-python3 - "$work/metadata/$app.yml" "$version" "$code" "$commit" "$release" <<'PY'
+python3 - "$work/metadata/$app.yml" "$version" "$code" "$commit" "$(basename "$reference")" <<'PY'
 import re, sys
-target, version, code, commit, release = sys.argv[1:]
+target, version, code, commit, reference = sys.argv[1:]
 recipe = open(target).read()
 for key, value in [
     (r"  - versionName", version),
@@ -32,7 +36,7 @@ for key, value in [
     (r"    commit", commit),
     (r"CurrentVersion", version),
     (r"CurrentVersionCode", code),
-    (r"Binaries", f"https://github.com/mdmrk/cineo/releases/download/{release}/cineo-arm64-android.apk"),
+    (r"Binaries", f"http://127.0.0.1:8000/{reference}"),
 ]:
     recipe, count = re.subn(rf"(?m)^{key}: .*$", f"{key}: {value}", recipe)
     if count != 1:

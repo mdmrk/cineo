@@ -650,7 +650,7 @@ checks, and `publish` waits for both:
 | ------------------------ | ---------------------------------------------------------------------- |
 | pull request, manual run | check (linux), check (windows), check (android)                        |
 | push to `main`           | the checks and build → publish `prerelease`                            |
-| tag `vX.Y.Z`             | the checks and build → publish `vX.Y.Z` → reproduce (android)          |
+| tag `vX.Y.Z`             | the checks, build and reproduce (android) → publish `vX.Y.Z`           |
 
 **Checks.**
 - `check` runs `scripts/check.sh` on Linux and Windows: rustfmt, clippy
@@ -730,9 +730,10 @@ by the hash of what builds it. GitHub evicts old caches by itself.
 **Publishing.** `publish` runs `scripts/release.sh assets dist`,
 which fails if a file of the table below is missing or `dist/` holds any
 other file, then writes `SHA256SUMS`. It is the only job
-that can write to the repository. On tags, `reproduce (android)` then
-builds the commit as F-Droid does and fails if it does not match the APK
-just published ([F-Droid](#f-droid)).
+that can write to the repository. On tags it waits for
+`reproduce (android)`, which builds the commit as F-Droid does and fails
+if it does not match the arm64 APK the build job made, so a release that
+F-Droid could not reproduce is never published ([F-Droid](#f-droid)).
 
 The Android store listing (title, short and full description) lives in
 `fastlane/metadata/android/en-US/` and six more locales (es-ES, pt-BR, ru-RU, it-IT, de-DE, fr-FR; only en-US has images), the layout F-Droid and Play read
@@ -845,13 +846,13 @@ the NDK compilers named without their path, and OpenSSL's libraries
 written into `openssl.pc` so that every `pkg-config` orders them the same
 (`docs/TECHNICAL_DEBT.md`).
 
-**Checking a build.** `scripts/check-fdroid-build.sh <commit> <release>`
-builds a commit as F-Droid does and fails unless the result matches
-`cineo-arm64-android.apk` of the GitHub release `<release>` (a tag; the
-prerelease is not a release build, so it never matches). It runs as root in fdroidserver's `buildserver` image:
-`docker run --rm -v "$PWD:/cineo:ro" registry.gitlab.com/fdroid/fdroidserver:buildserver /cineo/scripts/check-fdroid-build.sh vX.Y.Z vX.Y.Z`.
-It installs fdroidserver 2.4.5, writes the commit's recipe with the
-commit's version and `versionCode` and that release's APK as `Binaries`
+**Checking a build.** `scripts/check-fdroid-build.sh <commit> <APK>`
+builds a commit as F-Droid does and fails unless the result matches the
+arm64 APK `<APK>`, for example `cineo-arm64-android.apk` downloaded from a
+release (the prerelease is not a release build, so it never matches). It runs as root in fdroidserver's `buildserver` image:
+`docker run --rm -v "$PWD:/cineo:ro" -v "$HOME/Downloads:/reference:ro" registry.gitlab.com/fdroid/fdroidserver:buildserver /cineo/scripts/check-fdroid-build.sh vX.Y.Z /reference/cineo-arm64-android.apk`.
+It installs fdroidserver 2.4.5, serves the APK on `127.0.0.1:8000`, writes the commit's recipe with the
+commit's version and `versionCode` and that APK as `Binaries`
 into a
 `fdroiddata` directory that it commits (`fdroid build` takes
 `SOURCE_DATE_EPOCH` from that commit), points `gradle:` at the image's
@@ -862,8 +863,8 @@ version missing from F-Droid's
 ("No hash for gradle version"), so the wrapper only moves to a version
 listed there (Gradle 9.9.3 was not, VERIFIED 2026-11-27). For v1.9.6 it matched, with the
 recipe that installs Rust through `scripts/install-rust.sh` (VERIFIED
-2026-11-17, about 15 minutes on 12 CPUs). CI runs it after `publish` on
-every tag, against that tag's release
+2026-11-17, about 15 minutes on 12 CPUs). CI runs it before `publish` on
+every tag, against the tag's arm64 APK from the build job
 (`reproduce (android)`); v1.9.7 matched there in 18 minutes (VERIFIED
 2026-11-17). Install Rust in `~/.cargo` and
 `~/.rustup`, not behind a symlink, when building by hand: `CargoNdk` maps

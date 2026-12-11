@@ -173,7 +173,11 @@ jobs:
 
   publish:
     name: publish
-    needs: [check, android, build, build-android]
+    needs: [check, android, build, build-android, reproduce-android]
+    if: >-
+      !cancelled() && needs.check.result == 'success' && needs.android.result == 'success' &&
+      needs.build.result == 'success' && needs.build-android.result == 'success' &&
+      contains(fromJSON('["success", "skipped"]'), needs.reproduce-android.result)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: release-signing
@@ -208,11 +212,15 @@ jobs:
   reproduce-android:
     name: reproduce (android)
     if: startsWith(github.ref, 'refs/tags/')
-    needs: [publish]
+    needs: [build-android]
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
       - *checkout
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: dist-android-arm64-v8a
+          path: ${{ runner.temp }}/reference
       - name: Free disk space for the F-Droid build
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
-      - run: docker run --rm -v "$PWD:/cineo:ro" registry.gitlab.com/fdroid/fdroidserver:buildserver /cineo/scripts/check-fdroid-build.sh "$GITHUB_SHA" "$GITHUB_REF_NAME"
+      - run: docker run --rm -v "$PWD:/cineo:ro" -v "$RUNNER_TEMP/reference:/reference:ro" registry.gitlab.com/fdroid/fdroidserver:buildserver /cineo/scripts/check-fdroid-build.sh "$GITHUB_SHA" /reference/cineo-arm64-android.apk
