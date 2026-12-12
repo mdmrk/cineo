@@ -392,7 +392,7 @@ and result in the PR.
 
 ### Setup
 
-- Build: `cargo build -p cineo-desktop --release`. libmpv (mpv 0.35 or
+- Build: `cargo build --release`. libmpv (mpv 0.35 or
   newer) must be installed for playback.
   Release builds strip symbols and abort on panic (`panic = "abort"`), so a
   panic anywhere, including a background task, closes the app and its

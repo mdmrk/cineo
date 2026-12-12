@@ -119,7 +119,7 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - *libmpv-packages
       - *libmpv-cache
-      - run: cargo build -p cineo-desktop --profile "$CINEO_CARGO_PROFILE" --locked ${{ matrix.args }}
+      - run: cargo build --profile "$CINEO_CARGO_PROFILE" --locked ${{ matrix.args }}
         env:
           MACOSX_DEPLOYMENT_TARGET: "11.0"
       - run: scripts/package.sh ${{ matrix.platform }}
