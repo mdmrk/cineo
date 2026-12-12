@@ -110,8 +110,6 @@ pub(crate) const RENDER_PARAM_BLOCK_FOR_TARGET_TIME: c_int = 12;
 
 pub(crate) const RENDER_API_TYPE_OPENGL: &CStr = c"opengl";
 
-pub(crate) const RENDER_UPDATE_FRAME: u64 = 1;
-
 const API_MAJOR: c_ulong = 2;
 
 type UpdateFn = unsafe extern "C" fn(*mut c_void);

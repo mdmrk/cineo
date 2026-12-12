@@ -241,23 +241,6 @@ Format:
 - Exit: create and free the renderer from a callback eframe documents as
   having the context current.
 
-### Embedded player: dropped frames since v1.13.0, cause unconfirmed
-- Where: [render.rs](../crates/cineo-player/src/embedded/render.rs),
-  [system.rs](../crates/cineo-player/src/embedded/system.rs)
-- Gap: since v1.13.0 the dropped-frame counter was seen rising about once
-  a second during playback in the Cineo window. Test programs that used
-  the same `Player` and `Renderer` without Cineo's interface dropped 0 to 2
-  frames in 40 s with the built-in and the system libmpv (VERIFIED on Arch
-  with an AMD GPU, 2026-12-12). The cause is UNKNOWN. Two candidates:
-  every repaint of the interface rendered the whole frame again (changed:
-  the renderer now keeps the frame and redraws only a new one, not yet
-  checked against the original symptom), and the built-in libmpv
-  outputs sound through `pulse` instead of PipeWire (unchanged; adding
-  PipeWire changes what the binary links, ADR-0048).
-- Instead: a `libmpv.so.2` next to the executable replaces the built-in one.
-- Exit: count dropped frames in the release build with the stream that
-  showed them, before and after this change.
-
 ### Embedded player: the renderer's safe API trusts its caller
 - Where: [render.rs](../crates/cineo-player/src/embedded/render.rs)
 - Gap: `Display` holds any non-null pointer, `ProcAddress` may return any
