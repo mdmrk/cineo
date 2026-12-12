@@ -166,7 +166,7 @@
     <string name="stats_network">Red</string>
     <string name="stats_buffered">En búfer</string>
     <string name="stats_resolution">Resolución</string>
-    <string name="stats_video">Vídeo</string>
+    <string name="stats_codec">Códec</string>
     <string name="stats_decoder">Decodificador</string>
     <string name="stats_software">Software</string>
     <string name="stats_dropped">Fotogramas perdidos</string>

@@ -89,6 +89,8 @@ fun PlayerScreen(
     var buffering by remember { mutableStateOf(false) }
     var hold by remember { mutableStateOf(SeekHold()) }
     var stats by remember { mutableStateOf(false) }
+    var trends by remember { mutableStateOf(StatsTrends()) }
+    val latestTorrent by rememberUpdatedState(torrent)
     var menu by remember { mutableStateOf(false) }
     var fast by remember { mutableStateOf(false) }
     var speed by remember(playback.art.title) { mutableDoubleStateOf(1.0) }
@@ -99,7 +101,11 @@ fun PlayerScreen(
 
     LaunchedEffect(Unit) {
         snapshotFlow { status.value }.collect { current ->
-            if (current != null) hold = hold.settle(current.positionS, current.waiting, SystemClock.elapsedRealtime())
+            if (current != null) {
+                val now = SystemClock.elapsedRealtime()
+                hold = hold.settle(current.positionS, current.waiting, now)
+                trends = trends.sample(latestTorrent, current.stats, now)
+            }
         }
     }
     LaunchedEffect(started && waiting) {
@@ -301,7 +307,12 @@ fun PlayerScreen(
                 StatsPanel(
                     torrent,
                     current.stats,
-                    Modifier.align(Alignment.TopStart).safeDrawingPadding().padding(start = 16.dp, top = 72.dp),
+                    trends,
+                    onClose = { stats = false },
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .safeDrawingPadding()
+                        .padding(start = 16.dp, top = 72.dp, end = 16.dp, bottom = 96.dp),
                 )
             }
         }

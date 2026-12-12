@@ -1038,11 +1038,14 @@ local network (ADR-0044). On by default on the desktop.
   seeder, `going_back_while_a_torrent_connects_stops_it`; on the Redmi 9
   Sintel's WebTorrent torrent played within 2 s with picture and sound, and
   the notification appeared and went away, owner, 2026-11-04).
-- In the player, a stats button opens the desktop's streaming stats: the
-  torrent's speed, peers and progress, and mpv's network speed, buffer,
-  resolution, codec and bitrate, decoder and dropped frames
-  (`a_stream_plays_on_the_surface_and_its_progress_reaches_the_library`; not
-  yet seen on the phone).
+- In the player, a stats button opens the desktop's streaming stats panel,
+  closed with its ×: the torrent's speed, peers and progress, and mpv's
+  network speed, buffer, resolution, codec and bitrate, decoder and dropped
+  frames, with the desktop's figures, layout and colors; a graph before each
+  speed and the buffer shows its last minute, and zero peers or dropped
+  frames show in the warning color
+  (`a_stream_plays_on_the_surface_and_its_progress_reaches_the_library`,
+  `PlayerStatsTest`; not yet seen on the phone).
 - Subtitles and Audio menus in the player list the file's tracks and, for
   subtitles, Off and the addons' subtitles, which are fetched through
   `cineo-net`, kept in a private cache folder for that video and loaded into

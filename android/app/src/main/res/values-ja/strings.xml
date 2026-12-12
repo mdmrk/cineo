@@ -172,7 +172,7 @@
     <string name="stats_network">ネットワーク</string>
     <string name="stats_buffered">バッファ済み</string>
     <string name="stats_resolution">解像度</string>
-    <string name="stats_video">映像</string>
+    <string name="stats_codec">コーデック</string>
     <string name="stats_decoder">デコーダー</string>
     <string name="stats_software">ソフトウェア</string>
     <string name="stats_dropped">ドロップフレーム</string>

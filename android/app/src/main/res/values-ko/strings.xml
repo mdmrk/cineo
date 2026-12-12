@@ -172,7 +172,7 @@
     <string name="stats_network">네트워크</string>
     <string name="stats_buffered">버퍼링됨</string>
     <string name="stats_resolution">해상도</string>
-    <string name="stats_video">비디오</string>
+    <string name="stats_codec">코덱</string>
     <string name="stats_decoder">디코더</string>
     <string name="stats_software">소프트웨어</string>
     <string name="stats_dropped">드롭된 프레임</string>

@@ -166,7 +166,7 @@
     <string name="stats_network">Netzwerk</string>
     <string name="stats_buffered">Gepuffert</string>
     <string name="stats_resolution">Auflösung</string>
-    <string name="stats_video">Video</string>
+    <string name="stats_codec">Codec</string>
     <string name="stats_decoder">Decoder</string>
     <string name="stats_software">Software</string>
     <string name="stats_dropped">Verworfene Frames</string>

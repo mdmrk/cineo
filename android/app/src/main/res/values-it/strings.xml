@@ -166,7 +166,7 @@
     <string name="stats_network">Rete</string>
     <string name="stats_buffered">Nel buffer</string>
     <string name="stats_resolution">Risoluzione</string>
-    <string name="stats_video">Video</string>
+    <string name="stats_codec">Codec</string>
     <string name="stats_decoder">Decodificatore</string>
     <string name="stats_software">Software</string>
     <string name="stats_dropped">Fotogrammi persi</string>

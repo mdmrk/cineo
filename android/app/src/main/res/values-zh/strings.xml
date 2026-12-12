@@ -172,7 +172,7 @@
     <string name="stats_network">网络</string>
     <string name="stats_buffered">已缓冲</string>
     <string name="stats_resolution">分辨率</string>
-    <string name="stats_video">视频</string>
+    <string name="stats_codec">编码</string>
     <string name="stats_decoder">解码器</string>
     <string name="stats_software">软件</string>
     <string name="stats_dropped">丢帧</string>
