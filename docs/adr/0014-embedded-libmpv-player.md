@@ -79,6 +79,15 @@ Option 4.
   `egui_glow::CallbackFn` into the current framebuffer, with the callback's
   viewport, and frees the context on the same thread before the mpv core is
   destroyed. mpv's update callback only calls `egui::Context::request_repaint`.
+  With OpenGL 3 or OpenGL ES 3, mpv draws into a framebuffer of Cineo's
+  only when `mpv_render_context_update` reports a new frame or the window
+  size changes, and every repaint copies it to the window with
+  `glBlitFramebuffer`. A repaint for the controls therefore does not make mpv
+  scale the frame again. Before this change every egui repaint rendered the
+  whole frame, which delays the frame that mpv's video thread is waiting for
+  (it waits up to 200 ms, and a frame that misses its time counts as dropped;
+  mpv 0.42 `vo_libmpv.c` and `vo.c`). Older contexts, or a framebuffer that
+  is not complete, keep drawing straight into the window on every repaint.
 - **Events.** A dedicated thread blocks in `mpv_wait_event` and turns
   events into the existing `PlayerEvent`s. The IPC and embedded backends
   share one transport-independent event state machine, so progress, end

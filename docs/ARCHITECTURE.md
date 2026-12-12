@@ -85,7 +85,9 @@ The core's `Effect::Play(PlayRequest)` starts playback. `cineo-player`
 (`embedded::Player`) drives libmpv, which draws into the
 desktop window through the OpenGL render API. The desktop shell draws the
 video in an egui paint callback over the whole window and its own controls
-on top (`cineo-desktop/src/player/`). The controls send typed
+on top (`cineo-desktop/src/player/`). `embedded::Renderer` keeps the last
+frame in its own framebuffer and asks mpv for a new one only when mpv has
+one or the window size changed; other repaints copy the kept frame. The controls send typed
 `PlayerCommand`s; a `Status` snapshot (position, pause, volume, tracks)
 feeds them. `cineo-player` looks for `libmpv.so.2` and `libmpv.so` in the executable's
 directory first, and uses the linked-in libmpv (ADR-0048) when there is none.
