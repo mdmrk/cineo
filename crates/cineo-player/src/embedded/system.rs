@@ -11,6 +11,9 @@ const CA_FILES: &[&str] = &[
     "/etc/ssl/cert.pem",
 ];
 
+#[cfg(target_os = "linux")]
+const LINUX_AUDIO: &[(&str, &str)] = &[("ao", "pulse,alsa"), ("pulse-latency-hacks", "no")];
+
 fn ca_file(chosen: Option<String>, exists: impl Fn(&str) -> bool) -> Option<String> {
     chosen
         .into_iter()
@@ -26,9 +29,12 @@ pub(super) fn options() -> &'static [(&'static str, String)] {
         });
         info!(ca_file, "certificates for playback");
         let mut options = Vec::new();
-        if cfg!(target_os = "linux") {
-            options.push(("ao", "pulse,alsa".to_owned()));
-        }
+        #[cfg(target_os = "linux")]
+        options.extend(
+            LINUX_AUDIO
+                .iter()
+                .map(|&(name, value)| (name, value.to_owned())),
+        );
         options.extend(ca_file.map(|path| ("tls-ca-file", path)));
         options
     })
@@ -48,5 +54,12 @@ mod tests {
         let missing = ca_file(Some("/gone.crt".into()), |path| path == fedora);
         assert_eq!(missing.as_deref(), Some(fedora));
         assert_eq!(ca_file(None, |_| false), None);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn pulse_follows_the_servers_timing_so_video_frames_are_not_dropped() {
+        assert!(LINUX_AUDIO.contains(&("ao", "pulse,alsa")));
+        assert!(LINUX_AUDIO.contains(&("pulse-latency-hacks", "no")));
     }
 }

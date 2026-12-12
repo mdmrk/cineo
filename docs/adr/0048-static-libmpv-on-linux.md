@@ -48,6 +48,14 @@ VA-API differences (INFERRED then). A prototype on Arch, 2026-12-08:
   needs a missing one. FFmpeg loads NVIDIA's driver itself.
 - VA-API opens the DRM render node of the window's EGL display, on both
   Wayland and X11.
+- The built-in libmpv has no PipeWire output, so it plays through `pulse`,
+  then ALSA (`embedded::system`), with `pulse-latency-hacks=no`: mpv then
+  uses the server's own timing. With mpv's default (`yes`) on PipeWire
+  1.6's PulseAudio server, mpv dropped 12 frames in 20 s of 23.976 fps
+  video and 767 of 60 fps, against 0 and 0 with `no`, and the largest
+  audio-video offset at 60 fps fell from 43 ms to 13 ms (VERIFIED in
+  Cineo's window on Arch with an AMD GPU, 2026-12-12;
+  `pulse_follows_the_servers_timing_so_video_frames_are_not_dropped`).
 - mpv verifies TLS certificates (its default with FFmpeg 9) against the
   distro's CA bundle.
 - mpv is built with `-Dgpl=false` and FFmpeg without GPL, version3 or

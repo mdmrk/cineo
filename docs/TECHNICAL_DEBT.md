@@ -225,7 +225,9 @@ Format:
   window, other distros, Intel and NVIDIA are UNKNOWN. DASH manifests do not
   play (no libxml2).
   Cineo does not start on a system without libpulse, libasound, libEGL,
-  libva, libva-drm or libfontconfig.
+  libva, libva-drm or libfontconfig. Sound goes through `pulse` with
+  `pulse-latency-hacks=no` (ADR-0048); smooth video with it is VERIFIED on
+  PipeWire 1.6 only, and a PulseAudio server is UNKNOWN.
 - Instead: a `libmpv.so.2` next to the executable replaces the built-in one.
 - Exit: play a stream in the release build on Ubuntu, Fedora and NVIDIA.
 
