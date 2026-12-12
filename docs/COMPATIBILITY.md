@@ -18,7 +18,8 @@ Out of scope:
 - The legacy (`/stremio/v1`) and IPFS addon transports (ADR-0007).
 - Stremio account sync, analytics and telemetry.
 - Hosting, indexing or recommending content sources. Cineo is a client.
-- Platforms other than Linux x86_64, Windows x86_64 and Android (ADR-0028).
+- Platforms other than Linux x86_64, Windows x86_64, macOS and Android
+  (ADR-0027, ADR-0028, ADR-0035).
 
 | Status | Meaning |
 |--------|---------|
@@ -26,6 +27,7 @@ Out of scope:
 | **Supported** | Implemented, with automated tests |
 | **Partial** | Implemented with known gaps (listed in Notes) |
 | **Experimental** | Implemented, untested or behind a flag |
+| **Untested** | Built, but never run on that platform (platforms only) |
 | **Unsupported** | Not implemented (reason in Notes) |
 
 Rules:
@@ -77,7 +79,7 @@ _Last reviewed: 2026-10-13._
 | Detail page | Supported | Meta, seasons/episodes, streams per addon; unplayable sources disabled with a reason (`detail_lists_streams_and_only_playable_ones_can_be_played`). An open detail follows addons that load late, are removed or are reordered (`an_addon_restored_late_answers_a_detail_opened_before_it`, `a_removed_addon_leaves_the_streams_of_the_open_detail`, `moving_an_addon_reorders_the_open_streams_without_asking_again`) |
 | Stream list aggregated across addons | Supported | Partial failure kept per addon; GUI search, filters and sorting by quality, seeders or size. [Details](#stream-list) |
 | Stream search and filters | Supported | Cineo-only: search by name and description (every word, any case), filter by detected quality and by addon (`stream_search_and_quality_filter_narrow_the_list_and_keep_stream_indexes`, `stream_filter_needs_every_word_and_the_quality`) |
-| Playback in the window (libmpv) | Partial | libmpv loaded at runtime, checked against libmpv 0.41 and 0.42; several parts not seen with a real stream. [Details](#playback) |
+| Playback in the window (libmpv) | Partial | libmpv linked in on the desktop (ADR-0048), loaded from the APK on Android; checked against libmpv 0.41 and 0.42; several parts not seen with a real stream. [Details](#playback) |
 | Audio and subtitle track selection | Partial | Audio and Subtitles menus; preferred and second languages. [Details](#audio-and-subtitle-tracks) |
 | Settings (stremio-core `Settings` equivalents) | Partial | Player, subtitle, torrent and interface settings; some Stremio options not offered. [Details](#settings) |
 | Interface language | Supported | Eleven languages, from the OS locale or Settings; Chinese, Japanese and Korean not yet seen on screen. [Details](#interface-language) |
@@ -269,18 +271,17 @@ The full evidence for the rows above whose notes do not fit in the table.
 
 ### Playback
 
-- libmpv loaded at runtime (ADR-0014); without it, playback fails with a
-  message. The Linux release has mpv 0.42.0 and FFmpeg 9.1 linked in
-  (ADR-0048): all ten `real_libmpv_*` tests pass with it (2026-12-08).
-  A missing PulseAudio, ALSA, VA-API or fontconfig library turns off what
-  needs it (`a_missing_audio_library_is_never_tried`,
-  `without_va_api_only_nvidia_decoding_is_tried`,
-  `without_fontconfig_no_font_provider_is_used`).
-- The external mpv player was removed 2026-10-07.
+- The desktop builds have mpv 0.42.0 and FFmpeg 9.1 linked in
+  (ADR-0048): all ten `real_libmpv_*` tests pass with it on Linux
+  (2026-12-08). A `libmpv.so.2` next to the executable replaces it
+  (`only_a_library_next_to_the_executable_replaces_the_built_in_one`).
+  PulseAudio, ALSA, EGL, VA-API and fontconfig are linked normally, so
+  Cineo does not start on Linux without them. Android loads the APK's
+  libmpv; without it, playback fails with a message.
 - Playback, headers, resume, stop (also before the file loads) and tracks
   against real libmpv 0.41 (`real_libmpv_*`, `#[ignore]`, run 2026-10-07)
-  and 0.42.0 (all ten, run 2026-11-16 on Linux; Android and Windows bundle
-  0.42.0 from then and were not run on a device);
+  and 0.42.0 (all ten, run 2026-11-16 on Linux; Android bundles 0.42.0 from then
+  and was not run on a device);
   controls (`crates/cineo-desktop/tests/player_ui.rs`); until playback first
   starts (the file has loaded and mpv no longer waits), the meta `logo`
   pulses in the middle, or the title without one, over the dimmed meta
@@ -899,7 +900,9 @@ local network (ADR-0044). On by default on the desktop.
   logged).
 - Not seen under wine: the window's contents and video in it.
 - The libmpv results are of the DLL bundled up to v1.12.10. libmpv is now
-  linked in (ADR-0048); that build has not run yet (UNKNOWN).
+  linked in (ADR-0048); that build compiles and passes the tests in CI
+  (`check (windows)`, v1.13.1, 2026-12-11), but has not played anything
+  (UNKNOWN).
 - Nobody has run the app on real Windows yet, so playback, the link
   handover, scheme registration, SMTC media keys and keep-awake are UNKNOWN
   there (`desktop_commands_map_to_remotes` covers only the button mapping).
@@ -1052,7 +1055,7 @@ local network (ADR-0044). On by default on the desktop.
   app's own Inter, which covers Latin, Greek and Cyrillic only, and the font
   choice in Settings has no effect there
   (`surface_subtitles_are_drawn_with_the_font_in_the_given_folder`,
-  `real_libmpv_accepts_the_surface_font_options_over_a_chosen_font`,
+  `real_libmpv_accepts_the_surface_options_over_a_chosen_font`,
   `theFontIsTheOnlyFileInTheFolderAndAnOlderCopyIsReplaced`; not yet seen on
   the phone). The font is copied into the app's files at start only when it
   is missing, empty or older than the installed APK

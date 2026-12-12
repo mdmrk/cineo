@@ -57,7 +57,9 @@ curl -fsSL https://github.com/mdmrk/cineo/releases/latest/download/install.sh | 
 
 **macOS**
 
-1. Download `cineo-universal-macos.dmg` from the [latest release](https://github.com/mdmrk/cineo/releases/latest).
+macOS builds are paused; [v1.12.10](https://github.com/mdmrk/cineo/releases/tag/v1.12.10) is the last release with one.
+
+1. Download `cineo-universal-macos.dmg` from [v1.12.10](https://github.com/mdmrk/cineo/releases/tag/v1.12.10).
 2. Open it and drag Cineo to Applications.
 3. Open Cineo. macOS blocks it the first time, because the app is not notarized.
 4. Go to System Settings → Privacy & Security and click **Open Anyway**.

@@ -263,7 +263,7 @@ Format:
   and still be contacted; this includes the eight built-in fallback
   trackers (ADR-0026). DHT traffic (UDP) is not filtered either; the peer
   addresses it returns are (ADR-0026).
-- Why: SOCKS5 `CONNECT` covers TCP only, and librqbit 9.0.1 sends UDP
+- Why: SOCKS5 `CONNECT` covers TCP only, and librqbit 9.1.0 sends UDP
   tracker and DHT packets from its own sockets (INFERRED from its source:
   `librqbit-tracker-comms` `tracker_comms_udp.rs`).
 - Instead: HTTP trackers are filtered by the proxy, peer addresses by
@@ -580,12 +580,15 @@ Format:
 - Instead: the README explains how to open it.
 - Exit: sign with a Developer ID and notarize in CI.
 
-### Windows and macOS: the built-in libmpv has never been built
+### Windows and macOS: the built-in libmpv has never played
 - Where: [build.rs](../crates/cineo-player/build.rs)
-- Gap: the CI trial of 2026-12-08 failed on both; the fixes since then have
-  not run. Whether libmpv builds, links and plays there is UNKNOWN.
+- Gap: on Windows it builds and links in CI (v1.13.1, 2026-12-11), but the
+  `real_libmpv_*` tests run only on Linux and nobody has played a video
+  with it. On macOS the CI trial of 2026-12-08 failed and the jobs are
+  paused since, so whether it builds is UNKNOWN.
 - Why: the owner removed the prebuilt libmpv first (2026-12-08).
-- Exit: green `check` and `build` jobs on Windows and macOS.
+- Exit: a played video on Windows; green `check` and `build` jobs on
+  macOS.
 
 ### Linux: an in-app update keeps the old license texts
 - Where: [self_update.rs](../crates/cineo-desktop/src/self_update.rs) (`install`), [install.sh](../scripts/install.sh)
@@ -720,7 +723,7 @@ Format:
 
 ### Android: subtitles are drawn with one font
 - Where: [mod.rs](../crates/cineo-player/src/embedded/mod.rs)
-  (`surface_font_options`),
+  (`surface_options`),
   [SubtitleFont.kt](../android/app/src/main/java/io/github/mdmrk/cineo/SubtitleFont.kt)
 - Gap: every subtitle is drawn with Inter, so the font
   chosen on a synced desktop has no effect on Android, and scripts Inter does not

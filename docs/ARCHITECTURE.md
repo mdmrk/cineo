@@ -38,7 +38,7 @@ Cineo follows a **functional core, imperative shell** design (ADR-0001):
 |-------|---------------|
 | `cineo-core` | Protocol model (wire → domain), validation, filtering, URL building, aggregation, library/progress model, reducers |
 | `cineo-net` | `AddonClient`: fetch with timeouts, size caps, SSRF-safe resolver and redirect policy; both ends of the remote control (ADR-0044) |
-| `cineo-player` | Load libmpv at runtime, draw video into the window; typed commands, status and events (ADR-0014) |
+| `cineo-player` | Link libmpv in (load it on Android), draw video into the window; typed commands, status and events (ADR-0014) |
 | `cineo-store` | Persistence (installed addons, library, progress, settings) with migrations |
 | `cineo-desktop` | GUI shell: eframe/egui, custom theme, images via `cineo-net` |
 | `cineo-stream` | Local streaming engine: torrent sources → loopback HTTP URL (ADR-0010); `Torrents` runs the start, stop, status and lookahead steps for both shells |
@@ -82,15 +82,15 @@ through the same client and policy too; see [Sync boundary](#sync-boundary-adr-0
 ### Player boundary (ADR-0014)
 
 The core's `Effect::Play(PlayRequest)` starts playback. `cineo-player`
-(`embedded::Player`) loads libmpv at runtime, and libmpv draws into the
+(`embedded::Player`) drives libmpv, which draws into the
 desktop window through the OpenGL render API. The desktop shell draws the
 video in an egui paint callback over the whole window and its own controls
 on top (`cineo-desktop/src/player/`). The controls send typed
 `PlayerCommand`s; a `Status` snapshot (position, pause, volume, tracks)
-feeds them. Without libmpv, playback fails with a message saying so.
-`cineo-player` looks for `libmpv.so.2` and `libmpv.so` in the executable's
+feeds them. `cineo-player` looks for `libmpv.so.2` and `libmpv.so` in the executable's
 directory first, and uses the linked-in libmpv (ADR-0048) when there is none.
-Android loads the APK's.
+Android loads the APK's; without it, playback fails with a message
+saying so.
 
 mpv's events become `PlayerEvent`s (`Progress`, `Ended`, `Failed`,
 `Closed`) through a small state machine (`tracker`), which the shell turns
