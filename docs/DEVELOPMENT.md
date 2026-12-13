@@ -880,6 +880,17 @@ more than three months; it can be sent again from 2027-01-08, three months
 after v0.1.0. Before that review the owner decides whether store builds
 list the Community addon catalog (ADR-0030).
 
+### Website
+
+`site/index.html` is the project's landing page, a single HTML file with
+its screenshots, posters and the Inter font inlined. The `pages` workflow
+(`.github/workflows/pages.yml`) publishes `site/` to GitHub Pages
+(https://mdmrk.github.io/cineo/) on every push to `main` that changes it.
+The page reads the latest release's tag and file sizes from the GitHub API
+when it opens; without that it shows the sizes written in the file. When
+the screenshots in `docs/images/` or `fastlane/` change, the copies inside
+the page do not follow on their own.
+
 ## Pull requests
 
 - Run `scripts/check.sh` before opening one.
