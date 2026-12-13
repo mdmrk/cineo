@@ -24,6 +24,17 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/configure-pages@v6.0.0
+      - name: Minify the HTML
+        env:
+          MINHTML_VERSION: 0.18.1
+          MINHTML_SHA256: 8c7634c1c2d1ae343988320e928ee895ffa11f433ab3913000d8b6ea69d4bae3
+        run: |
+          curl -fsSLo "$RUNNER_TEMP/minhtml" "https://github.com/wilsonzlin/minify-html/releases/download/v${MINHTML_VERSION}/minhtml-${MINHTML_VERSION}-x86_64-unknown-linux-gnu"
+          echo "${MINHTML_SHA256}  $RUNNER_TEMP/minhtml" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/minhtml"
+          "$RUNNER_TEMP/minhtml" --minify-css --minify-js --keep-closing-tags --keep-html-and-head-opening-tags -o "$RUNNER_TEMP/index.html" site/index.html
+          wc -c site/index.html "$RUNNER_TEMP/index.html"
+          mv "$RUNNER_TEMP/index.html" site/index.html
       - uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: site

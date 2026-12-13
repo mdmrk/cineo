@@ -1,1 +1,403 @@
-<!doctype html><html lang=en><head><meta charset=utf-8><meta content="width=device-width,initial-scale=1" name=viewport><meta content=scale name=text-scale><meta content=dark name=color-scheme><title>Cineo</title><meta content="Cineo is a native media center for Stremio addons on Linux, Windows and Android. It plays what your addons find with mpv, torrents included. No account, no ads, no analytics." name=description><meta content=Cineo property=og:title><meta content="A native media center for Stremio addons, for Linux, Windows and Android." property=og:description><meta content=https://raw.githubusercontent.com/mdmrk/cineo/main/docs/images/home.png property=og:image><meta content=#14181d name=theme-color><link href=img/icon.png rel=icon type=image/png><link as=font crossorigin href=fonts/inter-400.woff2 rel=preload type=font/woff2><link as=font crossorigin href=fonts/inter-600.woff2 rel=preload type=font/woff2><link as=image crossorigin href=img/mask.png rel=preload><link imagesizes="(max-width: 900px) 100vw, min(100vw, 1602px)" imagesrcset="img/d-home-640.webp 640w, img/d-home-1024.webp 1024w, img/d-home-1602.webp 1602w" as=image fetchpriority=high href=img/d-home-1024.webp rel=preload><style>@font-face{font-family:Inter Cineo;font-weight:400;font-display:swap;src:url(fonts/inter-400.woff2)format("woff2")}@font-face{font-family:Inter Cineo;font-weight:600;font-display:swap;src:url(fonts/inter-600.woff2)format("woff2")}:root{--bg:#14181d;--sidebar:#101317;--panel:#1b2128;--surface:#252d36;--surface-hover:#313b46;--rule:#262e37;--bright:#f1f4f7;--text:#c3ccd6;--dim:#8b98a8;--faint:#606c7b;--accent:#34c77b;--accent-hover:#52d691;--on-accent:#06180e;color-scheme:dark;accent-color:var(--accent);--pad:max(clamp(20px,5vw,72px),calc((100vw - 1560px)/2));--logo:url(img/mask.png);--sans:"Inter Cineo",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,"JetBrains Mono","Cascadia Code","SF Mono",Menlo,Consolas,monospace}*{box-sizing:border-box}html{background:var(--bg);color:var(--text);font-family:var(--sans);font-size-adjust:from-font;-webkit-text-size-adjust:100%;text-size-adjust:100%;line-height:1.55}::selection{background:var(--accent);color:var(--on-accent)}body{margin:0;overflow-x:hidden}a{color:var(--bright);text-underline-offset:3px;text-decoration-color:var(--faint)}a:hover{text-decoration-color:var(--accent)}img{max-width:100%;height:auto;display:block}button{font:inherit}h2,h3{text-wrap:balance}p,figcaption{text-wrap:pretty}.sr{clip-path:inset(50%);white-space:nowrap;width:1px;height:1px;position:absolute;overflow:hidden}.stage{--lap:clamp(110px,17vw,260px);--mw:clamp(150px,24vw,330px);padding-bottom:calc(var(--lap) + var(--mw)*.78);isolation:isolate;position:relative;overflow:hidden}.wall{z-index:-2;opacity:.42;pointer-events:none;flex-direction:column;gap:18px;display:flex;position:absolute;inset:-12% -20% 0;transform:rotate(-9deg)}.track{gap:18px;width:max-content;display:flex}@media (prefers-reduced-motion:no-preference){.track{animation:120s linear infinite drift}}.track:nth-child(2){margin-left:-140px;animation-duration:150s;animation-direction:reverse}.track:nth-child(3){margin-left:-60px;animation-duration:135s}.track:nth-child(4){margin-left:-200px;animation-duration:165s;animation-direction:reverse}.track i{aspect-ratio:2/3;background-color:var(--panel);background-position:50%;background-size:cover;border-radius:6px;flex:none;width:150px}.p0{background-image:url(img/poster-0.webp)}.p1{background-image:url(img/poster-1.webp)}.p2{background-image:url(img/poster-2.webp)}.p3{background-image:url(img/poster-3.webp)}.p4{background-image:url(img/poster-4.webp)}.p5{background-image:url(img/poster-5.webp)}.p6{background-image:url(img/poster-6.webp)}.p7{background-image:url(img/poster-7.webp)}.p8{background-image:url(img/poster-8.webp)}.p9{background-image:url(img/poster-9.webp)}.p10{background-image:url(img/poster-10.webp)}.p11{background-image:url(img/poster-11.webp)}.p12{background-image:url(img/poster-12.webp)}.p13{background-image:url(img/poster-13.webp)}.p14{background-image:url(img/poster-14.webp)}.p15{background-image:url(img/poster-15.webp)}.p16{background-image:url(img/poster-16.webp)}.p17{background-image:url(img/poster-17.webp)}.p18{background-image:url(img/poster-18.webp)}.p19{background-image:url(img/poster-19.webp)}.p20{background-image:url(img/poster-20.webp)}.p21{background-image:url(img/poster-21.webp)}.p22{background-image:url(img/poster-22.webp)}.p23{background-image:url(img/poster-23.webp)}.p24{background-image:url(img/poster-24.webp)}@keyframes drift{to{transform:translate(-50%)}}.stage:before{content:"";z-index:-1;background:radial-gradient(70% 60% at 22% 38%,#14181df7 0%,#14181dd1 45%,#14181d59 100%),linear-gradient(180deg,#14181de6 0%,#14181d33 30%,#14181d66 65%,var(--bg)100%);position:absolute;inset:0}.stage:after{content:"";right:calc(var(--pad) + 4vw);bottom:calc(var(--lap) - var(--mw)*.3);width:var(--mw);aspect-ratio:656/618;-webkit-mask:var(--logo)center/contain no-repeat;mask:var(--logo)center/contain no-repeat;transform-origin:bottom;filter:drop-shadow(0 10px 30px #0009);pointer-events:none;background:linear-gradient(#f1f4f7 25%,#8b98a8 70%);position:absolute;transform:rotate(-6deg)}.stage>:not(.wall){z-index:1;position:relative}.top{padding:22px var(--pad);flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px;display:flex}.brand{color:var(--bright);align-items:center;gap:12px;font-size:1.1875rem;font-weight:600;text-decoration:none;display:flex}.brand i{aspect-ratio:656/618;background:var(--bright);width:34px;-webkit-mask:var(--logo)center/contain no-repeat;mask:var(--logo)center/contain no-repeat}.top nav{flex-wrap:wrap;align-items:center;gap:8px 26px;font-size:.9375rem;display:flex}.top nav a{color:var(--dim);text-decoration:none}.top nav a:hover{color:var(--bright)}.hero{padding:clamp(30px,6dvh,80px)var(--pad)0;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start;gap:40px clamp(32px,6vw,96px);display:grid}.hero>div{min-width:0}.hero h1{color:var(--bright);letter-spacing:-.065em;text-shadow:0 10px 60px #0009;margin:0 0 0 -.06em;font-size:clamp(min(6rem,27vw),1.5rem + 13vw,15rem);font-weight:600;line-height:.8}.lede{max-width:34em;color:var(--text);text-shadow:0 2px 16px var(--bg);margin:0 0 24px;font-size:1.125rem}.lede strong{color:var(--bright);font-weight:600}.install{background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow:hidden}.tabs{overscroll-behavior-x:contain;border-bottom:1px solid var(--rule);background:var(--sidebar);display:flex;overflow-x:auto}.tabs button{color:var(--dim);cursor:pointer;background:0 0;border:0;border-bottom:2px solid #0000;flex:1 0 auto;margin-bottom:-1px;padding:12px 8px;font-size:.875rem;font-weight:600}.tabs button:hover{color:var(--bright)}.tabs button[aria-selected=true]{color:var(--bright);border-bottom-color:var(--accent)}.pane{padding:18px}.pane[hidden]{display:none}.pane p{color:var(--dim);margin:0;font-size:.90625rem}.cmd{background:var(--bg);border:1px solid var(--rule);border-radius:8px;align-items:stretch;margin-bottom:14px;display:flex}.cmd code{min-width:0;font:.84375rem/1.5 var(--mono);color:var(--bright);white-space:nowrap;flex:1;padding:13px 14px;overflow-x:auto}.cmd code:before{content:"$ ";color:var(--accent)}.cmd.ps code:before{content:"> "}.btns{flex-wrap:wrap;gap:10px;margin-bottom:14px;display:flex}.btn{background:var(--accent);min-height:44px;color:var(--on-accent);cursor:pointer;white-space:nowrap;border:0;border-radius:8px;justify-content:center;align-items:center;gap:8px;padding:0 18px;font-size:.9375rem;font-weight:600;text-decoration:none;display:inline-flex}.btn:hover{background:var(--accent-hover)}.cmd .btn{border-radius:0 7px 7px 0;min-width:84px}.btn.quiet{background:var(--surface);color:var(--bright)}.btn.quiet:hover{background:var(--surface-hover)}.meta{border-top:1px solid var(--rule);color:var(--dim);padding:12px 18px;font-size:.8125rem}.meta a{color:var(--text)}.screen{z-index:2;padding-left:var(--pad);margin-top:calc(-1*clamp(110px,17vw,260px));position:relative}.screen img{border:1px solid #313b46;border-radius:8px;width:min(100% + 9vw,1602px);max-width:none}.shot{cursor:zoom-in;background:0 0;border:0;border-radius:8px;padding:0;display:block}.shot:focus-visible{outline:2px solid var(--bright);outline-offset:3px}.screen-wrap{z-index:2;padding-bottom:40px;position:relative;overflow-x:clip}.row{padding:60px 0 0}.row-head{padding:0 var(--pad);justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:16px;display:flex}.row-head h2{color:var(--bright);letter-spacing:-.02em;margin:0;font-size:clamp(1.625rem,1rem + 1.4vw,2.25rem);font-weight:600}.row-head .right{align-items:center;gap:18px;display:flex}.row-head .who{color:var(--dim);font-size:.875rem}.arrows{gap:6px;display:flex}.arrows button{background:var(--surface);width:40px;height:40px;color:var(--bright);cursor:pointer;border:0;border-radius:50%;font-size:1.25rem}.arrows button:hover{background:var(--surface-hover)}.strip{scroll-snap-type:x mandatory;scroll-padding:0 var(--pad);padding:6px var(--pad)16px;overscroll-behavior-x:contain;scrollbar-color:var(--surface-hover)transparent;align-items:flex-start;gap:18px;display:flex;overflow-x:auto}.strip figure{scroll-snap-align:start;flex:none;margin:0}.strip.wide figure{width:min(720px,84vw)}.strip.tall figure{width:min(250px,54vw)}.strip.tall figure.land{width:min(541px,88vw)}.strip .pic{cursor:zoom-in;outline-offset:2px;background:0 0;border:0;border-radius:9px;outline:2px solid #0000;width:100%;padding:0;transition:outline-color .15s;display:block;overflow:hidden}.strip .pic:hover,.strip .pic:focus-visible{outline-color:var(--bright)}.strip img{background:var(--panel);width:100%}.strip figcaption{color:var(--text);max-width:36em;margin-top:12px;font-size:.9375rem}.strip figcaption b{color:var(--bright);font-weight:600;display:block}.facts{padding:90px var(--pad)0}.facts>div{border-top:1px solid var(--rule);grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px 48px;padding:22px 0;display:grid}.facts>div:last-child{border-bottom:1px solid var(--rule)}.facts h3{color:var(--bright);letter-spacing:-.01em;margin:0;font-size:1.25rem;font-weight:600}.facts p{max-width:44em;color:var(--text);margin:0}.facts code{font:.9em var(--mono);color:var(--bright)}footer{padding:28px var(--pad)40px;border-top:1px solid var(--rule);color:var(--dim);flex-wrap:wrap;justify-content:space-between;gap:14px 32px;margin-top:90px;font-size:.84375rem;display:flex}footer a{color:var(--text)}dialog{background:0 0;border:0;max-width:96vw;max-height:94dvh;padding:0;overflow:visible}dialog:modal{overscroll-behavior:contain}dialog::backdrop{overscroll-behavior:contain;background:#0a0c0ff0;overflow:hidden}dialog img{border-radius:8px;width:auto;max-width:94vw;max-height:86dvh}dialog p{color:var(--text);text-align:center;margin:12px 0 0}dialog .nav,dialog .close{background:var(--surface);width:44px;height:44px;color:var(--bright);cursor:pointer;border:0;border-radius:50%;font-size:1.375rem;position:fixed}dialog .nav:hover,dialog .close:hover{background:var(--surface-hover)}dialog .nav{top:50%;transform:translateY(-50%)}dialog .prev{left:2vw}dialog .next{right:2vw}dialog .close{top:16px;right:16px}@media (width<=56.25em){.hero{grid-template-columns:minmax(0,1fr)}.screen{padding-right:var(--pad)}.screen img{width:100%}.top nav a.wide-only,.arrows,.row-head .who{display:none}.facts>div{grid-template-columns:1fr}.stage:before{background:linear-gradient(180deg,#14181dd9 0%,#14181dbf 40%,#14181d8c 75%,var(--bg)100%)}.track i{width:110px}}@media (width<=37.5em){.cmd{flex-direction:column}.cmd code{white-space:normal;word-break:break-all}.cmd .btn{border-radius:0 0 7px 7px}}@media (prefers-reduced-motion:no-preference){.strip{scroll-behavior:smooth}}</style></head><body><main><div class=stage><div aria-hidden=true class=wall><div class=track><i class=p13></i><i class=p19></i><i class=p5></i><i class=p22></i><i class=p23></i><i class=p16></i><i class=p7></i><i class=p24></i><i class=p9></i><i class=p6></i><i class=p15></i><i class=p0></i><i class=p18></i><i class=p8></i><i class=p14></i><i class=p21></i><i class=p11></i><i class=p3></i><i class=p17></i><i class=p2></i><i class=p1></i><i class=p20></i><i class=p12></i><i class=p4></i><i class=p10></i><i class=p13></i><i class=p19></i><i class=p5></i><i class=p22></i><i class=p23></i><i class=p16></i><i class=p7></i><i class=p24></i><i class=p9></i><i class=p6></i><i class=p15></i><i class=p0></i><i class=p18></i><i class=p8></i><i class=p14></i><i class=p21></i><i class=p11></i><i class=p3></i><i class=p17></i><i class=p2></i><i class=p1></i><i class=p20></i><i class=p12></i><i class=p4></i><i class=p10></i></div><div class=track><i class=p3></i><i class=p5></i><i class=p14></i><i class=p15></i><i class=p10></i><i class=p9></i><i class=p11></i><i class=p16></i><i class=p13></i><i class=p17></i><i class=p6></i><i class=p4></i><i class=p2></i><i class=p8></i><i class=p0></i><i class=p24></i><i class=p22></i><i class=p12></i><i class=p19></i><i class=p21></i><i class=p1></i><i class=p18></i><i class=p23></i><i class=p20></i><i class=p7></i><i class=p3></i><i class=p5></i><i class=p14></i><i class=p15></i><i class=p10></i><i class=p9></i><i class=p11></i><i class=p16></i><i class=p13></i><i class=p17></i><i class=p6></i><i class=p4></i><i class=p2></i><i class=p8></i><i class=p0></i><i class=p24></i><i class=p22></i><i class=p12></i><i class=p19></i><i class=p21></i><i class=p1></i><i class=p18></i><i class=p23></i><i class=p20></i><i class=p7></i></div><div class=track><i class=p20></i><i class=p24></i><i class=p19></i><i class=p12></i><i class=p8></i><i class=p22></i><i class=p0></i><i class=p16></i><i class=p21></i><i class=p23></i><i class=p4></i><i class=p5></i><i class=p14></i><i class=p9></i><i class=p7></i><i class=p10></i><i class=p13></i><i class=p15></i><i class=p6></i><i class=p1></i><i class=p18></i><i class=p2></i><i class=p17></i><i class=p3></i><i class=p11></i><i class=p20></i><i class=p24></i><i class=p19></i><i class=p12></i><i class=p8></i><i class=p22></i><i class=p0></i><i class=p16></i><i class=p21></i><i class=p23></i><i class=p4></i><i class=p5></i><i class=p14></i><i class=p9></i><i class=p7></i><i class=p10></i><i class=p13></i><i class=p15></i><i class=p6></i><i class=p1></i><i class=p18></i><i class=p2></i><i class=p17></i><i class=p3></i><i class=p11></i></div><div class=track><i class=p23></i><i class=p11></i><i class=p14></i><i class=p21></i><i class=p20></i><i class=p22></i><i class=p7></i><i class=p12></i><i class=p18></i><i class=p24></i><i class=p8></i><i class=p1></i><i class=p17></i><i class=p0></i><i class=p6></i><i class=p15></i><i class=p4></i><i class=p10></i><i class=p5></i><i class=p13></i><i class=p16></i><i class=p3></i><i class=p2></i><i class=p19></i><i class=p9></i><i class=p23></i><i class=p11></i><i class=p14></i><i class=p21></i><i class=p20></i><i class=p22></i><i class=p7></i><i class=p12></i><i class=p18></i><i class=p24></i><i class=p8></i><i class=p1></i><i class=p17></i><i class=p0></i><i class=p6></i><i class=p15></i><i class=p4></i><i class=p10></i><i class=p5></i><i class=p13></i><i class=p16></i><i class=p3></i><i class=p2></i><i class=p19></i><i class=p9></i></div></div><header class=top><a class=brand href=#><i></i>Cineo</a><nav><a class=wide-only href=#desktop>Screens</a><a href=#get>Install</a><a href=https://github.com/mdmrk/cineo>GitHub</a></nav></header><section class=hero><div><h1>Cineo</h1></div><div><p class=lede>Cineo is a free, open source media center for <strong>Stremio addons</strong> on Linux, Windows and Android. Add the addons you want and it lists their catalogs, puts every addon's streams for a title on one page and plays them with mpv, torrents included. There is no account to create, and Cineo shows no ads and sends no analytics.</p><div class=install id=get><div aria-label="Operating system" class=tabs role=tablist><button aria-selected=true data-os=linux id=tab-linux role=tab type=button>Linux</button><button aria-selected=false data-os=windows id=tab-windows role=tab tabindex=-1 type=button>Windows</button><button aria-selected=false data-os=android id=tab-android role=tab tabindex=-1 type=button>Android</button><button aria-selected=false data-os=macos id=tab-macos role=tab tabindex=-1 type=button>macOS</button></div><div aria-labelledby=tab-linux class=pane data-os=linux role=tabpanel><div class=cmd><code>curl -fsSL https://github.com/mdmrk/cineo/releases/latest/download/install.sh | sh</code><button class=btn data-copy type=button>Copy</button><span class=sr role=status></span></div><p>Paste it in a terminal. It installs Cineo for your user, with mpv inside, and adds it to your app menu. For x86_64.</p></div><div aria-labelledby=tab-windows class=pane data-os=windows hidden role=tabpanel><div class="cmd ps"><code>irm https://github.com/mdmrk/cineo/releases/latest/download/install.ps1 | iex</code><button class=btn data-copy type=button>Copy</button><span class=sr role=status></span></div><p>Paste it in PowerShell. It installs Cineo for your user, with mpv inside, and adds it to the Start menu.</p></div><div aria-labelledby=tab-android class=pane data-os=android hidden role=tabpanel><div class=btns><a class=btn href=https://github.com/mdmrk/cineo/releases/latest/download/cineo-arm64-android.apk>Download the APK</a><a class="btn quiet" href=https://github.com/mdmrk/cineo/releases/latest/download/cineo-arm32-android.apk>32-bit APK</a></div><p>Open the file and tap Install. If your device says it is not compatible, as many TV boxes do, take the 32-bit one.</p></div><div aria-labelledby=tab-macos class=pane data-os=macos hidden role=tabpanel><div class=btns><a class="btn quiet" href=https://github.com/mdmrk/cineo/releases/tag/v1.12.10>v1.12.10 for macOS</a></div><p>macOS builds are paused. v1.12.10 is the last one; it is not notarized, so open it once from System Settings → Privacy & Security → Open Anyway.</p></div><div class=meta><span data-ver>Latest release</span> · MIT licence · <a href=https://github.com/mdmrk/cineo/releases>all releases</a> · <a href=https://github.com/mdmrk/cineo#uninstall>uninstall</a></div></div></div></section></div><div class=screen-wrap><div class=screen><button class=shot type=button><img alt="Cineo home screen: a featured film, the films you were watching and the catalog rows of three addons" sizes="(max-width: 900px) 100vw, min(100vw, 1602px)" srcset="img/d-home-640.webp 640w, img/d-home-1024.webp 1024w, img/d-home-1602.webp 1602w" data-cap=Home data-full=img/d-home-1602.webp decoding=async fetchpriority=high height=1002 src=img/d-home-1024.webp width=1602></button></div></div><section class=row id=desktop><div class=row-head><h2>On the desktop</h2><div class=right><span class=who>Linux · Windows · macOS</span><div class=arrows><button aria-label=Back data-dir=-1 type=button>‹</button><button aria-label=Forward data-dir=1 type=button>›</button></div></div></div><div class="strip wide"><figure><button class=pic type=button><img alt="The page of Sintel with its streams" sizes="min(720px, 84vw)" srcset="img/d-detail-640.webp 640w, img/d-detail-1024.webp 1024w, img/d-detail-1602.webp 1602w" data-full=img/d-detail-1602.webp height=1002 loading=lazy src=img/d-detail-1024.webp width=1602></button><figcaption><b>Film page</b>The streams from all your addons, HTTP and torrent side by side, with their quality.</figcaption></figure><figure><button class=pic type=button><img alt="Tears of Steel playing with English subtitles" sizes="min(720px, 84vw)" srcset="img/d-player-640.webp 640w, img/d-player-1024.webp 1024w, img/d-player-1602.webp 1602w" data-full=img/d-player-1602.webp height=1002 loading=lazy src=img/d-player-1024.webp width=1602></button><figcaption><b>Player</b>mpv inside the window. Torrents play through Cineo's own engine, so you do not need the Stremio server.</figcaption></figure><figure><button class=pic type=button><img alt="The subtitles menu in the player" sizes="min(720px, 84vw)" srcset="img/d-subtitles-640.webp 640w, img/d-subtitles-1024.webp 1024w, img/d-subtitles-1602.webp 1602w" data-full=img/d-subtitles-1602.webp height=1002 loading=lazy src=img/d-subtitles-1024.webp width=1602></button><figcaption><b>Subtitles</b>From your subtitle addons, switched in the player next to the audio tracks.</figcaption></figure><figure><button class=pic type=button><img alt="The page of the series Caminandes with its episodes" sizes="min(720px, 84vw)" srcset="img/d-series-640.webp 640w, img/d-series-1024.webp 1024w, img/d-series-1602.webp 1602w" data-full=img/d-series-1602.webp height=1002 loading=lazy src=img/d-series-1024.webp width=1602></button><figcaption><b>Series</b>Seasons and episodes.</figcaption></figure><figure><button class=pic type=button><img alt="Search results from two addons" sizes="min(720px, 84vw)" srcset="img/d-search-640.webp 640w, img/d-search-1024.webp 1024w, img/d-search-1602.webp 1602w" data-full=img/d-search-1602.webp height=1002 loading=lazy src=img/d-search-1024.webp width=1602></button><figcaption><b>Search</b>One query to every addon that can search.</figcaption></figure><figure><button class=pic type=button><img alt="A whole catalog filtered by genre" sizes="min(720px, 84vw)" srcset="img/d-catalog-640.webp 640w, img/d-catalog-1024.webp 1024w, img/d-catalog-1602.webp 1602w" data-full=img/d-catalog-1602.webp height=1002 loading=lazy src=img/d-catalog-1024.webp width=1602></button><figcaption><b>Catalogs</b>A whole catalog, filtered by genre.</figcaption></figure></div></section><section class=row id=phone><div class=row-head><h2>On the phone</h2><div class=right><span class=who>Android</span><div class=arrows><button aria-label=Back data-dir=-1 type=button>‹</button><button aria-label=Forward data-dir=1 type=button>›</button></div></div></div><div class="strip tall"><figure><button class=pic type=button><img alt="Home screen on Android" sizes="min(250px, 54vw)" srcset="img/p-1-360.webp 360w, img/p-1-720.webp 720w" data-full=img/p-1-full.webp height=2340 loading=lazy src=img/p-1-720.webp width=1080></button><figcaption><b>Home</b></figcaption></figure><figure><button class=pic type=button><img alt="A film page with its streams on Android" sizes="min(250px, 54vw)" srcset="img/p-2-360.webp 360w, img/p-2-720.webp 720w" data-full=img/p-2-full.webp height=2340 loading=lazy src=img/p-2-720.webp width=1080></button><figcaption><b>Streams</b></figcaption></figure><figure class=land><button class=pic type=button><img alt="A film playing on Android" sizes="min(541px, 88vw)" srcset="img/p-3-540.webp 540w, img/p-3-1080.webp 1080w" data-full=img/p-3-full.webp height=1080 loading=lazy src=img/p-3-1080.webp width=2340></button><figcaption><b>Player</b></figcaption></figure><figure><button class=pic type=button><img alt="Search on Android" sizes="min(250px, 54vw)" srcset="img/p-4-360.webp 360w, img/p-4-720.webp 720w" data-full=img/p-4-full.webp height=2340 loading=lazy src=img/p-4-720.webp width=1080></button><figcaption><b>Search</b></figcaption></figure><figure><button class=pic type=button><img alt="The library on Android" sizes="min(250px, 54vw)" srcset="img/p-5-360.webp 360w, img/p-5-720.webp 720w" data-full=img/p-5-full.webp height=2340 loading=lazy src=img/p-5-720.webp width=1080></button><figcaption><b>Library</b></figcaption></figure><figure class=land><button class=pic type=button><img alt="The subtitles menu on Android" sizes="min(541px, 88vw)" srcset="img/p-6-540.webp 540w, img/p-6-1080.webp 1080w" data-full=img/p-6-full.webp height=1080 loading=lazy src=img/p-6-1080.webp width=2340></button><figcaption><b>Subtitles</b></figcaption></figure><figure><button class=pic type=button><img alt="Installed addons on Android" sizes="min(250px, 54vw)" srcset="img/p-7-360.webp 360w, img/p-7-720.webp 720w" data-full=img/p-7-full.webp height=2340 loading=lazy src=img/p-7-720.webp width=1080></button><figcaption><b>Addons</b></figcaption></figure></div></section><section class=facts><div><h3>Your phone as a remote</h3><p>On the same network, Cineo on Android sends a stream to Cineo on your computer and then controls playback there: pause, seek, volume, audio and subtitle tracks.</p></div><div><h3>Sync is off until you pair</h3><p>Pair two devices with a QR code and Cineo keeps your library, progress, favourites, addons and settings the same on both, encrypted end to end. The server cannot read them, and you do not need an account.</p></div><div><h3>Rust and libmpv</h3><p>The desktop app uses egui and the Android app uses Jetpack Compose, both over the same Rust core, with libmpv built in. The Linux download is about <span data-size=cineo-x86_64-linux.gz>33 MB</span>, player included.</p></div><div><h3>Any Stremio addon</h3><p>Paste an addon's <code>manifest.json</code> link. Its catalogs, streams and subtitles show up next to the rest.</p></div></section></main><footer><span>Cineo is MIT licensed and not affiliated with Stremio. The films and posters on this page are Creative Commons or public domain; <a href=https://github.com/mdmrk/cineo/blob/main/docs/LEGAL.md#screenshots>credits</a>.</span><span><a href=https://github.com/mdmrk/cineo/issues>Issues</a> · <a href=https://github.com/mdmrk/cineo/blob/main/docs/COMPATIBILITY.md>What works</a></span></footer><dialog aria-label=Screenshot closedby=any id=viewer><button aria-label=Close class=close type=button>×</button><button class="nav prev" aria-label=Previous type=button>‹</button><figure style=margin:0><img alt><p></p></figure><button class="nav next" aria-label=Next type=button>›</button></dialog><script>const tabs=[...document.querySelectorAll(`.tabs button`)],panes=[...document.querySelectorAll(`.pane`)];function show(os){tabs.forEach(t=>{t.setAttribute(`aria-selected`,String(t.dataset.os===os)),t.tabIndex=t.dataset.os===os?0:-1}),panes.forEach(p=>{p.hidden=p.dataset.os!==os})}tabs.forEach((t,i)=>{t.addEventListener(`click`,()=>show(t.dataset.os)),t.addEventListener(`keydown`,e=>{let to={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:tabs.length-1}[e.key];if(to===void 0)return;e.preventDefault();let next=tabs[(to+tabs.length)%tabs.length];show(next.dataset.os),next.focus()})});const ua=navigator.userAgent;show(/Android/i.test(ua)?`android`:/Windows/i.test(ua)?`windows`:/Macintosh|Mac OS X/i.test(ua)&&!/iPhone|iPad/i.test(ua)?`macos`:`linux`),document.querySelectorAll(`[data-copy]`).forEach(b=>{let code=b.parentElement.querySelector(`code`),status=b.parentElement.querySelector(`[role=status]`),timer;b.addEventListener(`click`,async()=>{clearTimeout(timer);let msg=`Copied`;try{await navigator.clipboard.writeText(code.innerText.trim())}catch{getSelection().selectAllChildren(code),msg=`Selected, press Ctrl+C`}b.textContent=msg===`Copied`?`Copied`:`Copy`,status.textContent=msg,timer=setTimeout(()=>{b.textContent=`Copy`,status.textContent=``},1600)})}),document.querySelectorAll(`.row`).forEach(row=>{let strip=row.querySelector(`.strip`);row.querySelectorAll(`.arrows button`).forEach(b=>b.addEventListener(`click`,()=>{strip.scrollBy({left:Number(b.dataset.dir)*strip.clientWidth*.8})}))});const viewer=document.getElementById(`viewer`),vImg=viewer.querySelector(`img`),vCap=viewer.querySelector(`p`);let set=[],at=0;function open(imgs,i){set=imgs,at=i;let img=set[at];vImg.src=img.dataset.full||img.currentSrc||img.src,vImg.alt=img.alt;let cap=img.closest(`figure`)?.querySelector(`figcaption b`);vCap.textContent=cap?cap.textContent:img.dataset.cap||``,viewer.open||viewer.showModal()}const hero=document.querySelector(`.screen img`);hero.closest(`button`).addEventListener(`click`,()=>open([hero,...document.querySelectorAll(`#desktop img`)],0)),document.querySelectorAll(`.strip`).forEach(strip=>{let pics=[...strip.querySelectorAll(`.pic`)],imgs=pics.map(b=>b.querySelector(`img`));pics.forEach((b,i)=>b.addEventListener(`click`,()=>open(imgs,i)))});const step=d=>open(set,(at+d+set.length)%set.length);viewer.querySelector(`.prev`).addEventListener(`click`,()=>step(-1)),viewer.querySelector(`.next`).addEventListener(`click`,()=>step(1)),viewer.querySelector(`.close`).addEventListener(`click`,()=>viewer.close()),`closedBy`in HTMLDialogElement.prototype||viewer.addEventListener(`click`,e=>{e.target===viewer&&viewer.close()}),viewer.addEventListener(`keydown`,e=>{e.key===`ArrowLeft`&&step(-1),e.key===`ArrowRight`&&step(1)}),fetch(`https://api.github.com/repos/mdmrk/cineo/releases/latest`).then(r=>r.ok?r.json():null).then(j=>{j&&(j.tag_name&&document.querySelectorAll(`[data-ver]`).forEach(e=>{e.textContent=j.tag_name}),(j.assets||[]).forEach(a=>{let el=document.querySelector(`[data-size="`+a.name+`"]`);el&&(el.textContent=Math.round(a.size/1e6)+` MB`)}))}).catch(()=>{});</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="text-scale" content="scale">
+<meta name="color-scheme" content="dark">
+<title>Cineo</title>
+<meta name="description" content="Cineo is a native media center for Stremio addons on Linux, Windows and Android. It plays what your addons find with mpv, torrents included. No account, no ads, no analytics.">
+<meta property="og:title" content="Cineo">
+<meta property="og:description" content="A native media center for Stremio addons, for Linux, Windows and Android.">
+<meta property="og:image" content="https://raw.githubusercontent.com/mdmrk/cineo/main/docs/images/home.png">
+<meta name="theme-color" content="#14181d">
+<link rel="icon" type="image/png" href="img/icon.png">
+<link rel="preload" href="fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/mask.png" as="image" crossorigin>
+<link rel="preload" as="image" href="img/d-home-1024.webp" imagesrcset="img/d-home-640.webp 640w, img/d-home-1024.webp 1024w, img/d-home-1602.webp 1602w" imagesizes="(max-width: 900px) 100vw, min(100vw, 1602px)" fetchpriority="high">
+<style>
+@font-face { font-family: "Inter Cineo"; font-weight: 400; font-display: swap; src: url(fonts/inter-400.woff2) format("woff2"); }
+@font-face { font-family: "Inter Cineo"; font-weight: 600; font-display: swap; src: url(fonts/inter-600.woff2) format("woff2"); }
+:root {
+  --bg: #14181d;
+  --sidebar: #101317;
+  --panel: #1b2128;
+  --surface: #252d36;
+  --surface-hover: #313b46;
+  --rule: #262e37;
+  --bright: #f1f4f7;
+  --text: #c3ccd6;
+  --dim: #8b98a8;
+  --faint: #606c7b;
+  --accent: #34c77b;
+  --accent-hover: #52d691;
+  --on-accent: #06180e;
+  color-scheme: dark;
+  accent-color: var(--accent);
+  --pad: max(clamp(20px, 5vw, 72px), calc((100vw - 1560px) / 2));
+  --logo: url(img/mask.png);
+  --sans: "Inter Cineo", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "JetBrains Mono", "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.55; font-size-adjust: from-font; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+::selection { background: var(--accent); color: var(--on-accent); }
+body { margin: 0; overflow-x: hidden; }
+a { color: var(--bright); text-underline-offset: 3px; text-decoration-color: var(--faint); }
+a:hover { text-decoration-color: var(--accent); }
+img { display: block; max-width: 100%; height: auto; }
+button { font: inherit; }
+h2, h3 { text-wrap: balance; }
+p, figcaption { text-wrap: pretty; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.stage { --lap: clamp(110px, 17vw, 260px); --mw: clamp(150px, 24vw, 330px); position: relative; overflow: hidden; padding-bottom: calc(var(--lap) + var(--mw) * 0.78); isolation: isolate; }
+.wall { position: absolute; inset: -12% -20% 0 -20%; z-index: -2; display: flex; flex-direction: column; gap: 18px; transform: rotate(-9deg); opacity: 0.42; pointer-events: none; }
+.track { display: flex; gap: 18px; width: max-content; }
+@media (prefers-reduced-motion: no-preference) {
+  .track { animation: drift 120s linear infinite; }
+}
+.track:nth-child(2) { animation-direction: reverse; animation-duration: 150s; margin-left: -140px; }
+.track:nth-child(3) { animation-duration: 135s; margin-left: -60px; }
+.track:nth-child(4) { animation-direction: reverse; animation-duration: 165s; margin-left: -200px; }
+.track i { flex: none; width: 150px; aspect-ratio: 2 / 3; border-radius: 6px; background-color: var(--panel); background-position: center; background-size: cover; }
+.p0 { background-image: url(img/poster-0.webp); }
+.p1 { background-image: url(img/poster-1.webp); }
+.p2 { background-image: url(img/poster-2.webp); }
+.p3 { background-image: url(img/poster-3.webp); }
+.p4 { background-image: url(img/poster-4.webp); }
+.p5 { background-image: url(img/poster-5.webp); }
+.p6 { background-image: url(img/poster-6.webp); }
+.p7 { background-image: url(img/poster-7.webp); }
+.p8 { background-image: url(img/poster-8.webp); }
+.p9 { background-image: url(img/poster-9.webp); }
+.p10 { background-image: url(img/poster-10.webp); }
+.p11 { background-image: url(img/poster-11.webp); }
+.p12 { background-image: url(img/poster-12.webp); }
+.p13 { background-image: url(img/poster-13.webp); }
+.p14 { background-image: url(img/poster-14.webp); }
+.p15 { background-image: url(img/poster-15.webp); }
+.p16 { background-image: url(img/poster-16.webp); }
+.p17 { background-image: url(img/poster-17.webp); }
+.p18 { background-image: url(img/poster-18.webp); }
+.p19 { background-image: url(img/poster-19.webp); }
+.p20 { background-image: url(img/poster-20.webp); }
+.p21 { background-image: url(img/poster-21.webp); }
+.p22 { background-image: url(img/poster-22.webp); }
+.p23 { background-image: url(img/poster-23.webp); }
+.p24 { background-image: url(img/poster-24.webp); }
+@keyframes drift { to { transform: translateX(-50%); } }
+.stage::before { content: ""; position: absolute; inset: 0; z-index: -1; background:
+  radial-gradient(70% 60% at 22% 38%, rgba(20, 24, 29, 0.97) 0%, rgba(20, 24, 29, 0.82) 45%, rgba(20, 24, 29, 0.35) 100%),
+  linear-gradient(180deg, rgba(20, 24, 29, 0.9) 0%, rgba(20, 24, 29, 0.2) 30%, rgba(20, 24, 29, 0.4) 65%, var(--bg) 100%); }
+.stage::after { content: ""; position: absolute; right: calc(var(--pad) + 4vw); bottom: calc(var(--lap) - var(--mw) * 0.3); width: var(--mw); aspect-ratio: 656 / 618; background: linear-gradient(180deg, #f1f4f7 25%, #8b98a8 70%); -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; transform: rotate(-6deg); transform-origin: bottom center; filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.6)); pointer-events: none; }
+.stage > :not(.wall) { position: relative; z-index: 1; }
+
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 22px var(--pad); }
+.brand { display: flex; align-items: center; gap: 12px; color: var(--bright); text-decoration: none; font-weight: 600; font-size: 1.1875rem; }
+.brand i { width: 34px; aspect-ratio: 656 / 618; background: var(--bright); -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; }
+.top nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 26px; font-size: 0.9375rem; }
+.top nav a { color: var(--dim); text-decoration: none; }
+.top nav a:hover { color: var(--bright); }
+
+.hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px clamp(32px, 6vw, 96px); align-items: start; padding: clamp(30px, 6dvh, 80px) var(--pad) 0; }
+.hero > div { min-width: 0; }
+.hero h1 { margin: 0 0 0 -0.06em; color: var(--bright); font-weight: 600; font-size: clamp(min(6rem, 27vw), 1.5rem + 13vw, 15rem); line-height: 0.8; letter-spacing: -0.065em; text-shadow: 0 10px 60px rgba(0, 0, 0, 0.6); }
+.lede { max-width: 34em; margin: 0 0 24px; font-size: 1.125rem; color: var(--text); text-shadow: 0 2px 16px var(--bg); }
+.lede strong { color: var(--bright); font-weight: 600; }
+
+.install { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+.tabs { display: flex; overflow-x: auto; overscroll-behavior-x: contain; border-bottom: 1px solid var(--rule); background: var(--sidebar); }
+.tabs button { flex: 1 0 auto; padding: 12px 8px; border: 0; background: none; color: var(--dim); font-size: 0.875rem; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs button:hover { color: var(--bright); }
+.tabs button[aria-selected="true"] { color: var(--bright); border-bottom-color: var(--accent); }
+.pane { padding: 18px; }
+.pane[hidden] { display: none; }
+.pane p { margin: 0; font-size: 0.90625rem; color: var(--dim); }
+.cmd { display: flex; align-items: stretch; background: var(--bg); border: 1px solid var(--rule); border-radius: 8px; margin-bottom: 14px; }
+.cmd code { flex: 1; min-width: 0; padding: 13px 14px; font: 0.84375rem/1.5 var(--mono); color: var(--bright); overflow-x: auto; white-space: nowrap; }
+.cmd code::before { content: "$ "; color: var(--accent); }
+.cmd.ps code::before { content: "> "; }
+.btns { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 18px; min-height: 44px; border: 0; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-size: 0.9375rem; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.btn:hover { background: var(--accent-hover); }
+.cmd .btn { border-radius: 0 7px 7px 0; min-width: 84px; }
+.btn.quiet { background: var(--surface); color: var(--bright); }
+.btn.quiet:hover { background: var(--surface-hover); }
+.meta { padding: 12px 18px; border-top: 1px solid var(--rule); font-size: 0.8125rem; color: var(--dim); }
+.meta a { color: var(--text); }
+
+.screen { position: relative; z-index: 2; margin-top: calc(-1 * clamp(110px, 17vw, 260px)); padding-left: var(--pad); }
+.screen img { width: min(calc(100% + 9vw), 1602px); max-width: none; border-radius: 8px; border: 1px solid #313b46; }
+.shot { display: block; padding: 0; border: 0; background: none; border-radius: 8px; cursor: zoom-in; }
+.shot:focus-visible { outline: 2px solid var(--bright); outline-offset: 3px; }
+.screen-wrap { overflow-x: clip; padding-bottom: 40px; position: relative; z-index: 2; }
+
+.row { padding: 60px 0 0; }
+.row-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 0 var(--pad); margin-bottom: 16px; }
+.row-head h2 { margin: 0; color: var(--bright); font-size: clamp(1.625rem, 1rem + 1.4vw, 2.25rem); font-weight: 600; letter-spacing: -0.02em; }
+.row-head .right { display: flex; align-items: center; gap: 18px; }
+.row-head .who { color: var(--dim); font-size: 0.875rem; }
+.arrows { display: flex; gap: 6px; }
+.arrows button { width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--surface); color: var(--bright); font-size: 1.25rem; cursor: pointer; }
+.arrows button:hover { background: var(--surface-hover); }
+.strip { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--pad); padding: 6px var(--pad) 16px; overscroll-behavior-x: contain; scrollbar-color: var(--surface-hover) transparent; align-items: flex-start; }
+.strip figure { margin: 0; flex: none; scroll-snap-align: start; }
+.strip.wide figure { width: min(720px, 84vw); }
+.strip.tall figure { width: min(250px, 54vw); }
+.strip.tall figure.land { width: min(541px, 88vw); }
+.strip .pic { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 9px; overflow: hidden; outline: 2px solid transparent; outline-offset: 2px; transition: outline-color 0.15s; }
+.strip .pic:hover, .strip .pic:focus-visible { outline-color: var(--bright); }
+.strip img { width: 100%; background: var(--panel); }
+.strip figcaption { margin-top: 12px; font-size: 0.9375rem; color: var(--text); max-width: 36em; }
+.strip figcaption b { display: block; color: var(--bright); font-weight: 600; }
+
+.facts { padding: 90px var(--pad) 0; }
+.facts > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px 48px; padding: 22px 0; border-top: 1px solid var(--rule); }
+.facts > div:last-child { border-bottom: 1px solid var(--rule); }
+.facts h3 { margin: 0; color: var(--bright); font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; }
+.facts p { margin: 0; max-width: 44em; color: var(--text); }
+.facts code { font: 0.9em var(--mono); color: var(--bright); }
+
+
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 32px; margin-top: 90px; padding: 28px var(--pad) 40px; border-top: 1px solid var(--rule); color: var(--dim); font-size: 0.84375rem; }
+footer a { color: var(--text); }
+
+dialog { padding: 0; border: 0; background: transparent; max-width: 96vw; max-height: 94dvh; overflow: visible; }
+dialog:modal { overscroll-behavior: contain; }
+dialog::backdrop { background: rgba(10, 12, 15, 0.94); overflow: hidden; overscroll-behavior: contain; }
+dialog img { max-width: 94vw; max-height: 86dvh; width: auto; border-radius: 8px; }
+dialog p { margin: 12px 0 0; color: var(--text); text-align: center; }
+dialog .nav, dialog .close { position: fixed; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--surface); color: var(--bright); font-size: 1.375rem; cursor: pointer; }
+dialog .nav:hover, dialog .close:hover { background: var(--surface-hover); }
+dialog .nav { top: 50%; transform: translateY(-50%); }
+dialog .prev { left: 2vw; }
+dialog .next { right: 2vw; }
+dialog .close { top: 16px; right: 16px; }
+
+@media (max-width: 56.25em) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .top nav a.wide-only { display: none; }
+  .arrows, .row-head .who { display: none; }
+  .facts > div { grid-template-columns: 1fr; }
+  .stage::before { background: linear-gradient(180deg, rgba(20, 24, 29, 0.85) 0%, rgba(20, 24, 29, 0.75) 40%, rgba(20, 24, 29, 0.55) 75%, var(--bg) 100%); }
+  .track i { width: 110px; }
+}
+@media (max-width: 37.5em) {
+  .cmd { flex-direction: column; }
+  .cmd code { white-space: normal; word-break: break-all; }
+  .cmd .btn { border-radius: 0 0 7px 7px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .strip { scroll-behavior: smooth; }
+}
+</style>
+</head>
+<body>
+
+<main>
+<div class="stage">
+  <div class="wall" aria-hidden="true"><div class="track"><i class="p13"></i><i class="p19"></i><i class="p5"></i><i class="p22"></i><i class="p23"></i><i class="p16"></i><i class="p7"></i><i class="p24"></i><i class="p9"></i><i class="p6"></i><i class="p15"></i><i class="p0"></i><i class="p18"></i><i class="p8"></i><i class="p14"></i><i class="p21"></i><i class="p11"></i><i class="p3"></i><i class="p17"></i><i class="p2"></i><i class="p1"></i><i class="p20"></i><i class="p12"></i><i class="p4"></i><i class="p10"></i><i class="p13"></i><i class="p19"></i><i class="p5"></i><i class="p22"></i><i class="p23"></i><i class="p16"></i><i class="p7"></i><i class="p24"></i><i class="p9"></i><i class="p6"></i><i class="p15"></i><i class="p0"></i><i class="p18"></i><i class="p8"></i><i class="p14"></i><i class="p21"></i><i class="p11"></i><i class="p3"></i><i class="p17"></i><i class="p2"></i><i class="p1"></i><i class="p20"></i><i class="p12"></i><i class="p4"></i><i class="p10"></i></div><div class="track"><i class="p3"></i><i class="p5"></i><i class="p14"></i><i class="p15"></i><i class="p10"></i><i class="p9"></i><i class="p11"></i><i class="p16"></i><i class="p13"></i><i class="p17"></i><i class="p6"></i><i class="p4"></i><i class="p2"></i><i class="p8"></i><i class="p0"></i><i class="p24"></i><i class="p22"></i><i class="p12"></i><i class="p19"></i><i class="p21"></i><i class="p1"></i><i class="p18"></i><i class="p23"></i><i class="p20"></i><i class="p7"></i><i class="p3"></i><i class="p5"></i><i class="p14"></i><i class="p15"></i><i class="p10"></i><i class="p9"></i><i class="p11"></i><i class="p16"></i><i class="p13"></i><i class="p17"></i><i class="p6"></i><i class="p4"></i><i class="p2"></i><i class="p8"></i><i class="p0"></i><i class="p24"></i><i class="p22"></i><i class="p12"></i><i class="p19"></i><i class="p21"></i><i class="p1"></i><i class="p18"></i><i class="p23"></i><i class="p20"></i><i class="p7"></i></div><div class="track"><i class="p20"></i><i class="p24"></i><i class="p19"></i><i class="p12"></i><i class="p8"></i><i class="p22"></i><i class="p0"></i><i class="p16"></i><i class="p21"></i><i class="p23"></i><i class="p4"></i><i class="p5"></i><i class="p14"></i><i class="p9"></i><i class="p7"></i><i class="p10"></i><i class="p13"></i><i class="p15"></i><i class="p6"></i><i class="p1"></i><i class="p18"></i><i class="p2"></i><i class="p17"></i><i class="p3"></i><i class="p11"></i><i class="p20"></i><i class="p24"></i><i class="p19"></i><i class="p12"></i><i class="p8"></i><i class="p22"></i><i class="p0"></i><i class="p16"></i><i class="p21"></i><i class="p23"></i><i class="p4"></i><i class="p5"></i><i class="p14"></i><i class="p9"></i><i class="p7"></i><i class="p10"></i><i class="p13"></i><i class="p15"></i><i class="p6"></i><i class="p1"></i><i class="p18"></i><i class="p2"></i><i class="p17"></i><i class="p3"></i><i class="p11"></i></div><div class="track"><i class="p23"></i><i class="p11"></i><i class="p14"></i><i class="p21"></i><i class="p20"></i><i class="p22"></i><i class="p7"></i><i class="p12"></i><i class="p18"></i><i class="p24"></i><i class="p8"></i><i class="p1"></i><i class="p17"></i><i class="p0"></i><i class="p6"></i><i class="p15"></i><i class="p4"></i><i class="p10"></i><i class="p5"></i><i class="p13"></i><i class="p16"></i><i class="p3"></i><i class="p2"></i><i class="p19"></i><i class="p9"></i><i class="p23"></i><i class="p11"></i><i class="p14"></i><i class="p21"></i><i class="p20"></i><i class="p22"></i><i class="p7"></i><i class="p12"></i><i class="p18"></i><i class="p24"></i><i class="p8"></i><i class="p1"></i><i class="p17"></i><i class="p0"></i><i class="p6"></i><i class="p15"></i><i class="p4"></i><i class="p10"></i><i class="p5"></i><i class="p13"></i><i class="p16"></i><i class="p3"></i><i class="p2"></i><i class="p19"></i><i class="p9"></i></div></div>
+  <header class="top">
+    <a class="brand" href="#"><i></i>Cineo</a>
+    <nav>
+      <a class="wide-only" href="#desktop">Screens</a>
+      <a href="#get">Install</a>
+      <a href="https://github.com/mdmrk/cineo">GitHub</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1>Cineo</h1>
+    </div>
+    <div>
+      <p class="lede">Cineo is a free, open source media center for <strong>Stremio addons</strong> on Linux, Windows and Android. Add the addons you want and it lists their catalogs, puts every addon's streams for a title on one page and plays them with mpv, torrents included. There is no account to create, and Cineo shows no ads and sends no analytics.</p>
+      <div class="install" id="get">
+        <div class="tabs" role="tablist" aria-label="Operating system">
+          <button type="button" role="tab" id="tab-linux" data-os="linux" aria-selected="true">Linux</button>
+          <button type="button" role="tab" id="tab-windows" data-os="windows" aria-selected="false" tabindex="-1">Windows</button>
+          <button type="button" role="tab" id="tab-android" data-os="android" aria-selected="false" tabindex="-1">Android</button>
+          <button type="button" role="tab" id="tab-macos" data-os="macos" aria-selected="false" tabindex="-1">macOS</button>
+        </div>
+        <div class="pane" data-os="linux" role="tabpanel" aria-labelledby="tab-linux">
+          <div class="cmd"><code>curl -fsSL https://github.com/mdmrk/cineo/releases/latest/download/install.sh | sh</code><button type="button" class="btn" data-copy>Copy</button><span class="sr" role="status"></span></div>
+          <p>Paste it in a terminal. It installs Cineo for your user, with mpv inside, and adds it to your app menu. For x86_64.</p>
+        </div>
+        <div class="pane" data-os="windows" role="tabpanel" aria-labelledby="tab-windows" hidden>
+          <div class="cmd ps"><code>irm https://github.com/mdmrk/cineo/releases/latest/download/install.ps1 | iex</code><button type="button" class="btn" data-copy>Copy</button><span class="sr" role="status"></span></div>
+          <p>Paste it in PowerShell. It installs Cineo for your user, with mpv inside, and adds it to the Start menu.</p>
+        </div>
+        <div class="pane" data-os="android" role="tabpanel" aria-labelledby="tab-android" hidden>
+          <div class="btns"><a class="btn" href="https://github.com/mdmrk/cineo/releases/latest/download/cineo-arm64-android.apk">Download the APK</a><a class="btn quiet" href="https://github.com/mdmrk/cineo/releases/latest/download/cineo-arm32-android.apk">32-bit APK</a></div>
+          <p>Open the file and tap Install. If your device says it is not compatible, as many TV boxes do, take the 32-bit one.</p>
+        </div>
+        <div class="pane" data-os="macos" role="tabpanel" aria-labelledby="tab-macos" hidden>
+          <div class="btns"><a class="btn quiet" href="https://github.com/mdmrk/cineo/releases/tag/v1.12.10">v1.12.10 for macOS</a></div>
+          <p>macOS builds are paused. v1.12.10 is the last one; it is not notarized, so open it once from System Settings → Privacy &amp; Security → Open Anyway.</p>
+        </div>
+        <div class="meta"><span data-ver>Latest release</span> · MIT licence · <a href="https://github.com/mdmrk/cineo/releases">all releases</a> · <a href="https://github.com/mdmrk/cineo#uninstall">uninstall</a></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="screen-wrap">
+  <div class="screen">
+    <button type="button" class="shot"><img fetchpriority="high" decoding="async" src="img/d-home-1024.webp" srcset="img/d-home-640.webp 640w, img/d-home-1024.webp 1024w, img/d-home-1602.webp 1602w" sizes="(max-width: 900px) 100vw, min(100vw, 1602px)" data-full="img/d-home-1602.webp" width="1602" height="1002" alt="Cineo home screen: a featured film, the films you were watching and the catalog rows of three addons" data-cap="Home"></button>
+  </div>
+</div>
+
+<section class="row" id="desktop">
+  <div class="row-head">
+    <h2>On the desktop</h2>
+    <div class="right"><span class="who">Linux · Windows · macOS</span><div class="arrows"><button type="button" data-dir="-1" aria-label="Back">‹</button><button type="button" data-dir="1" aria-label="Forward">›</button></div></div>
+  </div>
+  <div class="strip wide">
+    <figure><button type="button" class="pic"><img loading="lazy" src="img/d-detail-1024.webp" srcset="img/d-detail-640.webp 640w, img/d-detail-1024.webp 1024w, img/d-detail-1602.webp 1602w" sizes="min(720px, 84vw)" data-full="img/d-detail-1602.webp" width="1602" height="1002" alt="The page of Sintel with its streams"></button><figcaption><b>Film page</b>The streams from all your addons, HTTP and torrent side by side, with their quality.</figcaption></figure>
+    <figure><button type="button" class="pic"><img loading="lazy" src="img/d-player-1024.webp" srcset="img/d-player-640.webp 640w, img/d-player-1024.webp 1024w, img/d-player-1602.webp 1602w" sizes="min(720px, 84vw)" data-full="img/d-player-1602.webp" width="1602" height="1002" alt="Tears of Steel playing with English subtitles"></button><figcaption><b>Player</b>mpv inside the window. Torrents play through Cineo's own engine, so you do not need the Stremio server.</figcaption></figure>
+    <figure><button type="button" class="pic"><img loading="lazy" src="img/d-subtitles-1024.webp" srcset="img/d-subtitles-640.webp 640w, img/d-subtitles-1024.webp 1024w, img/d-subtitles-1602.webp 1602w" sizes="min(720px, 84vw)" data-full="img/d-subtitles-1602.webp" width="1602" height="1002" alt="The subtitles menu in the player"></button><figcaption><b>Subtitles</b>From your subtitle addons, switched in the player next to the audio tracks.</figcaption></figure>
+    <figure><button type="button" class="pic"><img loading="lazy" src="img/d-series-1024.webp" srcset="img/d-series-640.webp 640w, img/d-series-1024.webp 1024w, img/d-series-1602.webp 1602w" sizes="min(720px, 84vw)" data-full="img/d-series-1602.webp" width="1602" height="1002" alt="The page of the series Caminandes with its episodes"></button><figcaption><b>Series</b>Seasons and episodes.</figcaption></figure>
+    <figure><button type="button" class="pic"><img loading="lazy" src="img/d-search-1024.webp" srcset="img/d-search-640.webp 640w, img/d-search-1024.webp 1024w, img/d-search-1602.webp 1602w" sizes="min(720px, 84vw)" data-full="img/d-search-1602.webp" width="1602" height="1002" alt="Search results from two addons"></button><figcaption><b>Search</b>One query to every addon that can search.</figcaption></figure>
+    <figure><button type="button" class="pic"><img loading="lazy" src="img/d-catalog-1024.webp" srcset="img/d-catalog-640.webp 640w, img/d-catalog-1024.webp 1024w, img/d-catalog-1602.webp 1602w" sizes="min(720px, 84vw)" data-full="img/d-catalog-1602.webp" width="1602" height="1002" alt="A whole catalog filtered by genre"></button><figcaption><b>Catalogs</b>A whole catalog, filtered by genre.</figcaption></figure>
+  </div>
+</section>
+
+<section class="row" id="phone">
+  <div class="row-head">
+    <h2>On the phone</h2>
+    <div class="right"><span class="who">Android</span><div class="arrows"><button type="button" data-dir="-1" aria-label="Back">‹</button><button type="button" data-dir="1" aria-label="Forward">›</button></div></div>
+  </div>
+  <div class="strip tall">
+    <figure><button type="button" class="pic"><img loading="lazy" src="img/p-1-720.webp" srcset="img/p-1-360.webp 360w, img/p-1-720.webp 720w" sizes="min(250px, 54vw)" data-full="img/p-1-full.webp" width="1080" height="2340" alt="Home screen on Android"></button><figcaption><b>Home</b></figcaption></figure>
+    <figure><button type="button" class="pic"><img loading="lazy" src="img/p-2-720.webp" srcset="img/p-2-360.webp 360w, img/p-2-720.webp 720w" sizes="min(250px, 54vw)" data-full="img/p-2-full.webp" width="1080" height="2340" alt="A film page with its streams on Android"></button><figcaption><b>Streams</b></figcaption></figure>
+    <figure class="land"><button type="button" class="pic"><img loading="lazy" src="img/p-3-1080.webp" srcset="img/p-3-540.webp 540w, img/p-3-1080.webp 1080w" sizes="min(541px, 88vw)" data-full="img/p-3-full.webp" width="2340" height="1080" alt="A film playing on Android"></button><figcaption><b>Player</b></figcaption></figure>
+    <figure><button type="button" class="pic"><img loading="lazy" src="img/p-4-720.webp" srcset="img/p-4-360.webp 360w, img/p-4-720.webp 720w" sizes="min(250px, 54vw)" data-full="img/p-4-full.webp" width="1080" height="2340" alt="Search on Android"></button><figcaption><b>Search</b></figcaption></figure>
+    <figure><button type="button" class="pic"><img loading="lazy" src="img/p-5-720.webp" srcset="img/p-5-360.webp 360w, img/p-5-720.webp 720w" sizes="min(250px, 54vw)" data-full="img/p-5-full.webp" width="1080" height="2340" alt="The library on Android"></button><figcaption><b>Library</b></figcaption></figure>
+    <figure class="land"><button type="button" class="pic"><img loading="lazy" src="img/p-6-1080.webp" srcset="img/p-6-540.webp 540w, img/p-6-1080.webp 1080w" sizes="min(541px, 88vw)" data-full="img/p-6-full.webp" width="2340" height="1080" alt="The subtitles menu on Android"></button><figcaption><b>Subtitles</b></figcaption></figure>
+    <figure><button type="button" class="pic"><img loading="lazy" src="img/p-7-720.webp" srcset="img/p-7-360.webp 360w, img/p-7-720.webp 720w" sizes="min(250px, 54vw)" data-full="img/p-7-full.webp" width="1080" height="2340" alt="Installed addons on Android"></button><figcaption><b>Addons</b></figcaption></figure>
+  </div>
+</section>
+
+<section class="facts">
+  <div>
+    <h3>Your phone as a remote</h3>
+    <p>On the same network, Cineo on Android sends a stream to Cineo on your computer and then controls playback there: pause, seek, volume, audio and subtitle tracks.</p>
+  </div>
+  <div>
+    <h3>Sync is off until you pair</h3>
+    <p>Pair two devices with a QR code and Cineo keeps your library, progress, favourites, addons and settings the same on both, encrypted end to end. The server cannot read them, and you do not need an account.</p>
+  </div>
+  <div>
+    <h3>Rust and libmpv</h3>
+    <p>The desktop app uses egui and the Android app uses Jetpack Compose, both over the same Rust core, with libmpv built in. The Linux download is about <span data-size="cineo-x86_64-linux.gz">33 MB</span>, player included.</p>
+  </div>
+  <div>
+    <h3>Any Stremio addon</h3>
+    <p>Paste an addon's <code>manifest.json</code> link. Its catalogs, streams and subtitles show up next to the rest.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <span>Cineo is MIT licensed and not affiliated with Stremio. The films and posters on this page are Creative Commons or public domain; <a href="https://github.com/mdmrk/cineo/blob/main/docs/LEGAL.md#screenshots">credits</a>.</span>
+  <span><a href="https://github.com/mdmrk/cineo/issues">Issues</a> · <a href="https://github.com/mdmrk/cineo/blob/main/docs/COMPATIBILITY.md">What works</a></span>
+</footer>
+
+<dialog id="viewer" closedby="any" aria-label="Screenshot">
+  <button type="button" class="close" aria-label="Close">×</button>
+  <button type="button" class="nav prev" aria-label="Previous">‹</button>
+  <figure style="margin:0"><img alt=""><p></p></figure>
+  <button type="button" class="nav next" aria-label="Next">›</button>
+</dialog>
+
+<script>
+const tabs = [...document.querySelectorAll('.tabs button')];
+const panes = [...document.querySelectorAll('.pane')];
+function show(os) {
+  tabs.forEach(t => {
+    t.setAttribute('aria-selected', String(t.dataset.os === os));
+    t.tabIndex = t.dataset.os === os ? 0 : -1;
+  });
+  panes.forEach(p => { p.hidden = p.dataset.os !== os; });
+}
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => show(t.dataset.os));
+  t.addEventListener('keydown', e => {
+    const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    const next = tabs[(to + tabs.length) % tabs.length];
+    show(next.dataset.os);
+    next.focus();
+  });
+});
+const ua = navigator.userAgent;
+show(/Android/i.test(ua) ? 'android' : /Windows/i.test(ua) ? 'windows' : /Macintosh|Mac OS X/i.test(ua) && !/iPhone|iPad/i.test(ua) ? 'macos' : 'linux');
+
+document.querySelectorAll('[data-copy]').forEach(b => {
+  const code = b.parentElement.querySelector('code');
+  const status = b.parentElement.querySelector('[role=status]');
+  let timer;
+  b.addEventListener('click', async () => {
+    clearTimeout(timer);
+    let msg = 'Copied';
+    try { await navigator.clipboard.writeText(code.innerText.trim()); }
+    catch { getSelection().selectAllChildren(code); msg = 'Selected, press Ctrl+C'; }
+    b.textContent = msg === 'Copied' ? 'Copied' : 'Copy';
+    status.textContent = msg;
+    timer = setTimeout(() => { b.textContent = 'Copy'; status.textContent = ''; }, 1600);
+  });
+});
+
+document.querySelectorAll('.row').forEach(row => {
+  const strip = row.querySelector('.strip');
+  row.querySelectorAll('.arrows button').forEach(b => b.addEventListener('click', () => {
+    strip.scrollBy({ left: Number(b.dataset.dir) * strip.clientWidth * 0.8 });
+  }));
+});
+
+const viewer = document.getElementById('viewer');
+const vImg = viewer.querySelector('img');
+const vCap = viewer.querySelector('p');
+let set = [], at = 0;
+function open(imgs, i) {
+  set = imgs; at = i;
+  const img = set[at];
+  vImg.src = img.dataset.full || img.currentSrc || img.src;
+  vImg.alt = img.alt;
+  const cap = img.closest('figure')?.querySelector('figcaption b');
+  vCap.textContent = cap ? cap.textContent : img.dataset.cap || '';
+  if (!viewer.open) viewer.showModal();
+}
+const hero = document.querySelector('.screen img');
+hero.closest('button').addEventListener('click', () => open([hero, ...document.querySelectorAll('#desktop img')], 0));
+document.querySelectorAll('.strip').forEach(strip => {
+  const pics = [...strip.querySelectorAll('.pic')];
+  const imgs = pics.map(b => b.querySelector('img'));
+  pics.forEach((b, i) => b.addEventListener('click', () => open(imgs, i)));
+});
+const step = d => open(set, (at + d + set.length) % set.length);
+viewer.querySelector('.prev').addEventListener('click', () => step(-1));
+viewer.querySelector('.next').addEventListener('click', () => step(1));
+viewer.querySelector('.close').addEventListener('click', () => viewer.close());
+if (!('closedBy' in HTMLDialogElement.prototype)) {
+  viewer.addEventListener('click', e => { if (e.target === viewer) viewer.close(); });
+}
+viewer.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
+
+fetch('https://api.github.com/repos/mdmrk/cineo/releases/latest')
+  .then(r => r.ok ? r.json() : null)
+  .then(j => {
+    if (!j) return;
+    if (j.tag_name) document.querySelectorAll('[data-ver]').forEach(e => { e.textContent = j.tag_name; });
+    (j.assets || []).forEach(a => {
+      const el = document.querySelector('[data-size="' + a.name + '"]');
+      if (el) el.textContent = Math.round(a.size / 1e6) + ' MB';
+    });
+  })
+  .catch(() => {});
+</script>
+</body>
+</html>
