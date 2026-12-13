@@ -293,6 +293,11 @@ fn update_link(
                 shown = Some(downloading);
                 (text, download_hover(received, total), UpdateClick::Nothing)
             }
+            UpdateProgress::Extracting => (
+                t!("Extracting v{version}…", version = version),
+                t!("Unpacking the downloaded update."),
+                UpdateClick::Nothing,
+            ),
             UpdateProgress::Ready => (
                 t!("Restart to update"),
                 t!("Cineo closes and starts v{version}.", version = version),

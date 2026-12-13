@@ -281,6 +281,7 @@ pub enum Action {
         received: u64,
         total: Option<u64>,
     },
+    UpdateExtracting,
     UpdateFinished(Result<(), UpdateFailure>),
     RestartToUpdate,
     ManifestLoaded {
@@ -645,8 +646,17 @@ fn reduce(state: &mut State, action: Action) -> Vec<Effect> {
             }
             Vec::new()
         }
-        Action::UpdateFinished(result) => {
+        Action::UpdateExtracting => {
             if matches!(state.update_progress, UpdateProgress::Downloading { .. }) {
+                state.update_progress = UpdateProgress::Extracting;
+            }
+            Vec::new()
+        }
+        Action::UpdateFinished(result) => {
+            if matches!(
+                state.update_progress,
+                UpdateProgress::Downloading { .. } | UpdateProgress::Extracting
+            ) {
                 state.update_progress = match result {
                     Ok(()) => UpdateProgress::Ready,
                     Err(failure) => UpdateProgress::Failed(failure),
@@ -934,7 +944,7 @@ fn install_update(state: &mut State) -> Option<Effect> {
     let target = state.self_update?;
     if matches!(
         state.update_progress,
-        UpdateProgress::Downloading { .. } | UpdateProgress::Ready
+        UpdateProgress::Downloading { .. } | UpdateProgress::Extracting | UpdateProgress::Ready
     ) {
         return None;
     }

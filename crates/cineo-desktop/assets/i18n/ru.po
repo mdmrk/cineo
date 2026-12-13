@@ -1883,6 +1883,15 @@ msgid "Downloading v{version}… {percent}%"
 msgstr "Загрузка v{version}… {percent}%"
 
 #: crates/cineo-desktop/src/view/sidebar.rs:297
+#, rust-format
+msgid "Extracting v{version}…"
+msgstr "Распаковка v{version}…"
+
+#: crates/cineo-desktop/src/view/sidebar.rs:298
+msgid "Unpacking the downloaded update."
+msgstr "Распаковка загруженного обновления."
+
+#: crates/cineo-desktop/src/view/sidebar.rs:297
 msgid "Restart to update"
 msgstr "Перезапустить для обновления"
 

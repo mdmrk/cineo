@@ -1882,6 +1882,15 @@ msgid "Downloading v{version}… {percent}%"
 msgstr "Baixando v{version}… {percent}%"
 
 #: crates/cineo-desktop/src/view/sidebar.rs:297
+#, rust-format
+msgid "Extracting v{version}…"
+msgstr "Extraindo v{version}…"
+
+#: crates/cineo-desktop/src/view/sidebar.rs:298
+msgid "Unpacking the downloaded update."
+msgstr "Descompactando a atualização baixada."
+
+#: crates/cineo-desktop/src/view/sidebar.rs:297
 msgid "Restart to update"
 msgstr "Reiniciar para atualizar"
 

@@ -152,3 +152,41 @@ fn progress_after_the_download_ended_changes_nothing() {
     update(&mut state, late);
     assert_eq!(state.update_progress, UpdateProgress::Ready);
 }
+
+#[test]
+fn a_downloaded_update_shows_that_it_is_extracting_until_it_finishes() {
+    let mut state = offered(Some(UpdateTarget::Linux));
+    update(&mut state, Action::UpdateExtracting);
+    assert_eq!(state.update_progress, UpdateProgress::Idle);
+    update(&mut state, Action::InstallUpdate);
+    assert!(update(&mut state, Action::UpdateExtracting).is_empty());
+    assert_eq!(state.update_progress, UpdateProgress::Extracting);
+    assert_eq!(state.update_progress.percent(), None);
+    update(
+        &mut state,
+        Action::UpdateDownloaded {
+            received: 1,
+            total: Some(2),
+        },
+    );
+    assert_eq!(state.update_progress, UpdateProgress::Extracting);
+    assert!(update(&mut state, Action::InstallUpdate).is_empty());
+    update(&mut state, Action::UpdateFinished(Ok(())));
+    assert_eq!(state.update_progress, UpdateProgress::Ready);
+}
+
+#[test]
+fn an_update_that_fails_while_extracting_can_be_tried_again() {
+    let mut state = offered(Some(UpdateTarget::Windows));
+    update(&mut state, Action::InstallUpdate);
+    update(&mut state, Action::UpdateExtracting);
+    update(
+        &mut state,
+        Action::UpdateFinished(Err(UpdateFailure::Install)),
+    );
+    assert_eq!(
+        state.update_progress,
+        UpdateProgress::Failed(UpdateFailure::Install)
+    );
+    assert_eq!(update(&mut state, Action::InstallUpdate).len(), 1);
+}

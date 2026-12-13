@@ -424,8 +424,10 @@ impl CineoApp {
                 self.spawn(async move {
                     let progress =
                         |received, total| send(Action::UpdateDownloaded { received, total });
+                    let extracting = || send(Action::UpdateExtracting);
                     Action::UpdateFinished(
-                        crate::self_update::install(&client, &request, exe, progress).await,
+                        crate::self_update::install(&client, &request, exe, progress, extracting)
+                            .await,
                     )
                 });
             }

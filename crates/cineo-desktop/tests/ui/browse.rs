@@ -228,6 +228,15 @@ fn an_update_shows_its_download_and_then_asks_for_a_restart() {
         assert!(downloading.state().2.is_empty());
     }
 
+    let mut extracting = harness(
+        self_updating(UpdateProgress::Extracting),
+        ViewState::default(),
+    );
+    extracting.run();
+    extracting.get_by_label("Extracting v999.0.0…").click();
+    extracting.run();
+    assert!(extracting.state().2.is_empty());
+
     let mut ready = harness(self_updating(UpdateProgress::Ready), ViewState::default());
     ready.run();
     ready.get_by_label("Restart to update").click();

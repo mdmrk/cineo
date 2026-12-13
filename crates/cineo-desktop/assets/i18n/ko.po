@@ -1862,6 +1862,15 @@ msgid "Downloading v{version}… {percent}%"
 msgstr "v{version} 다운로드 중… {percent}%"
 
 #: crates/cineo-desktop/src/view/sidebar.rs:297
+#, rust-format
+msgid "Extracting v{version}…"
+msgstr "v{version} 압축 해제 중…"
+
+#: crates/cineo-desktop/src/view/sidebar.rs:298
+msgid "Unpacking the downloaded update."
+msgstr "다운로드한 업데이트의 압축을 푸는 중입니다."
+
+#: crates/cineo-desktop/src/view/sidebar.rs:297
 msgid "Restart to update"
 msgstr "다시 시작하여 업데이트"
 

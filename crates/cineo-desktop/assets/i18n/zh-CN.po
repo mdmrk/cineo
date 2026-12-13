@@ -1829,6 +1829,15 @@ msgid "Downloading v{version}… {percent}%"
 msgstr "正在下载 v{version}… {percent}%"
 
 #: crates/cineo-desktop/src/view/sidebar.rs:297
+#, rust-format
+msgid "Extracting v{version}…"
+msgstr "正在解压 v{version}…"
+
+#: crates/cineo-desktop/src/view/sidebar.rs:298
+msgid "Unpacking the downloaded update."
+msgstr "正在解压已下载的更新。"
+
+#: crates/cineo-desktop/src/view/sidebar.rs:297
 msgid "Restart to update"
 msgstr "重启以完成更新"
 

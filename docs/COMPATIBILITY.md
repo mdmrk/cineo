@@ -814,9 +814,11 @@ local network (ADR-0044). On by default on the desktop.
   (`cineo-x86_64-windows.exe.gz`, ADR-0052), checksums and
   signature. The checksums must be signed by the release key for exactly
   that version and every file must match them; the executable is unpacked,
-  at most 512 MiB
+  at most 512 MiB, while the sidebar shows "Extracting vX.Y.Z…"
   (`the_downloaded_archive_unpacks_to_the_executable`,
-  `an_archive_that_does_not_unpack_or_is_too_big_is_not_installed`); then the running
+  `an_archive_that_does_not_unpack_or_is_too_big_is_not_installed`,
+  `a_downloaded_update_shows_that_it_is_extracting_until_it_finishes`,
+  `an_update_that_fails_while_extracting_can_be_tried_again`); then the running
   executable is renamed aside, the new one takes its place and
   `licenses\` is replaced. "Restart to update" starts the new copy,
   which waits until the old one has closed

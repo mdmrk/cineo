@@ -251,6 +251,7 @@ pub(crate) async fn install(
     request: &UpdateRequest,
     exe: PathBuf,
     progress: impl Fn(u64, Option<u64>) + Send + Sync,
+    extracting: impl FnOnce(),
 ) -> Result<(), UpdateFailure> {
     let sums = download(client, &request.sums, |_, _| {}).await?;
     let signature = download(client, &request.signature, |_, _| {}).await?;
@@ -271,6 +272,7 @@ pub(crate) async fn install(
     } else {
         None
     };
+    extracting();
     tokio::task::spawn_blocking(move || {
         let executable = unpack(&archive, MAX_EXECUTABLE)?;
         if let Some(zip) = licenses {

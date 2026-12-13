@@ -1890,6 +1890,15 @@ msgid "Downloading v{version}… {percent}%"
 msgstr "v{version} wird heruntergeladen… {percent} %"
 
 #: crates/cineo-desktop/src/view/sidebar.rs:297
+#, rust-format
+msgid "Extracting v{version}…"
+msgstr "v{version} wird entpackt…"
+
+#: crates/cineo-desktop/src/view/sidebar.rs:298
+msgid "Unpacking the downloaded update."
+msgstr "Das heruntergeladene Update wird entpackt."
+
+#: crates/cineo-desktop/src/view/sidebar.rs:297
 msgid "Restart to update"
 msgstr "Zum Aktualisieren neu starten"
 

@@ -46,6 +46,7 @@ pub enum UpdateProgress {
         received: u64,
         total: Option<u64>,
     },
+    Extracting,
     Ready,
     Failed(UpdateFailure),
 }
