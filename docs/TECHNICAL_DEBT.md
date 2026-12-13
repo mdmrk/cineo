@@ -225,9 +225,12 @@ Format:
   window, other distros, Intel and NVIDIA are UNKNOWN. DASH manifests do not
   play (no libxml2).
   Cineo does not start on a system without libpulse, libasound, libEGL,
-  libva, libva-drm or libfontconfig. Sound goes through `pulse` with
-  `pulse-latency-hacks=no` (ADR-0048); smooth video with it is VERIFIED on
-  PipeWire 1.6 only, and a PulseAudio server is UNKNOWN.
+  libva, libva-drm or libfontconfig. Sound goes through ALSA, then `pulse`
+  with `pulse-latency-hacks=no` (ADR-0048); smooth video is VERIFIED on
+  PipeWire 1.6 with pipewire-alsa only. A PulseAudio server, and a system
+  whose ALSA default is the sound card itself rather than a sound server's
+  plugin, are UNKNOWN: there ALSA may hold the card while Cineo plays
+  (INFERRED).
 - Instead: a `libmpv.so.2` next to the executable replaces the built-in one.
 - Exit: play a stream in the release build on Ubuntu, Fedora and NVIDIA.
 
