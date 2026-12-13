@@ -16,23 +16,31 @@ It works with Stremio addons. No account, no ads, no analytics.
 
 [Install](#install) · [Uninstall](#uninstall) · [Build](#build) · [Architecture](#architecture) · [License](#license)
 
+<img src="docs/images/home.png" alt="Cineo home screen with a featured film, continue watching and catalog rows">
+
 <table>
   <tr>
-    <td><img src="docs/images/home.png" alt="Cineo home screen"></td>
-    <td><img src="docs/images/detail.png" alt="A movie page with its streams"></td>
+    <td><img src="docs/images/detail.png" alt="A movie page with its HTTP and torrent streams"></td>
+    <td><img src="docs/images/player.png" alt="A movie playing with subtitles"></td>
   </tr>
   <tr>
-    <td><img src="docs/images/addons.png" alt="Installed addons"></td>
-    <td><img src="docs/images/player.png" alt="A movie playing"></td>
+    <td><img src="docs/images/series.png" alt="A series page with its episodes"></td>
+    <td><img src="docs/images/subtitles.png" alt="The subtitles menu in the player"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/search.png" alt="Search across addons"></td>
+    <td><img src="docs/images/catalog.png" alt="A catalog with its genre filter"></td>
   </tr>
 </table>
+
+The screenshots show Creative Commons and public domain films; see [Legal](docs/LEGAL.md#screenshots).
 
 <table>
   <tr>
     <td><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg" alt="Cineo home screen on Android"></td>
     <td><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg" alt="A movie page with its streams on Android"></td>
-    <td><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" alt="Installed and suggested addons on Android"></td>
-    <td><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" alt="Player and language settings on Android"></td>
+    <td><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.jpg" alt="Search across addons on Android"></td>
+    <td><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.jpg" alt="The library on Android"></td>
   </tr>
 </table>
 

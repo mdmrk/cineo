@@ -196,15 +196,57 @@ Android vector drawables and centered horizontally; the same MIT notice
 covers them. Added 2026-11-14.
 
 The store screenshots (`fastlane/metadata/android/en-US/images/phoneScreenshots/`)
-were taken on the owner's phone on 2026-11-05. They show posters and frames
-from Blender Foundation open movies: Sintel (2010, © Blender Foundation,
-CC BY 3.0, <https://durian.blender.org>), Tears of Steel (2012,
-© Blender Foundation, CC BY 3.0, <https://mango.blender.org>) and
-Elephants Dream (2006, Orange Open Movie Project, CC BY 2.5,
-<https://orange.blender.org>), served by a throwaway local addon for the
-capture. The posters came from Wikimedia Commons. The Addons screenshot
-names Cinemeta and OpenSubtitles, the user's installed addons; no
-endorsement is implied.
+were taken on 2026-12-13 with Cineo 1.13.3 on the owner's phone, with the
+same local addon and films as the desktop screenshots (see *Screenshots*
+below).
+
+## Screenshots
+The desktop screenshots in `docs/images/` and the store screenshots were taken on 2026-12-13 with
+Cineo 1.13.3 and a throwaway profile. They show only a throwaway local
+addon, not committed, that served the films below with posters, frames and
+subtitles fetched from Wikimedia Commons and the Internet Archive. Each
+file's licence was read from the Commons or Internet Archive API when it was
+fetched; a public domain mark there is taken as stated, not checked again.
+The synopses are our own.
+
+| Film | Directed by | Licences of the images shown | Poster source |
+|------|-------------|------------------------------|---------------|
+| Sprite Fright (2021) | Matthew Luhn, Hjalti Hjálmarsson | CC BY 4.0 | [poster](https://commons.wikimedia.org/wiki/File:Sprite_Fright-movie_poster.jpg) |
+| Charge (2022) | Hjalti Hjálmarsson | CC BY 4.0 | [poster](https://commons.wikimedia.org/wiki/File:Charge-movie_poster.jpg) |
+| Coffee Run (2020) | Hjalti Hjálmarsson | CC BY 4.0 | [poster](https://commons.wikimedia.org/wiki/File:Coffee_Run-movie_poster.png) |
+| Spring (2019) | Andy Goralczyk | CC BY 4.0 | [poster](https://commons.wikimedia.org/wiki/File:Spring2019PillarPosterBlender.jpg) |
+| Cosmos Laundromat (2015) | Mathieu Auvray | CC BY 4.0, CC BY-SA 3.0 | [poster](https://commons.wikimedia.org/wiki/File:CosmosLaundromatPoster.jpg) |
+| Tears of Steel (2012) | Ian Hubert | CC BY 3.0 | [poster](https://commons.wikimedia.org/wiki/File:Tos-poster.png) |
+| Sintel (2010) | Colin Levy | CC BY 3.0 | [poster](https://commons.wikimedia.org/wiki/File:Sintel_poster.jpg) |
+| Big Buck Bunny (2008) | Sacha Goedegebure | CC BY 3.0 | [poster](https://commons.wikimedia.org/wiki/File:Big_buck_bunny_poster_big.jpg) |
+| Elephants Dream (2006) | Bassam Kurdali | CC BY 2.5, CC BY 4.0 | [poster](https://commons.wikimedia.org/wiki/File:ElephantsDreamPoster.jpg) |
+| Caminandes (2013–2016) | Pablo Vazquez | CC BY 3.0, CC BY 4.0 | [poster](https://commons.wikimedia.org/wiki/File:Blender_Foundation_-_Caminandes_-_Episode_3_-_Llamigos_-_Cover_thumbnail.png) |
+| His Girl Friday (1940) | Howard Hawks | Public domain | [poster](https://commons.wikimedia.org/wiki/File:His_Girl_Friday_(1940_poster)_crop.jpg) |
+| Charade (1963) | Stanley Donen | Public domain | [poster](https://commons.wikimedia.org/wiki/File:Charade_(1963_poster).jpg) |
+| The General (1926) | Clyde Bruckman, Buster Keaton | Public domain | [poster](https://commons.wikimedia.org/wiki/File:The_General_(1926)_-_Movie_Poster_2.png) |
+| The Kid (1921) | Charlie Chaplin | Public domain | [poster](https://commons.wikimedia.org/wiki/File:The_Kid_(1921)_poster.jpg) |
+| Sherlock Jr. (1924) | Buster Keaton | Public domain | [poster](https://commons.wikimedia.org/wiki/File:Sherlock_jr_poster.jpg) |
+| Safety Last! (1923) | Fred C. Newmeyer, Sam Taylor | Public domain | [poster](https://commons.wikimedia.org/wiki/File:Safety_last_poster.jpg) |
+| Meet John Doe (1941) | Frank Capra | Public domain | [poster](https://commons.wikimedia.org/wiki/File:Poster_-_Meet_John_Doe_01.jpg) |
+| Nanook of the North (1922) | Robert J. Flaherty | Public domain | [poster](https://commons.wikimedia.org/wiki/File:Nanook_of_the_north.jpg) |
+| The Cabinet of Dr. Caligari (1920) | Robert Wiene | Public domain | [poster](https://commons.wikimedia.org/wiki/File:Das_Cabinet_des_Dr._Caligari.JPG) |
+| Night of the Living Dead (1968) | George A. Romero | Public domain | [poster](https://commons.wikimedia.org/wiki/File:Night_Of_The_Living_Dead_(1968)_-_Poster.jpg) |
+| Detour (1945) | Edgar G. Ulmer | Public domain | [poster](https://commons.wikimedia.org/wiki/File:Detour_(poster).jpg) |
+| The Hitch-Hiker (1953) | Ida Lupino | Public domain | [poster](https://commons.wikimedia.org/wiki/File:The_Hitch-Hiker_(1953_poster).jpeg) |
+| The Stranger (1946) | Orson Welles | Public domain | [poster](https://commons.wikimedia.org/wiki/File:The_Stranger_(1946_film_poster).jpg) |
+| D.O.A. (1950) | Rudolph Maté | Public domain | [poster](https://commons.wikimedia.org/wiki/File:D.O.A._(1950_poster).jpg) |
+| Carnival of Souls (1962) | Herk Harvey | Public domain | [poster](https://commons.wikimedia.org/wiki/File:Carnival_of_Souls_(1962_pressbook_cover).jpg) |
+| Superman (1941–1942) | Dave Fleischer | Public domain | [poster](https://commons.wikimedia.org/wiki/File:Supermanshorttitle.PNG) |
+
+Frames and episode stills come from the same films on Wikimedia Commons or
+the Internet Archive. The Creative Commons films are by the Blender
+Foundation and Blender Studio. Subtitles come from Wikimedia Commons'
+TimedText pages, written by its volunteers. The
+1941–1942 Superman cartoons are in the public domain, but "Superman" is a
+trademark of its owner: it appears in the local addon's catalog and in no
+committed screenshot. Addon names and logos in the screenshots are made up
+for the local addon; no endorsement by the Blender Foundation, Wikimedia or
+the Internet Archive is implied.
 
 ## Trademarks and branding
 - "Stremio" is a name of its respective owner. Cineo is **not affiliated
