@@ -882,7 +882,7 @@ list the Community addon catalog (ADR-0030).
 
 ### Website
 
-`site/` is the project's landing page: `index.html`, the Inter font
+`site/` is the project's landing page: `index.html` (minified), the Inter font
 subset in `site/fonts/`, and in `site/img/` WebP copies of the screenshots
 at several widths (served with `srcset`), the poster wall and the logo
 mask and favicon as PNGs run through `pngcrush -brute`. The `pages` workflow
