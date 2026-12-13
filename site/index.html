@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="text-scale" content="scale">
+<meta name="color-scheme" content="dark">
 <title>Cineo</title>
 <meta name="description" content="Cineo is a native media center for Stremio addons on Linux, Windows and Android. It plays what your addons find with mpv, torrents included. No account, no ads, no analytics.">
 <meta property="og:title" content="Cineo">
@@ -31,22 +33,32 @@
   --accent: #34c77b;
   --accent-hover: #52d691;
   --on-accent: #06180e;
+  color-scheme: dark;
+  accent-color: var(--accent);
   --pad: max(clamp(20px, 5vw, 72px), calc((100vw - 1560px) / 2));
   --logo: url(img/mask.png);
   --sans: "Inter Cineo", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: ui-monospace, "JetBrains Mono", "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
 }
 * { box-sizing: border-box; }
-html { background: var(--bg); color: var(--text); font: 16px/1.55 var(--sans); -webkit-text-size-adjust: 100%; }
+html { background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.55; font-size-adjust: from-font; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+::selection { background: var(--accent); color: var(--on-accent); }
 body { margin: 0; overflow-x: hidden; }
 a { color: var(--bright); text-underline-offset: 3px; text-decoration-color: var(--faint); }
 a:hover { text-decoration-color: var(--accent); }
 img { display: block; max-width: 100%; height: auto; }
 button { font: inherit; }
+h2, h3 { text-wrap: balance; }
+p, figcaption { text-wrap: pretty; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .stage { --lap: clamp(110px, 17vw, 260px); --mw: clamp(150px, 24vw, 330px); position: relative; overflow: hidden; padding-bottom: calc(var(--lap) + var(--mw) * 0.78); isolation: isolate; }
 .wall { position: absolute; inset: -12% -20% 0 -20%; z-index: -2; display: flex; flex-direction: column; gap: 18px; transform: rotate(-9deg); opacity: 0.42; pointer-events: none; }
-.track { display: flex; gap: 18px; width: max-content; animation: drift 120s linear infinite; }
+.track { display: flex; gap: 18px; width: max-content; }
+@media (prefers-reduced-motion: no-preference) {
+  .track { animation: drift 120s linear infinite; }
+  .stage.still .track { animation-play-state: paused; }
+}
 .track:nth-child(2) { animation-direction: reverse; animation-duration: 150s; margin-left: -140px; }
 .track:nth-child(3) { animation-duration: 135s; margin-left: -60px; }
 .track:nth-child(4) { animation-direction: reverse; animation-duration: 165s; margin-left: -200px; }
@@ -83,87 +95,92 @@ button { font: inherit; }
 .stage::after { content: ""; position: absolute; right: calc(var(--pad) + 4vw); bottom: calc(var(--lap) - var(--mw) * 0.3); width: var(--mw); aspect-ratio: 656 / 618; background: linear-gradient(180deg, #f1f4f7 25%, #8b98a8 70%); -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; transform: rotate(-6deg); transform-origin: bottom center; filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.6)); pointer-events: none; }
 .stage > :not(.wall) { position: relative; z-index: 1; }
 
-.top { display: flex; align-items: center; justify-content: space-between; padding: 22px var(--pad); }
-.brand { display: flex; align-items: center; gap: 12px; color: var(--bright); text-decoration: none; font-weight: 600; font-size: 19px; }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 22px var(--pad); }
+.brand { display: flex; align-items: center; gap: 12px; color: var(--bright); text-decoration: none; font-weight: 600; font-size: 1.1875rem; }
 .brand i { width: 34px; aspect-ratio: 656 / 618; background: var(--bright); -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; }
-.top nav { display: flex; gap: 26px; font-size: 15px; }
+.top nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 26px; font-size: 0.9375rem; }
 .top nav a { color: var(--dim); text-decoration: none; }
 .top nav a:hover { color: var(--bright); }
+.motion { display: none; min-width: 32px; min-height: 32px; padding: 0; border: 1px solid var(--rule); border-radius: 50%; background: rgba(16, 19, 23, 0.6); color: var(--dim); font-size: 0.75rem; line-height: 1; cursor: pointer; }
+.motion:hover { color: var(--bright); border-color: var(--surface-hover); }
+@media (prefers-reduced-motion: no-preference) { .motion { display: inline-grid; place-items: center; } }
 
-.hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px clamp(32px, 6vw, 96px); align-items: start; padding: clamp(30px, 6vh, 80px) var(--pad) 0; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px clamp(32px, 6vw, 96px); align-items: start; padding: clamp(30px, 6dvh, 80px) var(--pad) 0; }
 .hero > div { min-width: 0; }
-.hero h1 { margin: 0 0 0 -0.06em; color: var(--bright); font-weight: 600; font-size: clamp(96px, 16vw, 260px); line-height: 0.8; letter-spacing: -0.065em; text-shadow: 0 10px 60px rgba(0, 0, 0, 0.6); }
-.lede { max-width: 34em; margin: 0 0 24px; font-size: 18px; color: var(--text); text-shadow: 0 2px 16px var(--bg); }
+.hero h1 { margin: 0 0 0 -0.06em; color: var(--bright); font-weight: 600; font-size: clamp(min(6rem, 27vw), 1.5rem + 13vw, 15rem); line-height: 0.8; letter-spacing: -0.065em; text-shadow: 0 10px 60px rgba(0, 0, 0, 0.6); }
+.lede { max-width: 34em; margin: 0 0 24px; font-size: 1.125rem; color: var(--text); text-shadow: 0 2px 16px var(--bg); }
 .lede strong { color: var(--bright); font-weight: 600; }
 
 .install { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
-.tabs { display: flex; border-bottom: 1px solid var(--rule); background: var(--sidebar); }
-.tabs button { flex: 1; padding: 12px 8px; border: 0; background: none; color: var(--dim); font-size: 14px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs { display: flex; overflow-x: auto; overscroll-behavior-x: contain; border-bottom: 1px solid var(--rule); background: var(--sidebar); }
+.tabs button { flex: 1 0 auto; padding: 12px 8px; border: 0; background: none; color: var(--dim); font-size: 0.875rem; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .tabs button:hover { color: var(--bright); }
 .tabs button[aria-selected="true"] { color: var(--bright); border-bottom-color: var(--accent); }
 .pane { padding: 18px; }
 .pane[hidden] { display: none; }
-.pane p { margin: 0; font-size: 14.5px; color: var(--dim); }
+.pane p { margin: 0; font-size: 0.90625rem; color: var(--dim); }
 .cmd { display: flex; align-items: stretch; background: var(--bg); border: 1px solid var(--rule); border-radius: 8px; margin-bottom: 14px; }
-.cmd code { flex: 1; min-width: 0; padding: 13px 14px; font: 13.5px/1.5 var(--mono); color: var(--bright); overflow-x: auto; white-space: nowrap; scrollbar-width: thin; }
+.cmd code { flex: 1; min-width: 0; padding: 13px 14px; font: 0.84375rem/1.5 var(--mono); color: var(--bright); overflow-x: auto; white-space: nowrap; }
 .cmd code::before { content: "$ "; color: var(--accent); }
 .cmd.ps code::before { content: "> "; }
 .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 18px; min-height: 44px; border: 0; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 18px; min-height: 44px; border: 0; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-size: 0.9375rem; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; }
 .btn:hover { background: var(--accent-hover); }
 .cmd .btn { border-radius: 0 7px 7px 0; min-width: 84px; }
 .btn.quiet { background: var(--surface); color: var(--bright); }
 .btn.quiet:hover { background: var(--surface-hover); }
-.meta { padding: 12px 18px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--faint); }
-.meta a { color: var(--dim); }
+.meta { padding: 12px 18px; border-top: 1px solid var(--rule); font-size: 0.8125rem; color: var(--dim); }
+.meta a { color: var(--text); }
 
 .screen { position: relative; z-index: 2; margin-top: calc(-1 * clamp(110px, 17vw, 260px)); padding-left: var(--pad); }
-.screen img { width: min(calc(100% + 9vw), 1602px); max-width: none; border-radius: 8px; border: 1px solid #313b46; cursor: zoom-in; }
+.screen img { width: min(calc(100% + 9vw), 1602px); max-width: none; border-radius: 8px; border: 1px solid #313b46; }
+.shot { display: block; padding: 0; border: 0; background: none; border-radius: 8px; cursor: zoom-in; }
+.shot:focus-visible { outline: 2px solid var(--bright); outline-offset: 3px; }
 .screen-wrap { overflow-x: clip; padding-bottom: 40px; position: relative; z-index: 2; }
 
 .row { padding: 60px 0 0; }
 .row-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 0 var(--pad); margin-bottom: 16px; }
-.row-head h2 { margin: 0; color: var(--bright); font-size: clamp(26px, 3vw, 36px); font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+.row-head h2 { margin: 0; color: var(--bright); font-size: clamp(1.625rem, 1rem + 1.4vw, 2.25rem); font-weight: 600; letter-spacing: -0.02em; }
 .row-head .right { display: flex; align-items: center; gap: 18px; }
-.row-head .who { color: var(--faint); font-size: 14px; }
+.row-head .who { color: var(--dim); font-size: 0.875rem; }
 .arrows { display: flex; gap: 6px; }
-.arrows button { width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--surface); color: var(--bright); font-size: 20px; cursor: pointer; }
+.arrows button { width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--surface); color: var(--bright); font-size: 1.25rem; cursor: pointer; }
 .arrows button:hover { background: var(--surface-hover); }
-.strip { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--pad); padding: 6px var(--pad) 16px; scrollbar-width: thin; scrollbar-color: var(--surface) transparent; align-items: flex-start; }
-.strip figure { margin: 0; flex: none; scroll-snap-align: start; cursor: zoom-in; }
+.strip { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--pad); padding: 6px var(--pad) 16px; overscroll-behavior-x: contain; scrollbar-color: var(--surface-hover) transparent; align-items: flex-start; }
+.strip figure { margin: 0; flex: none; scroll-snap-align: start; }
 .strip.wide figure { width: min(720px, 84vw); }
 .strip.tall figure { width: min(250px, 54vw); }
 .strip.tall figure.land { width: min(541px, 88vw); }
-.strip .pic { border-radius: 9px; overflow: hidden; outline: 2px solid transparent; outline-offset: 2px; transition: outline-color 0.15s; }
-.strip figure:hover .pic, .strip figure:focus-visible .pic { outline-color: var(--bright); }
-.strip figure:focus-visible { outline: none; }
+.strip .pic { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 9px; overflow: hidden; outline: 2px solid transparent; outline-offset: 2px; transition: outline-color 0.15s; }
+.strip .pic:hover, .strip .pic:focus-visible { outline-color: var(--bright); }
 .strip img { width: 100%; background: var(--panel); }
-.strip figcaption { margin-top: 12px; font-size: 15px; color: var(--text); max-width: 36em; }
+.strip figcaption { margin-top: 12px; font-size: 0.9375rem; color: var(--text); max-width: 36em; }
 .strip figcaption b { display: block; color: var(--bright); font-weight: 600; }
 
 .facts { padding: 90px var(--pad) 0; }
 .facts > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px 48px; padding: 22px 0; border-top: 1px solid var(--rule); }
 .facts > div:last-child { border-bottom: 1px solid var(--rule); }
-.facts h3 { margin: 0; color: var(--bright); font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+.facts h3 { margin: 0; color: var(--bright); font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; }
 .facts p { margin: 0; max-width: 44em; color: var(--text); }
 .facts code { font: 0.9em var(--mono); color: var(--bright); }
 
 
-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 32px; margin-top: 90px; padding: 28px var(--pad) 40px; border-top: 1px solid var(--rule); color: var(--faint); font-size: 13.5px; }
-footer a { color: var(--dim); }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 32px; margin-top: 90px; padding: 28px var(--pad) 40px; border-top: 1px solid var(--rule); color: var(--dim); font-size: 0.84375rem; }
+footer a { color: var(--text); }
 
-dialog { padding: 0; border: 0; background: transparent; max-width: 96vw; max-height: 94vh; overflow: visible; }
-dialog::backdrop { background: rgba(10, 12, 15, 0.94); }
-dialog img { max-width: 94vw; max-height: 86vh; width: auto; border-radius: 8px; }
+dialog { padding: 0; border: 0; background: transparent; max-width: 96vw; max-height: 94dvh; overflow: visible; }
+dialog:modal { overscroll-behavior: contain; }
+dialog::backdrop { background: rgba(10, 12, 15, 0.94); overflow: hidden; overscroll-behavior: contain; }
+dialog img { max-width: 94vw; max-height: 86dvh; width: auto; border-radius: 8px; }
 dialog p { margin: 12px 0 0; color: var(--text); text-align: center; }
-dialog .nav, dialog .close { position: fixed; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--surface); color: var(--bright); font-size: 22px; cursor: pointer; }
+dialog .nav, dialog .close { position: fixed; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--surface); color: var(--bright); font-size: 1.375rem; cursor: pointer; }
 dialog .nav:hover, dialog .close:hover { background: var(--surface-hover); }
 dialog .nav { top: 50%; transform: translateY(-50%); }
 dialog .prev { left: 2vw; }
 dialog .next { right: 2vw; }
 dialog .close { top: 16px; right: 16px; }
 
-@media (max-width: 900px) {
+@media (max-width: 56.25em) {
   .hero { grid-template-columns: minmax(0, 1fr); }
   .top nav a.wide-only { display: none; }
   .arrows, .row-head .who { display: none; }
@@ -171,13 +188,10 @@ dialog .close { top: 16px; right: 16px; }
   .stage::before { background: linear-gradient(180deg, rgba(20, 24, 29, 0.85) 0%, rgba(20, 24, 29, 0.75) 40%, rgba(20, 24, 29, 0.55) 75%, var(--bg) 100%); }
   .track i { width: 110px; }
 }
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
   .cmd { flex-direction: column; }
   .cmd code { white-space: normal; word-break: break-all; }
   .cmd .btn { border-radius: 0 0 7px 7px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .track { animation: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .strip { scroll-behavior: smooth; }
@@ -195,6 +209,7 @@ dialog .close { top: 16px; right: 16px; }
       <a class="wide-only" href="#desktop">Screens</a>
       <a href="#get">Install</a>
       <a href="https://github.com/mdmrk/cineo">GitHub</a>
+      <button class="motion" type="button" aria-label="Pause the posters" title="Pause the posters">❚❚</button>
     </nav>
   </header>
 
@@ -205,25 +220,25 @@ dialog .close { top: 16px; right: 16px; }
     <div>
       <p class="lede">Cineo is a free, open source media center for <strong>Stremio addons</strong> on Linux, Windows and Android. Add the addons you want and it lists their catalogs, puts every addon's streams for a title on one page and plays them with mpv, torrents included. There is no account to create, and Cineo shows no ads and sends no analytics.</p>
       <div class="install" id="get">
-        <div class="tabs" role="tablist">
-          <button role="tab" data-os="linux" aria-selected="true">Linux</button>
-          <button role="tab" data-os="windows" aria-selected="false">Windows</button>
-          <button role="tab" data-os="android" aria-selected="false">Android</button>
-          <button role="tab" data-os="macos" aria-selected="false">macOS</button>
+        <div class="tabs" role="tablist" aria-label="Operating system">
+          <button type="button" role="tab" id="tab-linux" data-os="linux" aria-selected="true">Linux</button>
+          <button type="button" role="tab" id="tab-windows" data-os="windows" aria-selected="false" tabindex="-1">Windows</button>
+          <button type="button" role="tab" id="tab-android" data-os="android" aria-selected="false" tabindex="-1">Android</button>
+          <button type="button" role="tab" id="tab-macos" data-os="macos" aria-selected="false" tabindex="-1">macOS</button>
         </div>
-        <div class="pane" data-os="linux" role="tabpanel">
-          <div class="cmd"><code>curl -fsSL https://github.com/mdmrk/cineo/releases/latest/download/install.sh | sh</code><button class="btn" data-copy>Copy</button></div>
+        <div class="pane" data-os="linux" role="tabpanel" aria-labelledby="tab-linux">
+          <div class="cmd"><code>curl -fsSL https://github.com/mdmrk/cineo/releases/latest/download/install.sh | sh</code><button type="button" class="btn" data-copy>Copy</button><span class="sr" role="status"></span></div>
           <p>Paste it in a terminal. It installs Cineo for your user, with mpv inside, and adds it to your app menu. For x86_64.</p>
         </div>
-        <div class="pane" data-os="windows" role="tabpanel" hidden>
-          <div class="cmd ps"><code>irm https://github.com/mdmrk/cineo/releases/latest/download/install.ps1 | iex</code><button class="btn" data-copy>Copy</button></div>
+        <div class="pane" data-os="windows" role="tabpanel" aria-labelledby="tab-windows" hidden>
+          <div class="cmd ps"><code>irm https://github.com/mdmrk/cineo/releases/latest/download/install.ps1 | iex</code><button type="button" class="btn" data-copy>Copy</button><span class="sr" role="status"></span></div>
           <p>Paste it in PowerShell. It installs Cineo for your user, with mpv inside, and adds it to the Start menu.</p>
         </div>
-        <div class="pane" data-os="android" role="tabpanel" hidden>
+        <div class="pane" data-os="android" role="tabpanel" aria-labelledby="tab-android" hidden>
           <div class="btns"><a class="btn" href="https://github.com/mdmrk/cineo/releases/latest/download/cineo-arm64-android.apk">Download the APK</a><a class="btn quiet" href="https://github.com/mdmrk/cineo/releases/latest/download/cineo-arm32-android.apk">32-bit APK</a></div>
           <p>Open the file and tap Install. If your device says it is not compatible, as many TV boxes do, take the 32-bit one.</p>
         </div>
-        <div class="pane" data-os="macos" role="tabpanel" hidden>
+        <div class="pane" data-os="macos" role="tabpanel" aria-labelledby="tab-macos" hidden>
           <div class="btns"><a class="btn quiet" href="https://github.com/mdmrk/cineo/releases/tag/v1.12.10">v1.12.10 for macOS</a></div>
           <p>macOS builds are paused. v1.12.10 is the last one; it is not notarized, so open it once from System Settings → Privacy &amp; Security → Open Anyway.</p>
         </div>
@@ -235,38 +250,38 @@ dialog .close { top: 16px; right: 16px; }
 
 <div class="screen-wrap">
   <div class="screen">
-    <img fetchpriority="high" decoding="async" src="img/d-home-1024.webp" srcset="img/d-home-640.webp 640w, img/d-home-1024.webp 1024w, img/d-home-1602.webp 1602w" sizes="(max-width: 900px) 100vw, min(100vw, 1602px)" data-full="img/d-home-1602.webp" width="1602" height="1002" alt="Cineo home screen: a featured film, the films you were watching and the catalog rows of three addons" data-cap="Home">
+    <button type="button" class="shot"><img fetchpriority="high" decoding="async" src="img/d-home-1024.webp" srcset="img/d-home-640.webp 640w, img/d-home-1024.webp 1024w, img/d-home-1602.webp 1602w" sizes="(max-width: 900px) 100vw, min(100vw, 1602px)" data-full="img/d-home-1602.webp" width="1602" height="1002" alt="Cineo home screen: a featured film, the films you were watching and the catalog rows of three addons" data-cap="Home"></button>
   </div>
 </div>
 
 <section class="row" id="desktop">
   <div class="row-head">
     <h2>On the desktop</h2>
-    <div class="right"><span class="who">Linux · Windows · macOS</span><div class="arrows"><button data-dir="-1" aria-label="Back">‹</button><button data-dir="1" aria-label="Forward">›</button></div></div>
+    <div class="right"><span class="who">Linux · Windows · macOS</span><div class="arrows"><button type="button" data-dir="-1" aria-label="Back">‹</button><button type="button" data-dir="1" aria-label="Forward">›</button></div></div>
   </div>
   <div class="strip wide">
-    <figure tabindex="0"><div class="pic"><img loading="lazy" src="img/d-detail-1024.webp" srcset="img/d-detail-640.webp 640w, img/d-detail-1024.webp 1024w, img/d-detail-1602.webp 1602w" sizes="min(720px, 84vw)" data-full="img/d-detail-1602.webp" width="1602" height="1002" alt="The page of Sintel with its streams"></div><figcaption><b>Film page</b>The streams from all your addons, HTTP and torrent side by side, with their quality.</figcaption></figure>
-    <figure tabindex="0"><div class="pic"><img loading="lazy" src="img/d-player-1024.webp" srcset="img/d-player-640.webp 640w, img/d-player-1024.webp 1024w, img/d-player-1602.webp 1602w" sizes="min(720px, 84vw)" data-full="img/d-player-1602.webp" width="1602" height="1002" alt="Tears of Steel playing with English subtitles"></div><figcaption><b>Player</b>mpv inside the window. Torrents play through Cineo's own engine, so you do not need the Stremio server.</figcaption></figure>
-    <figure tabindex="0"><div class="pic"><img loading="lazy" src="img/d-subtitles-1024.webp" srcset="img/d-subtitles-640.webp 640w, img/d-subtitles-1024.webp 1024w, img/d-subtitles-1602.webp 1602w" sizes="min(720px, 84vw)" data-full="img/d-subtitles-1602.webp" width="1602" height="1002" alt="The subtitles menu in the player"></div><figcaption><b>Subtitles</b>From your subtitle addons, switched in the player next to the audio tracks.</figcaption></figure>
-    <figure tabindex="0"><div class="pic"><img loading="lazy" src="img/d-series-1024.webp" srcset="img/d-series-640.webp 640w, img/d-series-1024.webp 1024w, img/d-series-1602.webp 1602w" sizes="min(720px, 84vw)" data-full="img/d-series-1602.webp" width="1602" height="1002" alt="The page of the series Caminandes with its episodes"></div><figcaption><b>Series</b>Seasons and episodes.</figcaption></figure>
-    <figure tabindex="0"><div class="pic"><img loading="lazy" src="img/d-search-1024.webp" srcset="img/d-search-640.webp 640w, img/d-search-1024.webp 1024w, img/d-search-1602.webp 1602w" sizes="min(720px, 84vw)" data-full="img/d-search-1602.webp" width="1602" height="1002" alt="Search results from two addons"></div><figcaption><b>Search</b>One query to every addon that can search.</figcaption></figure>
-    <figure tabindex="0"><div class="pic"><img loading="lazy" src="img/d-catalog-1024.webp" srcset="img/d-catalog-640.webp 640w, img/d-catalog-1024.webp 1024w, img/d-catalog-1602.webp 1602w" sizes="min(720px, 84vw)" data-full="img/d-catalog-1602.webp" width="1602" height="1002" alt="A whole catalog filtered by genre"></div><figcaption><b>Catalogs</b>A whole catalog, filtered by genre.</figcaption></figure>
+    <figure><button type="button" class="pic"><img loading="lazy" src="img/d-detail-1024.webp" srcset="img/d-detail-640.webp 640w, img/d-detail-1024.webp 1024w, img/d-detail-1602.webp 1602w" sizes="min(720px, 84vw)" data-full="img/d-detail-1602.webp" width="1602" height="1002" alt="The page of Sintel with its streams"></button><figcaption><b>Film page</b>The streams from all your addons, HTTP and torrent side by side, with their quality.</figcaption></figure>
+    <figure><button type="button" class="pic"><img loading="lazy" src="img/d-player-1024.webp" srcset="img/d-player-640.webp 640w, img/d-player-1024.webp 1024w, img/d-player-1602.webp 1602w" sizes="min(720px, 84vw)" data-full="img/d-player-1602.webp" width="1602" height="1002" alt="Tears of Steel playing with English subtitles"></button><figcaption><b>Player</b>mpv inside the window. Torrents play through Cineo's own engine, so you do not need the Stremio server.</figcaption></figure>
+    <figure><button type="button" class="pic"><img loading="lazy" src="img/d-subtitles-1024.webp" srcset="img/d-subtitles-640.webp 640w, img/d-subtitles-1024.webp 1024w, img/d-subtitles-1602.webp 1602w" sizes="min(720px, 84vw)" data-full="img/d-subtitles-1602.webp" width="1602" height="1002" alt="The subtitles menu in the player"></button><figcaption><b>Subtitles</b>From your subtitle addons, switched in the player next to the audio tracks.</figcaption></figure>
+    <figure><button type="button" class="pic"><img loading="lazy" src="img/d-series-1024.webp" srcset="img/d-series-640.webp 640w, img/d-series-1024.webp 1024w, img/d-series-1602.webp 1602w" sizes="min(720px, 84vw)" data-full="img/d-series-1602.webp" width="1602" height="1002" alt="The page of the series Caminandes with its episodes"></button><figcaption><b>Series</b>Seasons and episodes.</figcaption></figure>
+    <figure><button type="button" class="pic"><img loading="lazy" src="img/d-search-1024.webp" srcset="img/d-search-640.webp 640w, img/d-search-1024.webp 1024w, img/d-search-1602.webp 1602w" sizes="min(720px, 84vw)" data-full="img/d-search-1602.webp" width="1602" height="1002" alt="Search results from two addons"></button><figcaption><b>Search</b>One query to every addon that can search.</figcaption></figure>
+    <figure><button type="button" class="pic"><img loading="lazy" src="img/d-catalog-1024.webp" srcset="img/d-catalog-640.webp 640w, img/d-catalog-1024.webp 1024w, img/d-catalog-1602.webp 1602w" sizes="min(720px, 84vw)" data-full="img/d-catalog-1602.webp" width="1602" height="1002" alt="A whole catalog filtered by genre"></button><figcaption><b>Catalogs</b>A whole catalog, filtered by genre.</figcaption></figure>
   </div>
 </section>
 
 <section class="row" id="phone">
   <div class="row-head">
     <h2>On the phone</h2>
-    <div class="right"><span class="who">Android</span><div class="arrows"><button data-dir="-1" aria-label="Back">‹</button><button data-dir="1" aria-label="Forward">›</button></div></div>
+    <div class="right"><span class="who">Android</span><div class="arrows"><button type="button" data-dir="-1" aria-label="Back">‹</button><button type="button" data-dir="1" aria-label="Forward">›</button></div></div>
   </div>
   <div class="strip tall">
-    <figure tabindex="0"><div class="pic"><img loading="lazy" src="img/p-1-720.webp" srcset="img/p-1-360.webp 360w, img/p-1-720.webp 720w" sizes="min(250px, 54vw)" data-full="img/p-1-full.webp" width="1080" height="2340" alt="Home screen on Android"></div><figcaption><b>Home</b></figcaption></figure>
-    <figure tabindex="0"><div class="pic"><img loading="lazy" src="img/p-2-720.webp" srcset="img/p-2-360.webp 360w, img/p-2-720.webp 720w" sizes="min(250px, 54vw)" data-full="img/p-2-full.webp" width="1080" height="2340" alt="A film page with its streams on Android"></div><figcaption><b>Streams</b></figcaption></figure>
-    <figure class="land" tabindex="0"><div class="pic"><img loading="lazy" src="img/p-3-1080.webp" srcset="img/p-3-540.webp 540w, img/p-3-1080.webp 1080w" sizes="min(541px, 88vw)" data-full="img/p-3-full.webp" width="2340" height="1080" alt="A film playing on Android"></div><figcaption><b>Player</b></figcaption></figure>
-    <figure tabindex="0"><div class="pic"><img loading="lazy" src="img/p-4-720.webp" srcset="img/p-4-360.webp 360w, img/p-4-720.webp 720w" sizes="min(250px, 54vw)" data-full="img/p-4-full.webp" width="1080" height="2340" alt="Search on Android"></div><figcaption><b>Search</b></figcaption></figure>
-    <figure tabindex="0"><div class="pic"><img loading="lazy" src="img/p-5-720.webp" srcset="img/p-5-360.webp 360w, img/p-5-720.webp 720w" sizes="min(250px, 54vw)" data-full="img/p-5-full.webp" width="1080" height="2340" alt="The library on Android"></div><figcaption><b>Library</b></figcaption></figure>
-    <figure class="land" tabindex="0"><div class="pic"><img loading="lazy" src="img/p-6-1080.webp" srcset="img/p-6-540.webp 540w, img/p-6-1080.webp 1080w" sizes="min(541px, 88vw)" data-full="img/p-6-full.webp" width="2340" height="1080" alt="The subtitles menu on Android"></div><figcaption><b>Subtitles</b></figcaption></figure>
-    <figure tabindex="0"><div class="pic"><img loading="lazy" src="img/p-7-720.webp" srcset="img/p-7-360.webp 360w, img/p-7-720.webp 720w" sizes="min(250px, 54vw)" data-full="img/p-7-full.webp" width="1080" height="2340" alt="Installed addons on Android"></div><figcaption><b>Addons</b></figcaption></figure>
+    <figure><button type="button" class="pic"><img loading="lazy" src="img/p-1-720.webp" srcset="img/p-1-360.webp 360w, img/p-1-720.webp 720w" sizes="min(250px, 54vw)" data-full="img/p-1-full.webp" width="1080" height="2340" alt="Home screen on Android"></button><figcaption><b>Home</b></figcaption></figure>
+    <figure><button type="button" class="pic"><img loading="lazy" src="img/p-2-720.webp" srcset="img/p-2-360.webp 360w, img/p-2-720.webp 720w" sizes="min(250px, 54vw)" data-full="img/p-2-full.webp" width="1080" height="2340" alt="A film page with its streams on Android"></button><figcaption><b>Streams</b></figcaption></figure>
+    <figure class="land"><button type="button" class="pic"><img loading="lazy" src="img/p-3-1080.webp" srcset="img/p-3-540.webp 540w, img/p-3-1080.webp 1080w" sizes="min(541px, 88vw)" data-full="img/p-3-full.webp" width="2340" height="1080" alt="A film playing on Android"></button><figcaption><b>Player</b></figcaption></figure>
+    <figure><button type="button" class="pic"><img loading="lazy" src="img/p-4-720.webp" srcset="img/p-4-360.webp 360w, img/p-4-720.webp 720w" sizes="min(250px, 54vw)" data-full="img/p-4-full.webp" width="1080" height="2340" alt="Search on Android"></button><figcaption><b>Search</b></figcaption></figure>
+    <figure><button type="button" class="pic"><img loading="lazy" src="img/p-5-720.webp" srcset="img/p-5-360.webp 360w, img/p-5-720.webp 720w" sizes="min(250px, 54vw)" data-full="img/p-5-full.webp" width="1080" height="2340" alt="The library on Android"></button><figcaption><b>Library</b></figcaption></figure>
+    <figure class="land"><button type="button" class="pic"><img loading="lazy" src="img/p-6-1080.webp" srcset="img/p-6-540.webp 540w, img/p-6-1080.webp 1080w" sizes="min(541px, 88vw)" data-full="img/p-6-full.webp" width="2340" height="1080" alt="The subtitles menu on Android"></button><figcaption><b>Subtitles</b></figcaption></figure>
+    <figure><button type="button" class="pic"><img loading="lazy" src="img/p-7-720.webp" srcset="img/p-7-360.webp 360w, img/p-7-720.webp 720w" sizes="min(250px, 54vw)" data-full="img/p-7-full.webp" width="1080" height="2340" alt="Installed addons on Android"></button><figcaption><b>Addons</b></figcaption></figure>
   </div>
 </section>
 
@@ -295,30 +310,61 @@ dialog .close { top: 16px; right: 16px; }
   <span><a href="https://github.com/mdmrk/cineo/issues">Issues</a> · <a href="https://github.com/mdmrk/cineo/blob/main/docs/COMPATIBILITY.md">What works</a></span>
 </footer>
 
-<dialog id="viewer">
-  <button class="close" aria-label="Close">×</button>
-  <button class="nav prev" aria-label="Previous">‹</button>
+<dialog id="viewer" closedby="any" aria-label="Screenshot">
+  <button type="button" class="close" aria-label="Close">×</button>
+  <button type="button" class="nav prev" aria-label="Previous">‹</button>
   <figure style="margin:0"><img alt=""><p></p></figure>
-  <button class="nav next" aria-label="Next">›</button>
+  <button type="button" class="nav next" aria-label="Next">›</button>
 </dialog>
 
 <script>
 const tabs = [...document.querySelectorAll('.tabs button')];
 const panes = [...document.querySelectorAll('.pane')];
 function show(os) {
-  tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.os === os)));
+  tabs.forEach(t => {
+    t.setAttribute('aria-selected', String(t.dataset.os === os));
+    t.tabIndex = t.dataset.os === os ? 0 : -1;
+  });
   panes.forEach(p => { p.hidden = p.dataset.os !== os; });
 }
-tabs.forEach(t => t.addEventListener('click', () => show(t.dataset.os)));
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => show(t.dataset.os));
+  t.addEventListener('keydown', e => {
+    const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    const next = tabs[(to + tabs.length) % tabs.length];
+    show(next.dataset.os);
+    next.focus();
+  });
+});
 const ua = navigator.userAgent;
 show(/Android/i.test(ua) ? 'android' : /Windows/i.test(ua) ? 'windows' : /Macintosh|Mac OS X/i.test(ua) && !/iPhone|iPad/i.test(ua) ? 'macos' : 'linux');
 
-document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+document.querySelectorAll('[data-copy]').forEach(b => {
   const code = b.parentElement.querySelector('code');
-  try { await navigator.clipboard.writeText(code.textContent); b.textContent = 'Copied'; }
-  catch { getSelection().selectAllChildren(code); return; }
-  setTimeout(() => { b.textContent = 'Copy'; }, 1600);
-}));
+  const status = b.parentElement.querySelector('[role=status]');
+  let timer;
+  b.addEventListener('click', async () => {
+    clearTimeout(timer);
+    let msg = 'Copied';
+    try { await navigator.clipboard.writeText(code.innerText.trim()); }
+    catch { getSelection().selectAllChildren(code); msg = 'Selected, press Ctrl+C'; }
+    b.textContent = msg === 'Copied' ? 'Copied' : 'Copy';
+    status.textContent = msg;
+    timer = setTimeout(() => { b.textContent = 'Copy'; status.textContent = ''; }, 1600);
+  });
+});
+
+const stage = document.querySelector('.stage');
+const motion = document.querySelector('.motion');
+motion.addEventListener('click', () => {
+  const still = stage.classList.toggle('still');
+  const label = still ? 'Play the posters' : 'Pause the posters';
+  motion.textContent = still ? '▶' : '❚❚';
+  motion.ariaLabel = label;
+  motion.title = label;
+});
 
 document.querySelectorAll('.row').forEach(row => {
   const strip = row.querySelector('.strip');
@@ -341,20 +387,19 @@ function open(imgs, i) {
   if (!viewer.open) viewer.showModal();
 }
 const hero = document.querySelector('.screen img');
-hero.addEventListener('click', () => open([hero, ...document.querySelectorAll('#desktop img')], 0));
+hero.closest('button').addEventListener('click', () => open([hero, ...document.querySelectorAll('#desktop img')], 0));
 document.querySelectorAll('.strip').forEach(strip => {
-  const figs = [...strip.querySelectorAll('figure')];
-  const imgs = figs.map(f => f.querySelector('img'));
-  figs.forEach((f, i) => {
-    f.addEventListener('click', () => open(imgs, i));
-    f.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(imgs, i); } });
-  });
+  const pics = [...strip.querySelectorAll('.pic')];
+  const imgs = pics.map(b => b.querySelector('img'));
+  pics.forEach((b, i) => b.addEventListener('click', () => open(imgs, i)));
 });
 const step = d => open(set, (at + d + set.length) % set.length);
 viewer.querySelector('.prev').addEventListener('click', () => step(-1));
 viewer.querySelector('.next').addEventListener('click', () => step(1));
 viewer.querySelector('.close').addEventListener('click', () => viewer.close());
-viewer.addEventListener('click', e => { if (e.target === viewer) viewer.close(); });
+if (!('closedBy' in HTMLDialogElement.prototype)) {
+  viewer.addEventListener('click', e => { if (e.target === viewer) viewer.close(); });
+}
 viewer.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
 
 fetch('https://api.github.com/repos/mdmrk/cineo/releases/latest')
