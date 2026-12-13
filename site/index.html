@@ -141,6 +141,8 @@ p, figcaption { text-wrap: pretty; }
 .row-head .who { color: var(--dim); font-size: 0.875rem; }
 .arrows { display: flex; gap: 6px; }
 .arrows button { width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--surface); color: var(--bright); font-size: 1.25rem; cursor: pointer; }
+.arrows button, dialog .nav, dialog .close { display: grid; place-items: center; padding: 0; }
+.arrows svg, dialog .nav svg, dialog .close svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .arrows button:hover { background: var(--surface-hover); }
 .strip { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--pad); padding: 6px var(--pad) 16px; overscroll-behavior-x: contain; scrollbar-color: var(--surface-hover) transparent; align-items: flex-start; }
 .strip figure { margin: 0; flex: none; scroll-snap-align: start; }
@@ -252,7 +254,7 @@ dialog .close { top: 16px; right: 16px; }
 <section class="row" id="desktop">
   <div class="row-head">
     <h2>On the desktop</h2>
-    <div class="right"><span class="who">Linux · Windows · macOS</span><div class="arrows"><button type="button" data-dir="-1" aria-label="Back">‹</button><button type="button" data-dir="1" aria-label="Forward">›</button></div></div>
+    <div class="right"><span class="who">Linux · Windows · macOS</span><div class="arrows"><button type="button" data-dir="-1" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6"/></svg></button><button type="button" data-dir="1" aria-label="Forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6"/></svg></button></div></div>
   </div>
   <div class="strip wide">
     <figure><button type="button" class="pic"><img loading="lazy" src="img/d-detail-1024.webp" srcset="img/d-detail-640.webp 640w, img/d-detail-1024.webp 1024w, img/d-detail-1602.webp 1602w" sizes="min(720px, 84vw)" data-full="img/d-detail-1602.webp" width="1602" height="1002" alt="The page of Sintel with its streams"></button><figcaption><b>Film page</b>The streams from all your addons, HTTP and torrent side by side, with their quality.</figcaption></figure>
@@ -267,7 +269,7 @@ dialog .close { top: 16px; right: 16px; }
 <section class="row" id="phone">
   <div class="row-head">
     <h2>On the phone</h2>
-    <div class="right"><span class="who">Android</span><div class="arrows"><button type="button" data-dir="-1" aria-label="Back">‹</button><button type="button" data-dir="1" aria-label="Forward">›</button></div></div>
+    <div class="right"><span class="who">Android</span><div class="arrows"><button type="button" data-dir="-1" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6"/></svg></button><button type="button" data-dir="1" aria-label="Forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6"/></svg></button></div></div>
   </div>
   <div class="strip tall">
     <figure><button type="button" class="pic"><img loading="lazy" src="img/p-1-720.webp" srcset="img/p-1-360.webp 360w, img/p-1-720.webp 720w" sizes="min(250px, 54vw)" data-full="img/p-1-full.webp" width="1080" height="2340" alt="Home screen on Android"></button><figcaption><b>Home</b></figcaption></figure>
@@ -306,10 +308,10 @@ dialog .close { top: 16px; right: 16px; }
 </footer>
 
 <dialog id="viewer" closedby="any" aria-label="Screenshot">
-  <button type="button" class="close" aria-label="Close">×</button>
-  <button type="button" class="nav prev" aria-label="Previous">‹</button>
+  <button type="button" class="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg></button>
+  <button type="button" class="nav prev" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6"/></svg></button>
   <figure style="margin:0"><img alt=""><p></p></figure>
-  <button type="button" class="nav next" aria-label="Next">›</button>
+  <button type="button" class="nav next" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6"/></svg></button>
 </dialog>
 
 <script>

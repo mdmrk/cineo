@@ -195,6 +195,13 @@ are the outlines of thirteen glyphs of those Tabler fonts, converted to
 Android vector drawables and centered horizontally; the same MIT notice
 covers them. Added 2026-11-14.
 
+The landing page (`site/`) serves a Latin subset of the same Inter 4.1
+fonts as WOFF2 in `site/fonts/` (SIL OFL 1.1; Inter reserves no font
+name), and draws its arrow and close buttons with the `chevron-left`,
+`chevron-right` and `x` outline icons of Tabler Icons v3.58.0
+(<https://github.com/tabler/tabler-icons>, MIT), their SVG paths copied
+unmodified into `site/index.html`. Added 2026-12-13.
+
 The store screenshots (`fastlane/metadata/android/en-US/images/phoneScreenshots/`)
 were taken on 2026-12-13 with Cineo 1.13.3 on the owner's phone, with the
 same local addon and films as the desktop screenshots (see *Screenshots*
