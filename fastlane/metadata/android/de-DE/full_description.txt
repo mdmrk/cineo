@@ -1,4 +1,4 @@
-Cineo ist ein natives Mediencenter für Addons des Stremio-Protokolls, geschrieben in Rust. Installiere die Addons deiner Wahl, durchsuche ihre Kataloge und spiele ihre Streams in einem integrierten Player ab, per HTTP oder BitTorrent. Kein Konto, keine Cloud, keine Werbung, keine Analyse: Deine Bibliothek und Einstellungen bleiben auf deinem Telefon.
+Cineo ist ein natives Mediencenter für Addons des Stremio-Protokolls, geschrieben in Rust. Installiere die Addons deiner Wahl, durchsuche ihre Kataloge und spiele ihre Streams in einem integrierten Player ab, per HTTP oder BitTorrent. Kein Konto, keine Werbung, keine Analyse. Deine Bibliothek und Einstellungen bleiben auf deinem Telefon, außer du schaltest die Synchronisierung ein, die Ende-zu-Ende-verschlüsselt und standardmäßig aus ist.
 
 Cineo liefert keine Inhalte mit. Beim ersten Start installiert es Cinemeta, den Metadatenkatalog von Stremio, damit der Startbildschirm etwas anzeigt; alle weiteren Addons wählst du selbst.
 
@@ -7,6 +7,8 @@ Cineo liefert keine Inhalte mit. Beim ersten Start installiert es Cinemeta, den 
 <li>Player auf Basis von libmpv mit Hardware-Dekodierung, Untertiteln und Tonspuren</li>
 <li>Torrent-Streaming mit Cineos eigener Engine: Die Wiedergabe startet während des Downloads</li>
 <li>Weiterschauen, Favoriten und Verlauf</li>
+<li>Nutze dein Telefon als Fernbedienung für Cineo auf deinem Computer</li>
+<li>Optionale Ende-zu-Ende-verschlüsselte Synchronisierung zwischen deinen Geräten</li>
 <li>Verfügbar auf Englisch, Spanisch, Portugiesisch, Russisch, Italienisch, Deutsch und Französisch</li>
 </ul>
 
