@@ -882,14 +882,16 @@ list the Community addon catalog (ADR-0030).
 
 ### Website
 
-`site/index.html` is the project's landing page, a single HTML file with
-its screenshots, posters and the Inter font inlined. The `pages` workflow
+`site/` is the project's landing page: `index.html`, the Inter font
+subset in `site/fonts/`, and in `site/img/` WebP copies of the screenshots
+at several widths (served with `srcset`), the poster wall and the logo
+mask and favicon as PNGs run through `pngcrush -brute`. The `pages` workflow
 (`.github/workflows/pages.yml`) publishes `site/` to GitHub Pages
 (https://mdmrk.github.io/cineo/) on every push to `main` that changes it.
 The page reads the latest release's tag and file sizes from the GitHub API
 when it opens; without that it shows the sizes written in the file. When
-the screenshots in `docs/images/` or `fastlane/` change, the copies inside
-the page do not follow on their own.
+the screenshots in `docs/images/` or `fastlane/` change, the copies in
+`site/img/` do not follow on their own.
 
 ## Pull requests
 
