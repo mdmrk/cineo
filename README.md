@@ -56,12 +56,14 @@ curl -fsSL https://github.com/mdmrk/cineo/releases/latest/download/install.sh | 
 
 **Windows**
 
-1. Open PowerShell.
-2. Run:
+1. Download [`cineo-x86_64-windows-setup.exe`](https://github.com/mdmrk/cineo/releases/latest/download/cineo-x86_64-windows-setup.exe).
+2. Open it. If Windows warns you, because the installer is not signed, click **More info** and then **Run anyway**.
 
-   ```powershell
-   irm https://github.com/mdmrk/cineo/releases/latest/download/install.ps1 | iex
-   ```
+Or run this in PowerShell:
+
+```powershell
+irm https://github.com/mdmrk/cineo/releases/latest/download/install.ps1 | iex
+```
 
 **macOS**
 
@@ -90,12 +92,11 @@ macOS builds are paused; [v1.12.10](https://github.com/mdmrk/cineo/releases/tag/
 
 **Windows**
 
-1. Open PowerShell.
-2. Run:
+Remove Cineo in Settings → Apps. If you installed it with PowerShell, run this in PowerShell instead:
 
-   ```powershell
-   $env:CINEO_UNINSTALL = 1; irm https://github.com/mdmrk/cineo/releases/latest/download/install.ps1 | iex
-   ```
+```powershell
+$env:CINEO_UNINSTALL = 1; irm https://github.com/mdmrk/cineo/releases/latest/download/install.ps1 | iex
+```
 
 **macOS**
 

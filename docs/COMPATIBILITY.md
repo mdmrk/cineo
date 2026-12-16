@@ -879,8 +879,8 @@ local network (ADR-0044). On by default on the desktop.
 
 - Restored 2026-11-03 (ADR-0027); released as a single
   `cineo-x86_64-windows.exe` with libmpv embedded, published as `cineo-x86_64-windows.exe.gz` (ADR-0052), and `install.ps1`.
-- A setup program, `cineo-x86_64-windows-setup.exe` (ADR-0054), not released
-  yet. CI installs it, starts it with `--version` and uninstalls it on
+- A setup program, `cineo-x86_64-windows-setup.exe` (ADR-0054), released
+  since v1.13.4. CI installs it, starts it with `--version` and uninstalls it on
   each push to `main` (`scripts/windows-setup.sh test`, passed on
   2026-12-16). Nobody has used its window by hand (UNKNOWN).
 - CI runs clippy and the tests on `windows-latest`.

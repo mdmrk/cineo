@@ -118,7 +118,6 @@ p, figcaption { text-wrap: pretty; }
 .cmd { display: flex; align-items: stretch; background: var(--bg); border: 1px solid var(--rule); border-radius: 8px; margin-bottom: 14px; }
 .cmd code { flex: 1; min-width: 0; padding: 13px 14px; font: 0.84375rem/1.5 var(--mono); color: var(--bright); overflow-x: auto; white-space: nowrap; }
 .cmd code::before { content: "$ "; color: var(--accent); }
-.cmd.ps code::before { content: "> "; }
 .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 18px; min-height: 44px; border: 0; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-size: 0.9375rem; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; }
 .btn:hover { background: var(--accent-hover); }
@@ -228,8 +227,8 @@ dialog .close { top: 16px; right: 16px; }
           <p>Paste it in a terminal. It installs Cineo for your user, with mpv inside, and adds it to your app menu. For x86_64.</p>
         </div>
         <div class="pane" data-os="windows" role="tabpanel" aria-labelledby="tab-windows" hidden>
-          <div class="cmd ps"><code>irm https://github.com/mdmrk/cineo/releases/latest/download/install.ps1 | iex</code><button type="button" class="btn" data-copy>Copy</button><span class="sr" role="status"></span></div>
-          <p>Paste it in PowerShell. It installs Cineo for your user, with mpv inside, and adds it to the Start menu.</p>
+          <div class="btns"><a class="btn" href="https://github.com/mdmrk/cineo/releases/latest/download/cineo-x86_64-windows-setup.exe">Download the installer</a></div>
+          <p>Open it. It installs Cineo for your user, with mpv inside, and adds it to the Start menu. It is not signed, so Windows may warn you: click More info, then Run anyway.</p>
         </div>
         <div class="pane" data-os="android" role="tabpanel" aria-labelledby="tab-android" hidden>
           <div class="btns"><a class="btn" href="https://github.com/mdmrk/cineo/releases/latest/download/cineo-arm64-android.apk">Download the APK</a><a class="btn quiet" href="https://github.com/mdmrk/cineo/releases/latest/download/cineo-arm32-android.apk">32-bit APK</a></div>
