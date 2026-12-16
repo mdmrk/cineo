@@ -10,6 +10,10 @@ $Shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'Cineo.lnk'
 $Extracted = Join-Path $env:LOCALAPPDATA 'Cineo\cache\libmpv'
 
 if ($env:CINEO_UNINSTALL) {
+    $Uninstaller = Join-Path $InstallDir 'unins000.exe'
+    if (Test-Path $Uninstaller) {
+        Start-Process -Wait $Uninstaller '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'
+    }
     Remove-Item -Force -ErrorAction SilentlyContinue $Shortcut
     Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $InstallDir, $Extracted
     Write-Host "Cineo removed. Your addons and library stay in $env:LOCALAPPDATA\Cineo\data."

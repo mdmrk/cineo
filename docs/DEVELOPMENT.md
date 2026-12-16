@@ -683,6 +683,14 @@ checks, and `publish` waits for both:
   It puts the files into `dist/` with
   `scripts/package.sh <linux|windows|macos>`, which fails if the binary's
   `--version` is not `cineo` followed by the workspace version.
+- `setup (windows)` takes the executable and `cineo-licenses.zip` from the
+  `build` jobs and runs `scripts/windows-setup.sh build dist`, which makes
+  the setup program from `scripts/windows-setup.iss` with the runner's Inno
+  Setup 6, and then `scripts/windows-setup.sh test dist`: it installs it
+  silently, installs it again over changed files, checks the executable,
+  its version, the license texts, the Start menu shortcut and the entry in
+  Windows' installed apps, and checks that uninstalling leaves none of them
+  (ADR-0054).
 - On tags, `build` and `build (android)` first run
   `scripts/release.sh version <tag>`, which fails unless the tag
   without its `v` is the workspace version, so a tag pushed before the
@@ -749,6 +757,7 @@ Every release has these files, with the same names in every release so that
 | -------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `cineo-x86_64-linux.gz` | The executable, built for `x86-64-v2` (`-C target-cpu=x86-64-v2`) against glibc 2.39, with libmpv linked in (ADR-0048), compressed with `gzip -9 -n` (ADR-0052) |
 | `cineo-x86_64-windows.exe.gz` | The Windows executable, built for `x86-64-v2`, with libmpv linked in (ADR-0048), compressed the same way |
+| `cineo-x86_64-windows-setup.exe` | The same executable and the license texts in a per-user setup program made with Inno Setup (ADR-0054). Not signed |
 | `cineo-arm64-android.apk` | The Android app for arm64-v8a, signed with the release key, with libmpv and its licenses; `libmpv.md` names the pinned sources (ADR-0029) |
 | `cineo-arm32-android.apk` | The same for 32-bit ARM (`armeabi-v7a`), for TV devices and phones that cannot install the arm64 one (ADR-0050) |
 | `cineo-licenses.zip` | Cineo's license, the font licenses, and `libmpv.md` with the license texts of libmpv and its libraries |
@@ -879,6 +888,15 @@ was closed on 2026-11-17 only because F-Droid includes apps maintained for
 more than three months; it can be sent again from 2027-01-08, three months
 after v0.1.0. The F-Droid build lists the Community addon catalog, because
 it must match the GitHub APK (ADR-0030).
+
+### winget
+
+`scripts/winget-manifest.sh vX.Y.Z DIR` writes the winget manifest of a
+published release into `DIR/manifests/m/mdmrk/Cineo/X.Y.Z/`, with the hash
+from its `SHA256SUMS` (ADR-0054). The owner sends that folder as a pull
+request to `microsoft/winget-pkgs`, one version at a time. Check it first on
+Windows with `winget validate --manifest <folder>`. Nothing has been sent
+yet, so whether it is accepted is UNKNOWN.
 
 ### Website
 

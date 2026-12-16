@@ -18,6 +18,7 @@ check_assets() {
     cineo-arm64-android.apk
     cineo-licenses.zip
     cineo-x86_64-linux.gz
+    cineo-x86_64-windows-setup.exe
     cineo-x86_64-windows.exe.gz
     cineo.png
     install.ps1
@@ -55,7 +56,7 @@ body() {
   repo=https://github.com/${GITHUB_REPOSITORY:-mdmrk/cineo}
   download=$repo/releases/download/$tag
   printf '**Download:** [Linux](%s) · [Windows](%s) · [Android](%s) · [Android 32-bit](%s)\n\n' \
-    "$download/cineo-x86_64-linux.gz" "$download/cineo-x86_64-windows.exe.gz" \
+    "$download/cineo-x86_64-linux.gz" "$download/cineo-x86_64-windows-setup.exe" \
     "$download/cineo-arm64-android.apk" "$download/cineo-arm32-android.apk"
   cat "$notes"
   [[ -z $previous ]] || printf '\n**Full changelog**: %s/compare/%s...%s\n' "$repo" "$previous" "$tag"

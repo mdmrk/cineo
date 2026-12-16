@@ -616,6 +616,17 @@ Format:
 - Exit: run the [manual test](DEVELOPMENT.md#manual-gui-test) on Windows
   10 and 11 and record the results.
 
+### Windows: the installed version shown goes stale after an in-app update
+- Where: [windows-setup.iss](../scripts/windows-setup.iss),
+  `self_update.rs` in `cineo-desktop`
+- Gap: the in-app update replaces the executable but not the version the
+  setup program wrote to the registry, so Windows' installed apps and
+  `winget list` keep showing the version that was installed (INFERRED).
+- Why: the update does not know how Cineo was installed (ADR-0054).
+- Instead: Cineo itself shows its real version, and `winget upgrade --all`
+  leaves it out.
+- Exit: write `DisplayVersion` after an update when the entry exists.
+
 ### Windows: private files rely on the profile's ACL
 - Where: `create_private_dir` in `cineo-store` and `cineo-stream`,
   `subtitles.rs` in `cineo-player`
