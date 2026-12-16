@@ -206,8 +206,6 @@ The store screenshots (`fastlane/metadata/android/en-US/images/phoneScreenshots/
 were taken on 2026-12-13 with Cineo 1.13.3 on the owner's phone, with the
 same local addon and films as the desktop screenshots (see *Screenshots*
 below).
-The Google Play feature graphic (`fastlane/play/feature-graphic.png`) is made
-from two of them, the brand logo and the Inter font.
 
 ## Screenshots
 The desktop screenshots in `docs/images/` and the store screenshots were taken on 2026-12-13 with

@@ -5,6 +5,8 @@
 - Amends: 0029 (which rejected a store "not now")
 - Amended 2026-11-16: F-Droid route 1 instead of route 2 (below)
 - Amended 2026-11-17: the `versionCode` is a literal in `Cargo.toml` (below)
+- Amended 2026-12-16: the owner dropped Google Play (ADR-0053, withdrawn); its
+  part of this decision no longer applies
 
 ## Context
 ADR-0029 releases a signed `cineo-arm64-android.apk` on GitHub and left

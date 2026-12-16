@@ -9,7 +9,6 @@ cargo clippy "${workspace[@]}" --all-targets -- -D warnings
 cargo test "${workspace[@]}"
 [[ $(uname -s) == Linux && ${1:-} != --quick ]] || exit 0
 cargo test -p cineo-player --locked -- --ignored
-cargo test -p cineo-android --features play --locked the_play
 cargo clippy -p cineo-sync-server --lib --bins --target wasm32-unknown-unknown --locked -- -D warnings
 cargo deny --config .config/deny.toml check
 scripts/release.sh notes

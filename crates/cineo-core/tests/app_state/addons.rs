@@ -193,25 +193,6 @@ fn addon_lists_load_when_asked_and_only_failed_ones_retry() {
 }
 
 #[test]
-fn the_play_store_build_leaves_out_community_lists() {
-    let mut state = State {
-        play_store: true,
-        ..restore(&[LISTS])
-    };
-    update(&mut state, loaded(LISTS, "basic/manifest-addon-lists.json"));
-    let effects = update(&mut state, Action::LoadAddonLists);
-    assert_eq!(fetched_addon_lists(&effects), vec!["official"]);
-    let names: Vec<_> = state
-        .addon_lists
-        .as_ref()
-        .unwrap()
-        .iter()
-        .map(|l| l.target.name.as_str())
-        .collect();
-    assert_eq!(names, vec!["Official"]);
-}
-
-#[test]
 fn listed_addons_are_sorted_by_name() {
     let mut state = restore(&[LISTS]);
     update(&mut state, loaded(LISTS, "basic/manifest-addon-lists.json"));

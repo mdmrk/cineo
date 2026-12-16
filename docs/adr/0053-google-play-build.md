@@ -1,6 +1,6 @@
 # 0053. A Google Play build
 
-- Status: Accepted
+- Status: Withdrawn (2026-12-16: the owner dropped Google Play before anything was published there; F-Droid and GitHub remain)
 - Date: 2026-12-16
 - Amends: 0030 (what the Play build shows, how its bundle is built and
   uploaded)

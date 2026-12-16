@@ -273,9 +273,12 @@ fun SettingsScreen(
                     }
                 }
             }
-            settings.checkForUpdates?.let { checks ->
-                switch(stringResource(R.string.check_updates), stringResource(R.string.check_updates_help), checks, set)
-            }
+            switch(
+                stringResource(R.string.check_updates),
+                stringResource(R.string.check_updates_help),
+                settings.checkForUpdates,
+                set,
+            )
             val privacy = stringResource(R.string.privacy_policy)
             val privacyHelp = stringResource(R.string.privacy_policy_help)
             add(privacy, privacyHelp) {

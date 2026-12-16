@@ -302,7 +302,7 @@ pub(crate) fn view(state: &State, playing: Option<&ArtView>, filter: &StreamFilt
             },
         }),
         p2p_prompt: state.p2p_prompt.is_some(),
-        settings: settings(&state.settings, state.play_store),
+        settings: settings(&state.settings),
         notice: state.notice.as_ref().map(notice_view),
         update: state.available_update().map(|version| UpdateView {
             version: version.to_string(),
@@ -606,22 +606,6 @@ mod tests {
             .map(|p| p.id)
             .collect();
         assert_eq!(ids, ["tt1", "tt2"]);
-    }
-
-    #[test]
-    fn the_play_store_build_has_no_update_switch() {
-        let shown = |play_store| {
-            let state = State {
-                play_store,
-                ..State::default()
-            };
-            view(&state, None, &StreamFilterView::default())
-                .settings
-                .check_for_updates
-                .is_some()
-        };
-        assert!(shown(false));
-        assert!(!shown(true));
     }
 
     #[test]

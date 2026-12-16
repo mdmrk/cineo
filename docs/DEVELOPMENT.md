@@ -644,8 +644,7 @@ alpha (`colour_and_transparency_survive_downscaling`).
 - **Tags:** `vMAJOR.MINOR.PATCH`, with an optional pre-release suffix
   (`v1.0.1-rc.1`). Tags containing `-` become GitHub pre-releases.
 
-One workflow, `ci.yml`, runs everything except the website (`pages.yml`)
-and the Google Play bundle (`play.yml`, by hand). The builds run alongside the
+One workflow, `ci.yml`, runs everything except the website (`pages.yml`). The builds run alongside the
 checks, and `publish` waits for both:
 
 | Trigger                  | Jobs                                                                   |
@@ -879,38 +878,13 @@ in `libcineo_android.so` (VERIFIED 2026-11-16).
 was closed on 2026-11-17 only because F-Droid includes apps maintained for
 more than three months; it can be sent again from 2027-01-08, three months
 after v0.1.0. The F-Droid build lists the Community addon catalog, because
-it must match the GitHub APK (ADR-0053).
-
-### Google Play
-
-The Play build (ADR-0053) is the same app without the Community addon list
-and without the check for new releases. `scripts/release-android.sh play`
-builds it as `dist/cineo-play.aab`, with both ABIs, from the same
-`CINEO_KEYSTORE` variables as the release APK, but with the upload key;
-`scripts/package.sh play` refuses a bundle signed with the release key. To
-build it in CI, run the `play` workflow on a release tag
-(`gh workflow run play.yml --ref vX.Y.Z`) and download the `cineo-play`
-artifact. The owner uploads it in the Play Console. The workflow has not run
-yet (UNKNOWN).
-
-It needs these repository secrets:
-
-| Secret | What |
-| ------ | ---- |
-| `PLAY_UPLOAD_KEYSTORE_BASE64` | The upload keystore (`base64 -w0 cineo-upload.jks`) |
-| `PLAY_UPLOAD_KEYSTORE_PASSWORD` | Its password |
-| `PLAY_UPLOAD_KEY_ALIAS` | The key's alias |
-| `PLAY_UPLOAD_KEY_PASSWORD` | The key's password |
-
-The store texts and the answers for the Play Console are in
-[GOOGLE_PLAY.md](GOOGLE_PLAY.md). The privacy policy that Play asks for is `site/privacy.html`
-(https://mdmrk.github.io/cineo/privacy.html). Keep it in step with
-`docs/SECURITY.md`.
+it must match the GitHub APK (ADR-0030).
 
 ### Website
 
 `site/` is the project's landing page: `index.html`, the privacy policy
-(`privacy.html`), the Inter font
+(`privacy.html`, linked from the Android settings; keep it in step with
+`docs/SECURITY.md`), the Inter font
 subset in `site/fonts/`, and in `site/img/` WebP copies of the screenshots
 at several widths (served with `srcset`), the poster wall and the logo
 mask and favicon as PNGs run through `pngcrush -brute`. The `pages` workflow

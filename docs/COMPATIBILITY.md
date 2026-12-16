@@ -1076,11 +1076,6 @@ local network (ADR-0044). On by default on the desktop.
 - It also lists the addons of installed addon catalogs (Cinemeta's Official
   and Community) with Install, or Configure in the browser for addons that
   need it (`addon_lists_offer_installs_and_configuration_links`).
-- The Google Play build (ADR-0053), not published yet, leaves out the
-  Community list (`the_play_store_build_leaves_out_community_lists`) and
-  never checks for a new release
-  (`the_play_store_build_never_checks_for_a_release`), with no switch for it
-  in Settings (`the_play_feature_alone_hides_the_update_switch`).
 - Settings → About opens the privacy policy on the website (no automated
   test; not yet seen on the phone).
 - Streams can be searched, filtered by quality or addon and sorted by addon
