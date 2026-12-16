@@ -13,7 +13,7 @@ build() {
   input=$(mktemp -d)
   trap 'rm -rf "$input"' EXIT
   cp "$dir/cineo-x86_64-windows.exe" "$input/cineo.exe"
-  unzip -q "$dir/cineo-licenses.zip" -d "$input"
+  /c/Windows/System32/tar.exe -xf "$(cygpath -aw "$dir/cineo-licenses.zip")" -C "$(cygpath -aw "$input")"
   [[ -s $input/cineo-licenses/libmpv.md ]] || die "cineo-licenses.zip has no libmpv.md"
   "$compiler" /Q "/DVersion=$version" "/DRoot=$(cygpath -aw .)" "/DInput=$(cygpath -aw "$input")" \
     "/DOutput=$(cygpath -aw "$dir")" "$(cygpath -aw scripts/windows-setup.iss)"
