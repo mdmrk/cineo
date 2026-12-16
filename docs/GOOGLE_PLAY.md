@@ -36,6 +36,21 @@ Leave the Android TV form factor off. The TV interface is experimental
 | News, health, financial or government app | No |
 | Content rating | Answer as a player that can show third-party, unrated internet content. Cineo has no chat, no purchases and no content of its own |
 
+### For the reviewer
+
+A new install only has Cinemeta, which has no streams. Put this where the
+Play Console asks for access instructions, and send it to the testers:
+
+> No account is needed. To try playback, open Addons and install "Public
+> Domain Movies" from the Official list. Search for "The Kid" (1921), open it
+> and tap its stream. It is a torrent, so Cineo shows a peer-to-peer notice
+> first.
+
+On 2026-12-16 the addon was in Cinemeta's Official list and returned a
+torrent for that film (VERIFIED). Whether it starts quickly enough is
+UNKNOWN: play it on a phone before each review, and pick another old film
+from the addon if it does not.
+
 ### Foreground service
 
 Type: media playback. Use case: continue video or audio playback from the
@@ -48,7 +63,7 @@ background.
 
 Google asks for a link to a video. Record: open a film, press play, go to the
 home screen with the sound still on, pause from the notification, return and
-close the player. Use a Creative Commons film.
+close the player. Use the same film.
 
 ### Data safety
 
