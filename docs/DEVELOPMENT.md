@@ -902,7 +902,8 @@ It needs these repository secrets:
 | `PLAY_UPLOAD_KEY_ALIAS` | The key's alias |
 | `PLAY_UPLOAD_KEY_PASSWORD` | The key's password |
 
-The privacy policy that Play asks for is `site/privacy.html`
+The store texts and the answers for the Play Console are in
+[GOOGLE_PLAY.md](GOOGLE_PLAY.md). The privacy policy that Play asks for is `site/privacy.html`
 (https://mdmrk.github.io/cineo/privacy.html). Keep it in step with
 `docs/SECURITY.md`.
 

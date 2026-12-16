@@ -1,0 +1,16 @@
+Cineo è un media center nativo. Installa gli addon che scegli, sfoglia e cerca nei loro cataloghi e riproduci i loro stream in un player integrato. Nessun account, nessuna pubblicità, nessuna analisi.
+
+Cineo non include contenuti. Funziona con gli addon che usano il protocollo di Stremio. Al primo avvio ne installa uno, il catalogo di metadati Cinemeta, così la schermata iniziale ha qualcosa da mostrare; tutti gli altri li scegli tu.
+
+• Sfoglia e cerca nei cataloghi di tutti i tuoi addon
+• Player con decodifica hardware, sottotitoli e tracce audio
+• Continua a guardare, preferiti e cronologia
+• Usa il telefono come telecomando di Cineo sul tuo computer
+• Sincronizzazione facoltativa tra i tuoi dispositivi, cifrata end-to-end e disattivata di default
+• Disponibile in inglese, spagnolo, portoghese, russo, italiano, tedesco, francese, giapponese, coreano e cinese
+
+Alcuni addon offrono stream peer-to-peer (BitTorrent). Riprodurne uno condivide dati con altri peer e mostra loro il tuo indirizzo IP. Cineo chiede conferma prima del primo, e puoi disattivarli del tutto.
+
+Installa solo addon di cui ti fidi e guarda solo ciò che hai il diritto di guardare.
+
+Cineo è software libero con licenza MIT. Non è affiliato a Stremio.

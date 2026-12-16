@@ -1,0 +1,16 @@
+Cineo est un centre multimédia natif. Installez les addons de votre choix, parcourez et recherchez dans leurs catalogues, et lisez leurs flux dans un lecteur intégré. Pas de compte, pas de publicité, pas d'analyse.
+
+Cineo ne fournit aucun contenu. Il fonctionne avec les addons qui utilisent le protocole de Stremio. Au premier lancement, il en installe un, le catalogue de métadonnées Cinemeta, pour que l'écran d'accueil affiche quelque chose ; tous les autres sont votre choix.
+
+• Parcourez et recherchez dans les catalogues de tous vos addons
+• Lecteur avec décodage matériel, sous-titres et pistes audio
+• Reprendre la lecture, favoris et historique
+• Utilisez votre téléphone comme télécommande de Cineo sur votre ordinateur
+• Synchronisation facultative entre vos appareils, chiffrée de bout en bout et désactivée par défaut
+• Disponible en anglais, espagnol, portugais, russe, italien, allemand, français, japonais, coréen et chinois
+
+Certains addons proposent des flux pair-à-pair (BitTorrent). En lire un partage des données avec d'autres pairs et leur montre votre adresse IP. Cineo demande confirmation avant le premier, et vous pouvez les désactiver entièrement.
+
+N'installez que des addons de confiance et ne regardez que ce que vous avez le droit de regarder.
+
+Cineo est un logiciel libre sous licence MIT. Il n'est pas affilié à Stremio.
