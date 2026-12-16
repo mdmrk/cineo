@@ -11,6 +11,9 @@ publish.workspace = true
 [lib]
 crate-type = ["cdylib", "lib"]
 
+[features]
+play = []
+
 [dependencies]
 cineo-core.workspace = true
 cineo-net.workspace = true

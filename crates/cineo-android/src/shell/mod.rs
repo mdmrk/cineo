@@ -431,6 +431,7 @@ impl Cineo {
                 buffer_bytes: device.buffer_bytes(),
             }),
             device.default_settings(),
+            cfg!(feature = "play"),
         )
     }
 
@@ -843,6 +844,7 @@ impl Cineo {
         listener: Arc<dyn StateListener>,
         players: Arc<dyn Players>,
         defaults: Settings,
+        play_store: bool,
     ) -> Result<Arc<Self>, StartError> {
         let runtime = tokio::runtime::Builder::new_multi_thread()
             .enable_all()
@@ -891,6 +893,7 @@ impl Cineo {
             state: State {
                 settings: defaults,
                 default_settings: defaults,
+                play_store,
                 ..State::default()
             },
             client: client.clone(),

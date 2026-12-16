@@ -8,8 +8,10 @@ plugins {
 
 val cargoWorkspace: Directory = rootProject.layout.projectDirectory.dir("..")
 val minApi = rootProject.extra["minApi"] as Int
-val targetAbi = providers.gradleProperty("cineo.abi").getOrElse("arm64-v8a")
-val libmpvOut = if (targetAbi == "arm64-v8a") "out" else "out-$targetAbi"
+val targetAbis = providers.gradleProperty("cineo.abi").getOrElse("arm64-v8a").split(",")
+val play = providers.gradleProperty("cineo.play").isPresent
+
+fun libmpvOut(abi: String) = if (abi == "arm64-v8a") "out" else "out-$abi"
 
 fun cargoLockVersion(crate: String): String {
     val lines = cargoWorkspace.file("Cargo.lock").asFile.readLines()
@@ -31,7 +33,8 @@ abstract class CargoNdk : DefaultTask() {
     @get:Inject abstract val exec: ExecOperations
     @get:Internal abstract val workspace: DirectoryProperty
     @get:Internal abstract val ndk: DirectoryProperty
-    @get:Input abstract val abi: Property<String>
+    @get:Input abstract val abis: ListProperty<String>
+    @get:Input abstract val features: ListProperty<String>
     @get:Input abstract val api: Property<Int>
     @get:Input abstract val profile: Property<String>
     @get:OutputDirectory abstract val jniLibs: DirectoryProperty
@@ -52,9 +55,10 @@ abstract class CargoNdk : DefaultTask() {
             ).map { (from, to) -> "--remap-path-prefix=${File(from).canonicalPath}=$to" }
             environment("CARGO_ENCODED_RUSTFLAGS", remaps.joinToString("\u001f"))
             commandLine(
-                "cargo", "ndk", "-t", abi.get(), "-P", api.get().toString(),
-                "-o", jniLibs.get().asFile.path,
-                "build", "-p", "cineo-android", "--profile", profile.get(), "--locked",
+                listOf("cargo", "ndk") + abis.get().flatMap { listOf("-t", it) } +
+                    listOf("-P", api.get().toString(), "-o", jniLibs.get().asFile.path) +
+                    listOf("build", "-p", "cineo-android", "--profile", profile.get(), "--locked") +
+                    features.get().flatMap { listOf("--features", it) },
             )
         }
     }
@@ -84,33 +88,40 @@ abstract class UniffiBindgen : DefaultTask() {
 val cargoNdk = tasks.register<CargoNdk>("cargoNdk") {
     workspace.set(cargoWorkspace)
     ndk.set(androidComponents.sdkComponents.ndkDirectory)
-    abi.set(targetAbi)
+    abis.set(targetAbis)
+    features.set(if (play) listOf("play") else emptyList())
     api.set(minApi)
     profile.set(env("CINEO_CARGO_PROFILE") ?: "release")
-    jniLibs.set(layout.buildDirectory.dir("generated/rust/$targetAbi/jniLibs"))
+    jniLibs.set(layout.buildDirectory.dir("generated/rust/${targetAbis.joinToString("+")}/jniLibs"))
     outputs.upToDateWhen { false }
 }
 
 abstract class Libmpv : DefaultTask() {
-    @get:Input abstract val abi: Property<String>
-    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) abstract val built: DirectoryProperty
+    @get:Input abstract val abis: ListProperty<String>
+    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) abstract val built: ConfigurableFileCollection
     @get:Input abstract val required: Property<Boolean>
     @get:OutputDirectory abstract val jniLibs: DirectoryProperty
     @get:OutputDirectory abstract val assets: DirectoryProperty
 
     @TaskAction
     fun copy() {
-        val out = built.get().asFile
-        val libDir = jniLibs.get().dir(abi.get()).asFile
         val licenses = assets.get().dir("licenses").asFile
-        listOf(libDir, licenses).forEach { it.deleteRecursively(); it.mkdirs() }
+        licenses.deleteRecursively()
+        abis.get().zip(built.files.toList()).forEach { (abi, out) -> copy(abi, out, licenses) }
+    }
+
+    private fun copy(abi: String, out: File, licenses: File) {
+        val libDir = jniLibs.get().dir(abi).asFile
+        libDir.deleteRecursively()
+        listOf(libDir, licenses).forEach { it.mkdirs() }
         val libs = out.resolve("lib").listFiles { file -> file.name.endsWith(".so") }.orEmpty()
         val notice = out.resolve("libmpv.md")
+        val name = if (abis.get().size == 1) notice.name else "libmpv-$abi.md"
         libs.forEach { it.copyTo(libDir.resolve(it.name)) }
-        out.resolve("licenses").listFiles().orEmpty().forEach { it.copyTo(licenses.resolve(it.name)) }
-        if (notice.isFile) notice.copyTo(licenses.resolve(notice.name))
+        out.resolve("licenses").listFiles().orEmpty().forEach { it.copyTo(licenses.resolve(it.name), overwrite = true) }
+        if (notice.isFile) notice.copyTo(licenses.resolve(name))
         if (libs.none { it.name == "libmpv.so" } || !notice.isFile) {
-            val message = "No libmpv build at $out. Run scripts/build-libmpv-android.sh ${abi.get()}."
+            val message = "No libmpv build at $out. Run scripts/build-libmpv-android.sh $abi."
             if (required.get()) throw GradleException(message)
             logger.warn("$message The app will build, but cannot play.")
         }
@@ -144,7 +155,7 @@ kotlin {
 
 val uniffiBindgen = tasks.register<UniffiBindgen>("uniffiBindgen") {
     workspace.set(cargoWorkspace)
-    abi.set(targetAbi)
+    abi.set(targetAbis.first())
     jniLibs.set(cargoNdk.flatMap { it.jniLibs })
     kotlin.set(layout.buildDirectory.dir("generated/rust/kotlin"))
 }
@@ -167,7 +178,7 @@ android {
         targetSdk = 37
         versionName = cargoTomlValue("workspace.package", "version")
         versionCode = versionCode(cargoTomlValue("workspace.package", "version"))
-        ndk { abiFilters += targetAbi }
+        ndk { abiFilters += targetAbis }
     }
 
     signingConfigs {
@@ -219,11 +230,11 @@ composeCompiler {
 androidComponents {
     onVariants { variant ->
         val libmpv = tasks.register<Libmpv>("libmpv${variant.name.replaceFirstChar { it.uppercase() }}") {
-            abi.set(targetAbi)
-            built.set(cargoWorkspace.dir("target/libmpv-android/$libmpvOut"))
+            abis.set(targetAbis)
+            built.from(targetAbis.map { cargoWorkspace.dir("target/libmpv-android/${libmpvOut(it)}") })
             required.set(variant.buildType == "release")
-            jniLibs.set(layout.buildDirectory.dir("generated/libmpv/$targetAbi/${variant.name}/jniLibs"))
-            assets.set(layout.buildDirectory.dir("generated/libmpv/$targetAbi/${variant.name}/assets"))
+            jniLibs.set(layout.buildDirectory.dir("generated/libmpv/${targetAbis.joinToString("+")}/${variant.name}/jniLibs"))
+            assets.set(layout.buildDirectory.dir("generated/libmpv/${targetAbis.joinToString("+")}/${variant.name}/assets"))
         }
         variant.sources.jniLibs?.addGeneratedSourceDirectory(cargoNdk, CargoNdk::jniLibs)
         variant.sources.jniLibs?.addGeneratedSourceDirectory(libmpv, Libmpv::jniLibs)

@@ -21,7 +21,7 @@ pub struct SettingsView {
     pub subtitle_background: ChoiceView,
     pub subtitle_preview: SubtitlePreviewView,
     pub torrent_upload: ToggleView,
-    pub check_for_updates: ToggleView,
+    pub check_for_updates: Option<ToggleView>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
@@ -55,7 +55,7 @@ pub struct RangeView {
     pub max: u32,
 }
 
-pub(super) fn settings(settings: &Settings) -> SettingsView {
+pub(super) fn settings(settings: &Settings, play_store: bool) -> SettingsView {
     let code = |language: Option<Language>| language.map(|l| l.code().to_owned());
     SettingsView {
         hardware_decoding: settings.hardware_decoding,
@@ -83,7 +83,8 @@ pub(super) fn settings(settings: &Settings) -> SettingsView {
         ),
         subtitle_preview: subtitle_preview(settings),
         torrent_upload: toggle(settings.torrent_upload, Setting::TorrentUpload),
-        check_for_updates: toggle(settings.check_for_updates, Setting::CheckForUpdates),
+        check_for_updates: (!play_store)
+            .then(|| toggle(settings.check_for_updates, Setting::CheckForUpdates)),
     }
 }
 

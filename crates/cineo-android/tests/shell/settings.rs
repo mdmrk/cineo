@@ -146,8 +146,9 @@ async fn subtitle_torrent_and_player_settings_change_by_key_and_reach_the_player
             (first.subtitle_size.min, first.subtitle_size.max),
             (50, 200)
         );
-        assert_eq!(first.check_for_updates.key, "check_for_updates");
-        assert!(!first.check_for_updates.on);
+        let checks = first.check_for_updates.unwrap();
+        assert_eq!(checks.key, "check_for_updates");
+        assert!(!checks.on);
         assert!(first.torrent_upload.on);
         cineo.install_addon(manifest);
         wait_for(&views, |v| v.addons.len() == 1);
@@ -198,5 +199,15 @@ async fn subtitle_torrent_and_player_settings_change_by_key_and_reach_the_player
         let restored = wait_for(&views, |_| true).settings;
         assert_eq!(restored.subtitle_color.value, "yellow");
         assert_eq!(restored.secondary_subtitle_language.as_deref(), Some("fre"));
+    });
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn the_play_feature_alone_hides_the_update_switch() {
+    let dir = local_data_dir();
+    tokio::task::block_in_place(|| {
+        let (_cineo, views) = start(dir.path());
+        let settings = wait_for(&views, |_| true).settings;
+        assert_eq!(settings.check_for_updates.is_none(), cfg!(feature = "play"));
     });
 }

@@ -227,6 +227,7 @@ fn start_seeded(
         Arc::new(Views(Mutex::new(tx))),
         Arc::clone(players) as Arc<dyn Players>,
         Settings::default(),
+        false,
     )
     .unwrap();
     (cineo, views)

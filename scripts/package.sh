@@ -70,6 +70,15 @@ EOT
   } >"$1/libmpv.md"
 }
 
+check_load_align() {
+  local aligns align
+  aligns=$(readelf -lW "$2" | awk '$1 == "LOAD" { print $NF }')
+  [[ -n $aligns ]] || die "$1: $(basename "$2") has no LOAD segment"
+  for align in $aligns; do
+    ((align >= $3)) || die "$1: $(basename "$2") has a LOAD segment aligned to $align, below $3"
+  done
+}
+
 case "${1:-linux}" in
   linux)
     mkdir -p dist/cineo-licenses
@@ -126,11 +135,7 @@ case "${1:-linux}" in
         ! grep 'built on: ' <<<"$text" | grep -qv 'built on: Thu Jan  1 00:00:00 1970 UTC' ||
           die "$apk: $name holds a build date, so the build is not reproducible"
       fi
-      aligns=$(readelf -lW "$so" | awk '$1 == "LOAD" { print $NF }')
-      [[ -n $aligns ]] || die "$apk: $name has no LOAD segment"
-      for align in $aligns; do
-        ((align >= min_align)) || die "$apk: $name has a LOAD segment aligned to $align, below $min_align"
-      done
+      check_load_align "$apk" "$so" "$min_align"
     done
     rm -rf "$libs"
     sdk=${ANDROID_HOME:?set ANDROID_HOME to the Android SDK}
@@ -151,6 +156,33 @@ while at < cd - 24:
         sys.exit(f"{sys.argv[1]}: the signing block carries Google's encrypted dependency info")
     at += 8 + length
 PY
+    ;;
+  play)
+    aab=dist/cineo-play.aab
+    cp android/app/build/outputs/bundle/release/app-release.aab "$aab"
+    entries=$(unzip -Z1 "$aab")
+    abis=$(sed -n 's|^base/lib/\([^/]*\)/.*|\1|p' <<<"$entries" | sort -u | paste -sd' ')
+    [[ $abis == "arm64-v8a armeabi-v7a" ]] || die "$aab holds libraries for '$abis', not for both ABIs"
+    unpacked=$(mktemp -d)
+    unzip -q "$aab" 'base/lib/*' 'base/assets/licenses/*' -d "$unpacked"
+    [[ -s $unpacked/base/assets/licenses/mpv-LGPL-2.1.txt ]] || die "$aab has no mpv license"
+    for abi in $abis; do
+      [[ -s $unpacked/base/lib/$abi/libcineo_android.so ]] || die "$aab has no libcineo_android.so for $abi"
+      named=$(sed -n 's/^- \(lib[^:]*\.so\): SHA-256 \([0-9a-f]\{64\}\)$/\1 \2/p' "$unpacked/base/assets/licenses/libmpv-$abi.md")
+      grep -q '^libmpv\.so ' <<<"$named" || die "libmpv-$abi.md in $aab names no libmpv.so"
+      while read -r lib sha; do
+        echo "$sha  $unpacked/base/lib/$abi/$lib" | sha256sum -c --status - ||
+          die "$aab: lib/$abi/$lib is missing or not the one libmpv-$abi.md names"
+      done <<<"$named"
+    done
+    for so in "$unpacked"/base/lib/arm64-v8a/*.so; do
+      check_load_align "$aab" "$so" 16384
+    done
+    rm -rf "$unpacked"
+    release_key=$(sed -n 's/^AllowedAPKSigningKeys: //p' docs/fdroid/io.github.mdmrk.cineo.yml)
+    signer=$(keytool -printcert -jarfile "$aab" | sed -n 's/^[[:space:]]*SHA256: //p' | head -n 1 | tr -d ':' | tr 'A-F' 'a-f')
+    [[ $signer =~ ^[0-9a-f]{64}$ ]] || die "$aab is not signed"
+    [[ $signer != "$release_key" ]] || die "$aab is signed with the release key; sign it with the upload key"
     ;;
   macos)
     work=$(mktemp -d)

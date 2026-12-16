@@ -435,6 +435,11 @@ in the browser requires a user confirmation and an `http(s)` scheme.
   debug APK. A missing secret or an empty keystore fails
   `scripts/release-android.sh`; an unsigned APK is never
   published (ADR-0029).
+- The Google Play upload key is a separate key in its own repository
+  secrets, used only by the `play` workflow, which runs by hand on a tag.
+  `scripts/package.sh play` refuses a bundle signed with the release key
+  (ADR-0053). Google also holds the release key once the owner gives it to
+  Play App Signing (ADR-0030).
 - Any change to a security default updates this document and adds a test
   that pins the new behavior.
 

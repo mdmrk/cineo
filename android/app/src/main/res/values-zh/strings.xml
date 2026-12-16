@@ -125,6 +125,8 @@
     <string name="update_channel">更新</string>
     <string name="update_notification_title">Cineo v%1$s 已可用</string>
     <string name="update_notification_text">点按以打开发布页面并下载 APK。</string>
+    <string name="privacy_policy">隐私政策</string>
+    <string name="privacy_policy_help">Cineo 存储和发送哪些内容，以及发送给谁。将打开英文网站。</string>
     <string name="licenses">许可证</string>
     <string name="licenses_help">此应用中字体、图标、libmpv 和 FFmpeg 的许可证。</string>
     <string name="seek_step_help">跳转按钮的跳转幅度。</string>

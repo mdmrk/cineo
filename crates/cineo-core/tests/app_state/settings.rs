@@ -112,6 +112,29 @@ fn with_update_checks_off_nothing_is_fetched_or_shown() {
     );
 }
 
+#[test]
+fn the_play_store_build_never_checks_for_a_release() {
+    let mut state = State {
+        play_store: true,
+        ..State::default()
+    };
+    assert!(update(&mut state, Action::RestoreSettings(Settings::default())).is_empty());
+    update(
+        &mut state,
+        Action::ChangeSetting(Setting::CheckForUpdates(false)),
+    );
+    for action in [
+        Action::ChangeSetting(Setting::CheckForUpdates(true)),
+        Action::ResetSettings,
+    ] {
+        let effects = update(&mut state, action);
+        assert!(
+            !effects.contains(&Effect::CheckForUpdate(update_url())),
+            "{effects:?}"
+        );
+    }
+}
+
 fn update_url() -> url::Url {
     url::Url::parse(cineo_core::app::LATEST_RELEASE_URL).unwrap()
 }

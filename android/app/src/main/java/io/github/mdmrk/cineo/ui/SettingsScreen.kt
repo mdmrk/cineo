@@ -86,6 +86,7 @@ import kotlinx.coroutines.withContext
 private val GroupShape = Brand.Shape
 private const val SYNC_ITEM = 7
 private const val REMOTE_ITEM = 8
+private const val PRIVACY_POLICY = "https://mdmrk.github.io/cineo/privacy.html"
 
 private typealias Content = @Composable () -> Unit
 
@@ -272,12 +273,16 @@ fun SettingsScreen(
                     }
                 }
             }
-            switch(
-                stringResource(R.string.check_updates),
-                stringResource(R.string.check_updates_help),
-                settings.checkForUpdates,
-                set,
-            )
+            settings.checkForUpdates?.let { checks ->
+                switch(stringResource(R.string.check_updates), stringResource(R.string.check_updates_help), checks, set)
+            }
+            val privacy = stringResource(R.string.privacy_policy)
+            val privacyHelp = stringResource(R.string.privacy_policy_help)
+            add(privacy, privacyHelp) {
+                SettingRow(privacy, privacyHelp, Modifier.clickable { uri.openUri(PRIVACY_POLICY) }) {
+                    CineoIcon(Icon.CHEVRON_RIGHT, tint = Brand.Accent, size = 20.sp)
+                }
+            }
             add(stringResource(R.string.licenses), stringResource(R.string.licenses_help)) { Licenses() }
         },
     )

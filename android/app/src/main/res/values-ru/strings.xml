@@ -119,6 +119,8 @@
     <string name="update_channel">Обновления</string>
     <string name="update_notification_title">Доступна Cineo v%1$s</string>
     <string name="update_notification_text">Нажмите, чтобы открыть страницу версии и скачать APK.</string>
+    <string name="privacy_policy">Политика конфиденциальности</string>
+    <string name="privacy_policy_help">Что Cineo хранит и отправляет и кому. Открывает сайт на английском.</string>
     <string name="licenses">Лицензии</string>
     <string name="licenses_help">Лицензии шрифтов, значков, libmpv и FFmpeg в этом приложении.</string>
     <string name="seek_step_help">Насколько перематывают кнопки перемотки.</string>

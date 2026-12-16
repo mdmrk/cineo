@@ -129,6 +129,8 @@
     <string name="update_channel">Updates</string>
     <string name="update_notification_title">Cineo v%1$s is available</string>
     <string name="update_notification_text">Tap to open the release page and download the APK.</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="privacy_policy_help">What Cineo stores and sends, and to whom. Opens the website.</string>
     <string name="licenses">Licenses</string>
     <string name="licenses_help">The licenses of the fonts, icons, libmpv and FFmpeg in this app.</string>
     <string name="seek_step_help">How far the seek buttons jump.</string>

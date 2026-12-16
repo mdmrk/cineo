@@ -125,6 +125,8 @@
     <string name="update_channel">업데이트</string>
     <string name="update_notification_title">Cineo v%1$s 사용 가능</string>
     <string name="update_notification_text">탭하여 릴리스 페이지를 열고 APK를 다운로드하세요.</string>
+    <string name="privacy_policy">개인정보처리방침</string>
+    <string name="privacy_policy_help">Cineo가 무엇을 저장하고 누구에게 보내는지 설명합니다. 영어 웹사이트를 엽니다.</string>
     <string name="licenses">라이선스</string>
     <string name="licenses_help">이 앱에 포함된 글꼴, 아이콘, libmpv, FFmpeg의 라이선스입니다.</string>
     <string name="seek_step_help">탐색 버튼으로 이동하는 거리입니다.</string>

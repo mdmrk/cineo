@@ -125,6 +125,8 @@
     <string name="update_channel">アップデート</string>
     <string name="update_notification_title">Cineo v%1$s が利用可能です</string>
     <string name="update_notification_text">タップしてリリースページを開き、APK をダウンロードしてください。</string>
+    <string name="privacy_policy">プライバシーポリシー</string>
+    <string name="privacy_policy_help">Cineo が保存・送信する内容と送信先。英語のウェブサイトを開きます。</string>
     <string name="licenses">ライセンス</string>
     <string name="licenses_help">このアプリに含まれるフォント、アイコン、libmpv、FFmpeg のライセンス。</string>
     <string name="seek_step_help">シークボタンで移動する幅。</string>

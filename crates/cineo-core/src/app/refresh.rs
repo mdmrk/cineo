@@ -177,14 +177,20 @@ fn reconcile<T, K>(
         .collect()
 }
 
+const COMMUNITY_LIST: &str = "community";
+
 pub(super) fn refresh_addon_lists(state: &mut State, retry: bool) -> Vec<Effect> {
     let Some(old) = state.addon_lists.take() else {
         return Vec::new();
     };
+    let mut targets = plan::addon_list_targets(&state.addons);
+    if state.play_store {
+        targets.retain(|target| target.path.id != COMMUNITY_LIST);
+    }
     let mut effects = Vec::new();
     let lists = reconcile(
         old,
-        plan::addon_list_targets(&state.addons),
+        targets,
         |list, target| list.target == *target && !(retry && list.addons.is_failed()),
         |target| {
             effects.push(Effect::FetchAddonList {

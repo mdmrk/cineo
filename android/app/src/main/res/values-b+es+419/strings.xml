@@ -119,6 +119,8 @@
     <string name="update_channel">Actualizaciones</string>
     <string name="update_notification_title">Cineo v%1$s está disponible</string>
     <string name="update_notification_text">Toca para abrir la página de la versión y descargar el APK.</string>
+    <string name="privacy_policy">Política de privacidad</string>
+    <string name="privacy_policy_help">Qué guarda y qué envía Cineo, y a quién. Abre el sitio web, en inglés.</string>
     <string name="licenses">Licencias</string>
     <string name="licenses_help">Las licencias de las fuentes, los iconos, libmpv y FFmpeg de esta app.</string>
     <string name="seek_step_help">Cuánto saltan los botones de salto.</string>
