@@ -851,6 +851,11 @@ local network (ADR-0044). On by default on the desktop.
   `a_swapped_copy_finds_itself_at_the_replaced_executable_on_linux`).
   An update from one published release to the next is UNKNOWN (not done
   yet).
+- A copy in `/usr/bin` on Linux, as the AUR packages install it, never asks
+  GitHub and has no switch for it: its package manager updates it
+  (`only_a_cineo_in_the_systems_folder_is_packaged`,
+  `a_copy_from_a_package_manager_never_checks_for_a_release`,
+  `a_copy_from_a_package_manager_has_no_update_switch`).
 - On both, while the executable downloads the link shows a progress
   bar with the percent received when the server sends the length; the
   link's text wraps to the sidebar's width instead of being cut. Its

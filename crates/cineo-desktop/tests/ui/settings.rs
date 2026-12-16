@@ -336,6 +336,18 @@ fn update_checks_can_be_turned_off_in_about() {
 }
 
 #[test]
+fn a_copy_from_a_package_manager_has_no_update_switch() {
+    let state = State {
+        packaged: true,
+        ..State::default()
+    };
+    let mut harness = harness(state, settings_page());
+    open_section(&mut harness, "About");
+    harness.get_by_label("Cineo is free software under the MIT License.");
+    assert!(harness.query_by_label("Check for updates").is_none());
+}
+
+#[test]
 fn searching_settings_shows_only_matching_rows_under_their_section() {
     let mut harness = harness(State::default(), settings_page());
     harness.get_by_label("Seek step");

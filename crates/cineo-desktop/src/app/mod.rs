@@ -294,6 +294,7 @@ impl CineoApp {
         let mut app = Self {
             state: State {
                 self_update: exe.as_deref().and_then(crate::self_update::target),
+                packaged: exe.as_deref().is_some_and(crate::self_update::packaged),
                 ..State::default()
             },
             view: ViewState {

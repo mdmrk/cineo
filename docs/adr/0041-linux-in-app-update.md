@@ -3,6 +3,7 @@
 - Status: Accepted
 - Date: 2026-11-19
 - Amends: 0040 (the same update, now also on Linux)
+- Amended 2026-12-16: a system install in `/usr/bin` shows no notice (below)
 
 ## Context
 ADR-0040 lets Cineo update itself on Windows; Linux keeps the "vX.Y.Z
@@ -47,7 +48,9 @@ Option 1.
   installs `~/.local/bin/cineo` and deletes `cineo-desktop`. Amended
   2026-11-29: only `cineo` updates itself, and `install.sh` no longer
   deletes `cineo-desktop`. A system install in `/usr/bin` keeps the notice. macOS keeps the
-  notice.
+  notice. Amended 2026-12-16, at the owner's request: Cineo is in the AUR,
+  so a copy in `/usr/bin` comes from a package manager, which updates it. It
+  does not ask GitHub, shows no notice and has no switch for it.
 - **Download and verify.** As ADR-0040, with `cineo-x86_64-linux` as the
   executable. The license zip is not downloaded on Linux.
 - **Swap.** As ADR-0040, with `cineo.new` created with mode 0755

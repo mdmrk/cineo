@@ -32,7 +32,11 @@ pub(crate) fn policy() -> NetPolicy {
 }
 
 pub(crate) fn target(exe: &Path) -> Option<UpdateTarget> {
-    TARGET.filter(|_| can_update(exe))
+    TARGET.filter(|_| !packaged(exe) && can_update(exe))
+}
+
+pub(crate) fn packaged(exe: &Path) -> bool {
+    cfg!(target_os = "linux") && exe.parent() == Some(Path::new("/usr/bin"))
 }
 
 fn can_update(exe: &Path) -> bool {
@@ -536,6 +540,22 @@ mod tests {
             &dir.path().join("missing").join(INSTALLED_NAME)
         ));
         assert!(std::fs::read_dir(dir.path()).unwrap().next().is_none());
+    }
+
+    #[test]
+    fn only_a_cineo_in_the_systems_folder_is_packaged() {
+        assert_eq!(
+            packaged(Path::new("/usr/bin/cineo")),
+            cfg!(target_os = "linux")
+        );
+        for exe in [
+            "/usr/local/bin/cineo",
+            "/home/someone/.local/bin/cineo",
+            "/opt/cineo/cineo",
+            r"C:\Users\someone\AppData\Local\Programs\Cineo\cineo.exe",
+        ] {
+            assert!(!packaged(Path::new(exe)), "{exe}");
+        }
     }
 
     #[cfg(unix)]

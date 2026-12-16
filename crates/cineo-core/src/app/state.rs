@@ -182,6 +182,7 @@ pub struct State {
     pub update: Option<Version>,
     pub update_checked: bool,
     pub self_update: Option<UpdateTarget>,
+    pub packaged: bool,
     pub update_progress: UpdateProgress,
     pub now_ms: u64,
     pub sync: Option<SyncState>,
@@ -957,7 +958,7 @@ fn install_update(state: &mut State) -> Option<Effect> {
 }
 
 fn check_for_update(state: &mut State) -> Option<Effect> {
-    if !state.settings.check_for_updates || state.update_checked {
+    if state.packaged || !state.settings.check_for_updates || state.update_checked {
         return None;
     }
     state.update_checked = true;

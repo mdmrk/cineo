@@ -484,14 +484,16 @@ fn body(
                 )));
                 ui.add_space(theme::GAP);
             }
-            switch(
-                ui,
-                out,
-                &t!("Check for updates"),
-                &t!("Asks GitHub once per start whether a newer version exists."),
-                s.check_for_updates,
-                Setting::CheckForUpdates,
-            );
+            if !state.packaged {
+                switch(
+                    ui,
+                    out,
+                    &t!("Check for updates"),
+                    &t!("Asks GitHub once per start whether a newer version exists."),
+                    s.check_for_updates,
+                    Setting::CheckForUpdates,
+                );
+            }
             if filtering {
                 return;
             }
