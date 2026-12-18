@@ -6,15 +6,15 @@
 [![Platforms](https://img.shields.io/badge/platforms-linux%20%7C%20windows%20%7C%20macos%20%7C%20android-blue)](docs/COMPATIBILITY.md#platforms)
 [![License](https://img.shields.io/github/license/mdmrk/cineo)](LICENSE)
 
-A fast, native media center for Linux, Windows, macOS and Android phones.
-It works with Stremio addons. No account, no ads, no analytics.
+Cineo is a native media center for Linux, Windows, macOS and Android phones.
+It works with Stremio addons and has no account, ads or analytics.
 
 - Plays with mpv: HTTP streams and torrents, subtitles and audio tracks.
 - Your Android phone can be the remote control for your computer.
 - Optional sync between your devices, end-to-end encrypted and off by default.
 - Ships no content: you choose the addons.
 
-[Install](#install) · [Uninstall](#uninstall) · [Build](#build) · [Architecture](#architecture) · [License](#license)
+[Install](#install) · [Uninstall](#uninstall) · [Build](#build) · [License](#license)
 
 <img src="docs/images/home.png" alt="Cineo home screen with a featured film, continue watching and catalog rows">
 
@@ -46,75 +46,41 @@ The screenshots show Creative Commons and public domain films; see [Legal](docs/
 
 ## Install
 
-**Linux**
-
-Run this in a terminal:
+### Linux
 
 ```sh
 curl -fsSL https://github.com/mdmrk/cineo/releases/latest/download/install.sh | sh
 ```
 
-**Windows**
+Or [`cineo-bin`](https://aur.archlinux.org/packages/cineo-bin) from the AUR.
 
-1. Download [`cineo-x86_64-windows-setup.exe`](https://github.com/mdmrk/cineo/releases/latest/download/cineo-x86_64-windows-setup.exe).
-2. Open it. If Windows warns you, because the installer is not signed, click **More info** and then **Run anyway**.
+### Windows
 
-Or run this in PowerShell:
+[Installer](https://github.com/mdmrk/cineo/releases/latest/download/cineo-x86_64-windows-setup.exe). It is not signed, so SmartScreen may stop it: **More info** → **Run anyway**.
 
-```powershell
-irm https://github.com/mdmrk/cineo/releases/latest/download/install.ps1 | iex
-```
+### Android
 
-**macOS**
+[`cineo-arm64-android.apk`](https://github.com/mdmrk/cineo/releases/latest/download/cineo-arm64-android.apk), or [`cineo-arm32-android.apk`](https://github.com/mdmrk/cineo/releases/latest/download/cineo-arm32-android.apk) for devices that reject it, as many TV boxes do.
 
-macOS builds are paused; [v1.12.10](https://github.com/mdmrk/cineo/releases/tag/v1.12.10) is the last release with one.
+### macOS
 
-1. Download `cineo-universal-macos.dmg` from [v1.12.10](https://github.com/mdmrk/cineo/releases/tag/v1.12.10).
-2. Open it and drag Cineo to Applications.
-3. Open Cineo. macOS blocks it the first time, because the app is not notarized.
-4. Go to System Settings → Privacy & Security and click **Open Anyway**.
-
-**Android**
-
-1. Download `cineo-arm64-android.apk` from the [latest release](https://github.com/mdmrk/cineo/releases/latest). If your device says it is not compatible, as many TV devices do, use `cineo-arm32-android.apk`.
-2. Open it and tap Install.
+Builds are paused; the last is `cineo-universal-macos.dmg` in [v1.12.10](https://github.com/mdmrk/cineo/releases/tag/v1.12.10). It is not notarized: allow it in System Settings → Privacy & Security.
 
 ## Uninstall
 
-**Linux**
+On Linux:
 
-1. Open a terminal.
-2. Run:
+```sh
+curl -fsSL https://github.com/mdmrk/cineo/releases/latest/download/install.sh | sh -s -- --uninstall
+```
 
-   ```sh
-   curl -fsSL https://github.com/mdmrk/cineo/releases/latest/download/install.sh | sh -s -- --uninstall
-   ```
-
-**Windows**
-
-Remove Cineo in Settings → Apps. If you installed it with PowerShell, run this in PowerShell instead:
+On Windows, if you installed with PowerShell rather than the installer:
 
 ```powershell
 $env:CINEO_UNINSTALL = 1; irm https://github.com/mdmrk/cineo/releases/latest/download/install.ps1 | iex
 ```
 
-**macOS**
-
-1. Quit Cineo.
-2. Drag Cineo from Applications to the Trash.
-
-**Android**
-
-1. Long-press the Cineo icon.
-2. Tap Uninstall. This also removes its data.
-
-On the desktop, your addons and library are kept. To remove them too, delete:
-
-| Platform | Folders |
-| --- | --- |
-| Linux | `~/.local/state/cineo`, `~/.cache/cineo` |
-| Windows | `%LOCALAPPDATA%\Cineo` |
-| macOS | `~/Library/Application Support/Cineo`, `~/Library/Caches/Cineo` |
+Your addons and library stay. To remove them, delete `~/.local/state/cineo` and `~/.cache/cineo` (Linux), `%LOCALAPPDATA%\Cineo` (Windows), or `~/Library/Application Support/Cineo` and `~/Library/Caches/Cineo` (macOS).
 
 ## Build
 
@@ -122,9 +88,7 @@ On the desktop, your addons and library are kept. To remove them too, delete:
 cargo build --release
 ```
 
-The executable is `target/release/cineo`, with libmpv inside. The first build
-downloads and compiles libmpv, which takes several minutes; later builds
-reuse it. Besides Rust it needs git, Python 3 and:
+The first build downloads and compiles libmpv, which takes several minutes. Besides Rust it needs git, Python 3 and:
 
 | System | Packages |
 | --- | --- |
@@ -133,13 +97,7 @@ reuse it. Besides Rust it needs git, Python 3 and:
 | macOS (untested) | Xcode, and `nasm pkgconf` from Homebrew |
 | Windows (untested) | Visual Studio with C++, LLVM and NASM, both in `PATH` |
 
-See [Development](docs/DEVELOPMENT.md).
-
-## Architecture
-
-![Cineo architecture: shells, IO crates and cineo-core](docs/images/architecture.svg)
-
-See [Architecture](docs/ARCHITECTURE.md).
+See [Development](docs/DEVELOPMENT.md) and [Architecture](docs/ARCHITECTURE.md).
 
 ## License
 
