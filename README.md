@@ -24,11 +24,11 @@ Free. No account, ads or analytics.
 
 ## Features
 
-- **All streams on one page**, HTTP and torrent.
-- **Plays with mpv**, torrents included.
-- **Your Android phone is the remote** for your computer.
-- **Encrypted sync**, off until you pair.
-- **Any Stremio addon.** Cineo ships no content.
+- All streams on one page, HTTP and torrent.
+- Plays with mpv, torrents included.
+- Your Android phone is the remote for your computer.
+- Encrypted sync, off until you pair.
+- Any Stremio addon.
 
 ## Screenshots
 
