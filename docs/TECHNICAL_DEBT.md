@@ -393,7 +393,7 @@ Format:
   of the seek before it reads it.
 
 ### Streaming engine: ringbuf advisory ignored
-- Where: `librqbit-utp` 0.7.0 → `ringbuf` 0.4.8; `.config/deny.toml`
+- Where: `librqbit-utp` 0.7.0 → `ringbuf` 0.4.8; `.cargo/deny.toml`
 - Gap: RUSTSEC-2026-0293 (double free when an element's `Drop` panics) is
   ignored; the fix is in `ringbuf` 0.5.2, which `librqbit-utp` does not use.
 - Why: no newer `librqbit-utp` (0.7.0 is the latest, 2026-10-07).

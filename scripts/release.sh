@@ -40,14 +40,14 @@ check_notes() {
 }
 check_key() {
   local key embedded
-  [[ -f minisign.pub ]] || die "minisign.pub is missing"
-  key=$(sed -n 2p minisign.pub)
+  [[ -f scripts/minisign.pub ]] || die "scripts/minisign.pub is missing"
+  key=$(sed -n 2p scripts/minisign.pub)
   embedded=$(sed -n 's/^minisign_key=//p' scripts/install.sh)
   [[ -n $key && $key == "$embedded" ]] ||
-    die "scripts/install.sh checks signatures with '$embedded', but minisign.pub holds '$key'"
+    die "scripts/install.sh checks signatures with '$embedded', but scripts/minisign.pub holds '$key'"
   embedded=$(sed -n 's/^pub const PUBLIC_KEY: &str = "\(.*\)";$/\1/p' crates/cineo-desktop/src/self_update.rs)
   [[ $key == "$embedded" ]] ||
-    die "the Windows updater checks signatures with '$embedded', but minisign.pub holds '$key'"
+    die "the Windows updater checks signatures with '$embedded', but scripts/minisign.pub holds '$key'"
 }
 body() {
   local tag=${1:?$usage} previous=${2:-} notes repo download
@@ -73,7 +73,7 @@ sign() {
   chmod 600 "$key"
   printf '%s\n' "$CINEO_MINISIGN_KEY" >"$key"
   minisign -S -s "$key" -m "$sums" -x "$sums.minisig" -t "cineo $tag SHA256SUMS" >/dev/null
-  minisign -V -q -p minisign.pub -m "$sums" -x "$sums.minisig"
+  minisign -V -q -p scripts/minisign.pub -m "$sums" -x "$sums.minisig"
 }
 publish() {
   local dir=${1:?$usage} repo=$GITHUB_REPOSITORY tag=$GITHUB_REF_NAME previous notes flags=()

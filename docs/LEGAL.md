@@ -35,7 +35,7 @@ Statements below reflect the maintainers' understanding as of 2026-10-06.
 ## Third-party crates
 - Dependencies are permissively licensed and MIT-compatible (Apache-2.0
   dependencies are fine to use; their notices must ship with binaries), and checked by `cargo deny`
-  (`.config/deny.toml`). Extending the license allowlist requires a note here.
+  (`.cargo/deny.toml`). Extending the license allowlist requires a note here.
   Current allowlist (2026-10-06): MIT, MIT-0, Apache-2.0 (incl. LLVM
   exception), BSD-2/3-Clause, ISC, Zlib, 0BSD, Unicode-3.0, Unlicense,
   CC0-1.0 (CDLA-Permissive-2.0 removed 2026-11-20: no dependency uses it).
@@ -48,7 +48,7 @@ Statements below reflect the maintainers' understanding as of 2026-10-06.
   `fastframe-dirs` → `directories` (ADR-0034). It cannot be removed without
   forking librqbit. MPL-2.0 is copyleft per file: we use it unmodified, so the
   obligation is to ship its notice and point to its source. The exception
-  in `.config/deny.toml` covers only this crate; MPL-2.0 is not on the general
+  in `.cargo/deny.toml` covers only this crate; MPL-2.0 is not on the general
   allowlist.
 - Crate-scoped exceptions for UniFFI (2026-11-03, ADR-0028): `uniffi`,
   `uniffi_bindgen`, `uniffi_core`, `uniffi_internal_macros`,
@@ -182,7 +182,7 @@ unmodified, in `android/app/src/main/res/drawable-nodpi/` (2026-11-04).
 | Inter 4.1 (The Inter Project Authors) | `Inter-Regular.ttf`, `Inter-SemiBold.ttf` | <https://github.com/rsms/inter/releases/tag/v4.1> | SIL OFL 1.1 (`Inter-OFL.txt`) |
 | Tabler Icons (Paweł Kuna), via the `iconflow` crate | `tabler-regular.ttf`, `tabler-filled.ttf` (inside the crate) | <https://github.com/tabler/tabler-icons> | MIT (notice in iconflow's `THIRD_PARTY_LICENSES_FONTS.md`) |
 | DM Serif Display (Colophon Foundry; Adobe Source heritage) | `DMSerifDisplay-Regular.ttf` | <https://github.com/google/fonts/tree/main/ofl/dmserifdisplay> | SIL OFL 1.1 (`DMSerifDisplay-OFL.txt`) |
-| egui's default fonts, via the `epaint_default_fonts` crate (fallbacks behind ours) | Ubuntu-Light, Hack, Noto Emoji, emoji-icon-font (inside the crate) | <https://github.com/emilk/egui/tree/master/crates/epaint_default_fonts> | Ubuntu Font Licence 1.0, SIL OFL 1.1, MIT (texts inside the crate); crate-scoped exception in `.config/deny.toml` (2026-10-07) |
+| egui's default fonts, via the `epaint_default_fonts` crate (fallbacks behind ours) | Ubuntu-Light, Hack, Noto Emoji, emoji-icon-font (inside the crate) | <https://github.com/emilk/egui/tree/master/crates/epaint_default_fonts> | Ubuntu Font Licence 1.0, SIL OFL 1.1, MIT (texts inside the crate); crate-scoped exception in `.cargo/deny.toml` (2026-10-07) |
 
 The Android app embeds the same Inter and Tabler font files, unmodified,
 in `android/app/src/main/res/font/`, and carries their license texts in
@@ -195,12 +195,12 @@ are the outlines of thirteen glyphs of those Tabler fonts, converted to
 Android vector drawables and centered horizontally; the same MIT notice
 covers them. Added 2026-11-14.
 
-The landing page (`site/`) serves a Latin subset of the same Inter 4.1
-fonts as WOFF2 in `site/fonts/` (SIL OFL 1.1; Inter reserves no font
+The landing page (`docs/site/`) serves a Latin subset of the same Inter 4.1
+fonts as WOFF2 in `docs/site/fonts/` (SIL OFL 1.1; Inter reserves no font
 name), and draws its arrow and close buttons with the `chevron-left`,
 `chevron-right` and `x` outline icons of Tabler Icons v3.58.0
 (<https://github.com/tabler/tabler-icons>, MIT), their SVG paths copied
-unmodified into `site/index.html`. Added 2026-12-13.
+unmodified into `docs/site/index.html`. Added 2026-12-13.
 
 The architecture diagram (`docs/images/architecture.svg`) draws eighteen
 outline icons of Tabler Icons (<https://github.com/tabler/tabler-icons>,

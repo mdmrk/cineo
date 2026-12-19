@@ -134,7 +134,7 @@ fails if its version differs from `rustls-platform-verifier-android` in
 | Lint                 | `cargo clippy --workspace --all-targets --locked -- -D warnings`                            |
 | Test                 | `cargo test --workspace`                                 |
 | One test             | `cargo test -p cineo-core some_name`                                                        |
-| Dependency policy    | `cargo deny --config .config/deny.toml check`                                               |
+| Dependency policy    | `cargo deny --config .cargo/deny.toml check`                                               |
 | Translations         | `scripts/update-translations.sh` (GNU gettext 0.24+; refreshes `cineo.pot` and merges it into every `.po`) |
 
 `--locked` is used everywhere in CI. If you change dependencies, commit the
@@ -474,7 +474,7 @@ Use a fresh `--data-dir` and `--cache-dir` so the P2P notice appears.
 3. Add it to `[workspace.dependencies]` with minimal features. Crates use
    `dep.workspace = true`.
 4. Add a row to the _In use_ table below.
-5. `cargo deny --config .config/deny.toml check` must pass. A new license needs a
+5. `cargo deny --config .cargo/deny.toml check` must pass. A new license needs a
    [LEGAL.md](LEGAL.md) note.
 
 Updates are manual (`cargo update`, then `scripts/check.sh`); there is
@@ -570,7 +570,7 @@ are off; `rust-tls` keeps TLS on rustls. The server uses `hyper` directly
 because it serves one route and needs exact control of range responses;
 `axum` would add routing we do not use. Through `librqbit-core` the tree
 gains `directories` 6.0.0 and with it `option-ext` (MPL-2.0), which has a
-crate-scoped exception in `.config/deny.toml` (LEGAL.md).
+crate-scoped exception in `.cargo/deny.toml` (LEGAL.md).
 
 2026-10-07: `librqbit`'s `disable-upload` feature is on for the "Upload to
 other peers" setting. It adds no dependency (`disable-upload = []`); it
@@ -578,7 +578,7 @@ compiles the `SessionOptions::disable_upload` switch, which stops
 advertising pieces and drops a peer that asks for one anyway.
 
 `librqbit` comes from a pinned commit (`rev`) on branch `main` of the
-owner's fork (`[patch.crates-io]` in the root `Cargo.toml`, a git source allowed in `.config/deny.toml`,
+owner's fork (`[patch.crates-io]` in the root `Cargo.toml`, a git source allowed in `.cargo/deny.toml`,
 ADR-0016): upstream `main` (9.1.0) plus our streaming patches. Those add the
 urgent-piece helpers, the stream window (ADR-0019), the lookahead setter
 (ADR-0023), `SessionOptions.http_proxy_url` and filtering peer addresses by
@@ -626,7 +626,7 @@ alpha (`colour_and_transparency_survive_downscaling`).
 | `sqlx` / `redb`            | `sqlx`: async with compile-time checks, heavier than needed. `redb`: key-value, no queries. `rusqlite` chosen instead                  |
 | `async-trait`              | Native async fn in traits is enough; effects are data (ADR-0001)                                                                       |
 | `figment` / config crates  | No configuration file; settings live in SQLite                                                                                         |
-| OpenSSL (`native-tls`)     | rustls only; banned in `.config/deny.toml`                                                                                             |
+| OpenSSL (`native-tls`)     | rustls only; banned in `.cargo/deny.toml`                                                                                             |
 
 ### Tools (not crate dependencies)
 
@@ -765,7 +765,7 @@ Every release has these files, with the same names in every release so that
 | `install.sh`         | Per-user installer (README, Install). Uninstall: `… \| sh -s -- --uninstall`. `CINEO_VERSION` picks another release |
 | `install.ps1`        | Per-user Windows installer into `%LOCALAPPDATA%\Programs\Cineo` with a Start menu shortcut. `CINEO_UNINSTALL=1` removes it; `CINEO_VERSION` picks another release |
 | `SHA256SUMS`         | Checksums of all of the above; the installer verifies them                                                          |
-| `SHA256SUMS.minisig` | minisign signature of `SHA256SUMS` by the key in `minisign.pub`; `install.sh` verifies it when `minisign` is installed |
+| `SHA256SUMS.minisig` | minisign signature of `SHA256SUMS` by the key in `scripts/minisign.pub`; `install.sh` verifies it when `minisign` is installed |
 
 ### Steps
 
@@ -797,11 +797,11 @@ every file of the prerelease that this build did not make, such as the
 The desktop artifacts are not code-signed; `SHA256SUMS` and its minisign signature are the integrity checks.
 `publish` signs `SHA256SUMS` with `scripts/release.sh sign`, which fails
 rather than publish unsigned checksums when the key is missing, and checks
-the signature against `minisign.pub`.
+the signature against `scripts/minisign.pub`.
 The key is the secret `CINEO_MINISIGN_KEY`, the whole secret key file of
 `minisign -G -W` (no password; the secret is the protection), in the
 `release-signing` environment, which deploys only from `main` and `v*` tags.
-`scripts/install.sh` carries the same public key as `minisign.pub`;
+`scripts/install.sh` carries the same public key as `scripts/minisign.pub`;
 `scripts/release.sh key` fails if they differ. A new key means
 changing both, and installers from older releases keep the old one.
 
@@ -900,13 +900,13 @@ yet, so whether it is accepted is UNKNOWN.
 
 ### Website
 
-`site/` is the project's landing page: `index.html`, the privacy policy
+`docs/site/` is the project's landing page: `index.html`, the privacy policy
 (`privacy.html`, linked from the Android settings; keep it in step with
 `docs/SECURITY.md`), the Inter font
-subset in `site/fonts/`, and in `site/img/` WebP copies of the screenshots
+subset in `docs/site/fonts/`, and in `docs/site/img/` WebP copies of the screenshots
 at several widths (served with `srcset`), the poster wall and the logo
 mask and favicon as PNGs run through `pngcrush -brute`. The `pages` workflow
-(`.github/workflows/pages.yml`) publishes `site/` to GitHub Pages
+(`.github/workflows/pages.yml`) publishes `docs/site/` to GitHub Pages
 (https://mdmrk.github.io/cineo/) on every push to `main` that changes it,
 after minifying `index.html` with `minhtml` (minify-html, MIT, a pinned
 release binary checked by SHA-256); the file in the repository stays
@@ -914,7 +914,7 @@ readable.
 The page reads the latest release's tag and file sizes from the GitHub API
 when it opens; without that it shows the sizes written in the file. When
 the screenshots in `docs/images/` or `fastlane/` change, the copies in
-`site/img/` do not follow on their own.
+`docs/site/img/` do not follow on their own.
 
 ## Pull requests
 
