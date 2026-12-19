@@ -100,6 +100,12 @@ Your addons and library stay. To delete them too:
 - Windows: `%LOCALAPPDATA%\Cineo`
 - macOS: `~/Library/Application Support/Cineo` and `~/Library/Caches/Cineo`
 
+## Architecture
+
+<img src="docs/images/architecture.svg" alt="Cineo architecture: the apps send actions to cineo-core and get effects back, then carry them out through the IO crates, which talk to addons, the sync server, the phone remote, BitTorrent peers, the screen and the SQLite file">
+
+Details in [Architecture](docs/ARCHITECTURE.md).
+
 ## Build
 
 ```sh

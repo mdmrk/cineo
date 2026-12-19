@@ -202,6 +202,14 @@ name), and draws its arrow and close buttons with the `chevron-left`,
 (<https://github.com/tabler/tabler-icons>, MIT), their SVG paths copied
 unmodified into `site/index.html`. Added 2026-12-13.
 
+The architecture diagram (`docs/images/architecture.svg`) draws eighteen
+outline icons of Tabler Icons (<https://github.com/tabler/tabler-icons>,
+MIT), their SVG paths copied unmodified from the `main` branch: `cpu`,
+`puzzle`, `stack-2`, `books`, `refresh`, `device-remote`,
+`device-desktop`, `device-mobile`, `world`, `magnet`, `player-play`,
+`database`, `plug-connected`, `cloud-lock`, `wifi`, `affiliate`,
+`device-tv` and `file-database`. Added 2026-12-19.
+
 The store screenshots (`fastlane/metadata/android/en-US/images/phoneScreenshots/`)
 were taken on 2026-12-13 with Cineo 1.13.3 on the owner's phone, with the
 same local addon and films as the desktop screenshots (see *Screenshots*
