@@ -112,12 +112,11 @@ which `cargo deny` does not see (VERIFIED: their POMs or crate manifests,
   `scripts/build-libmpv-android.sh` builds it (2026-11-03, ADR-0028), from the sources
   pinned in `scripts/libmpv-android.env`: mpv 0.42.0 with `-Dgpl=false`
   and FFmpeg 9.1 without `--enable-gpl`, `--enable-version3` or
-  `--enable-nonfree`, so both are LGPL-2.1-or-later (VERIFIED with FFmpeg
-  8.1.3: `libavutil` reports "LGPL version 2.1 or later" and mpv's
-  `HAVE_GPL` is 0; INFERRED for 9.1, which has not been built yet; the
-  build script still stops on those flags). FFmpeg uses OpenSSL 3.5.9 (Apache-2.0) for HTTPS: FFmpeg's
+  `--enable-nonfree`, so both are LGPL-2.1-or-later (VERIFIED 2026-12-26 on
+  both ABIs: `libavutil` reports "LGPL version 2.1 or later" and mpv's
+  `HAVE_GPL` is 0; the build script stops on those flags). FFmpeg uses OpenSSL 3.5.10 (Apache-2.0) for HTTPS: FFmpeg's
   `configure` puts mbedTLS, not OpenSSL, on its version3 list. It also
-  links dav1d 1.5.5 (BSD-2-Clause); mpv links libass 0.17.5 (ISC),
+  links dav1d 1.6.0 (BSD-2-Clause); mpv links libass 0.17.5 (ISC),
   freetype 2.15.0 (FTL), fribidi 1.0.18 (LGPL-2.1-or-later), harfbuzz
   15.2.0 (MIT), libplacebo 7.387.0 (LGPL-2.1-or-later, with the OpenGL
   loader glad generates, MIT and Apache-2.0 for the Khronos specifications,
@@ -137,7 +136,7 @@ which `cargo deny` does not see (VERIFIED: their POMs or crate manifests,
   built by `crates/cineo-player/build.rs` without GPL, version3 or nonfree
   code, so mpv and FFmpeg are LGPL-2.1-or-later. The script names every
   source and the few changes made to them. Besides the Android libraries
-  above it links zlib 1.3.2 (Zlib), libdrm 2.4.134 and libdisplay-info 0.4.0
+  above it links zlib 1.4 (Zlib), libdrm 2.4.134 and libdisplay-info 0.4.0
   (MIT, Linux), uchardet 0.0.8 (MPL-1.1, GPL-2.0 or LGPL-2.1), NVIDIA's
   codec headers 13.0.19.1 (MIT), win-iconv 0.0.9 (public domain, Windows)
   and GCC's libstdc++ (GPL-3.0 with the Runtime Library Exception, Linux).

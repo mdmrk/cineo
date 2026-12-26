@@ -57,7 +57,7 @@ dependency_names = mpv
         "\
 [wrap-git]
 url = https://gitlab.freedesktop.org/gstreamer/meson-ports/ffmpeg.git
-revision = 7bf528d53d51e54ffa1682d5e0655b53cceea8f5
+revision = 0f32b058b638ce246b564becd3cf8d04aad53572
 depth = 1
 [provide]
 dependency_names = libavcodec, libavfilter, libavformat, libavutil, libswresample, libswscale
@@ -91,7 +91,7 @@ dependency_names = libass
         "\
 [wrap-git]
 url = https://code.videolan.org/videolan/dav1d.git
-revision = 6c7bee685677fd997a431302be4fea8ea4017606
+revision = fea5342874fecce9020b0580073962b1e4999b15
 depth = 1
 [provide]
 dav1d = dav1d_dep
@@ -101,14 +101,14 @@ dav1d = dav1d_dep
         "openssl",
         "\
 [wrap-file]
-directory = openssl-3.5.9
-source_url = https://github.com/openssl/openssl/releases/download/openssl-3.5.9/openssl-3.5.9.tar.gz
-source_filename = openssl-3.5.9.tar.gz
-source_hash = 603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a
-source_fallback_url = https://wrapdb.mesonbuild.com/v2/openssl_3.5.9-3/get_source/openssl-3.5.9.tar.gz
-patch_filename = openssl_3.5.9-3_patch.zip
-patch_url = https://wrapdb.mesonbuild.com/v2/openssl_3.5.9-3/get_patch
-patch_hash = bcc897fa68834f391553b7bf5fd19fd5ba7b37a33188b8794abfbea992489cd2
+directory = openssl-3.5.10
+source_url = https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz
+source_filename = openssl-3.5.10.tar.gz
+source_hash = 809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03
+source_fallback_url = https://wrapdb.mesonbuild.com/v2/openssl_3.5.10-1/get_source/openssl-3.5.10.tar.gz
+patch_filename = openssl_3.5.10-1_patch.zip
+patch_url = https://wrapdb.mesonbuild.com/v2/openssl_3.5.10-1/get_patch
+patch_hash = 83adc057b0bcf7a6812cc79ba15914f3470758fbfd79b4dcbcb13930f7328b5d
 [provide]
 dependency_names = libcrypto, libssl, openssl
 ",
@@ -130,11 +130,10 @@ dependency_names = freetype2
         "harfbuzz",
         "\
 [wrap-file]
-directory = harfbuzz-13.0.1
-source_url = https://github.com/harfbuzz/harfbuzz/releases/download/13.0.1/harfbuzz-13.0.1.tar.xz
-source_filename = harfbuzz-13.0.1.tar.xz
-source_hash = 3553d943401c34ab9b8c75f35cdb8452ca660233b0e9d4a22395ce5245484bd7
-source_fallback_url = https://wrapdb.mesonbuild.com/v2/harfbuzz_13.0.1-1/get_source/harfbuzz-13.0.1.tar.xz
+directory = harfbuzz-15.2.0
+source_url = https://github.com/harfbuzz/harfbuzz/releases/download/15.2.0/harfbuzz-15.2.0.tar.xz
+source_filename = harfbuzz-15.2.0.tar.xz
+source_hash = e2ec49090744383cdbe7df808c1cedaafba06a97be8dc4211fe546ba585f12cb
 [provide]
 dependency_names = harfbuzz, harfbuzz-cairo, harfbuzz-gobject, harfbuzz-icu, harfbuzz-subset
 ",
@@ -156,14 +155,14 @@ dependency_names = fribidi
         "zlib",
         "\
 [wrap-file]
-directory = zlib-1.3.2
-source_url = https://github.com/madler/zlib/releases/download/v1.3.2/zlib-1.3.2.tar.xz
-source_fallback_url = https://wrapdb.mesonbuild.com/v2/zlib_1.3.2-1/get_source/zlib-1.3.2.tar.xz
-source_filename = zlib-1.3.2.tar.xz
-source_hash = d7a0654783a4da529d1bb793b7ad9c3318020af77667bcae35f95d0e42a792f3
-patch_filename = zlib_1.3.2-1_patch.zip
-patch_url = https://wrapdb.mesonbuild.com/v2/zlib_1.3.2-1/get_patch
-patch_hash = 5ae7a2e92f823df118cfb8c1b23d94e3117864392b3446581d669049b2fba6dd
+directory = zlib-1.4
+source_url = https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.gz
+source_fallback_url = https://wrapdb.mesonbuild.com/v2/zlib_1.4-1/get_source/zlib-1.4.tar.xz
+source_filename = zlib-1.4.tar.gz
+source_hash = 02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584
+patch_filename = zlib_1.4-1_patch.zip
+patch_url = https://wrapdb.mesonbuild.com/v2/zlib_1.4-1/get_patch
+patch_hash = 29a07fc21624d184760c9e0add962f0804495340cc3d23824f64d7cac5001f79
 [provide]
 dependency_names = zlib
 ",
@@ -366,7 +365,7 @@ endian = 'little'
 ";
 
 const TOOLS: &str = "\
-meson==1.12.1 --hash=sha256:930bc7542cbd9f57009e182fd014eba48cf1a0180a7b9006d2d32d8f168d8b02
+meson==1.13.1 --hash=sha256:a00d772ab99f1388b360f9641563927261b27856f61d0f34e3efee791967acf7
 ninja==1.13.2 --hash=sha256:65a24341b5ac09fcadcc37082660be40a94174e51a937fabf6e2cae26225fa2c \\
 --hash=sha256:d775a5e43e9088f507a6250d57fcf5678eb31268c545feb5064ffeee33735622 \\
 --hash=sha256:fd82e26c0706ad4ab88e5fdd26f3fab0a987a90f810160f6c322e752c6af298b \\
