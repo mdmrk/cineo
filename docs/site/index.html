@@ -165,6 +165,8 @@ p, figcaption { text-wrap: pretty; }
 
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 32px; margin-top: 90px; padding: 28px var(--pad) 40px; border-top: 1px solid var(--rule); color: var(--dim); font-size: 0.84375rem; }
 footer a { color: var(--text); }
+.end { flex: 0 0 100%; margin-top: 56px; }
+.end img { display: block; width: 128px; height: auto; margin: 0 auto; }
 
 dialog { padding: 0; border: 0; background: transparent; max-width: 96vw; max-height: 94dvh; overflow: visible; }
 dialog:modal { overscroll-behavior: contain; }
@@ -305,6 +307,7 @@ dialog .close { top: 16px; right: 16px; }
 <footer>
   <span>Cineo is MIT licensed and not affiliated with Stremio. The films and posters on this page are Creative Commons or public domain; <a href="https://github.com/mdmrk/cineo/blob/main/docs/LEGAL.md#screenshots">credits</a>.</span>
   <span><a href="https://github.com/mdmrk/cineo/issues">Issues</a> · <a href="https://github.com/mdmrk/cineo/blob/main/docs/COMPATIBILITY.md">What works</a> · <a href="privacy.html">Privacy</a></span>
+  <picture class="end"><source media="(prefers-reduced-motion: reduce)" srcset="img/logo-still.svg"><img src="img/logo-animated.svg" alt="" width="328" height="309" loading="lazy"></picture>
 </footer>
 
 <dialog id="viewer" closedby="any" aria-label="Screenshot">
