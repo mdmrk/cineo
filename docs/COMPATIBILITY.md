@@ -278,6 +278,10 @@ The full evidence for the rows above whose notes do not fit in the table.
   PulseAudio, ALSA, EGL, VA-API and fontconfig are linked normally, so
   Cineo does not start on Linux without them. Android loads the APK's
   libmpv; without it, playback fails with a message.
+- Pausing and resuming drops no video frame on Linux: 1080p60 over ALSA and
+  PulseAudio, on PipeWire 1.6 (ADR-0048,
+  `the_audio_clock_is_smoothed_so_resuming_does_not_drop_video_frames`;
+  measured 2026-12-26). Not measured on Windows, macOS and Android.
 - Playback, headers, resume, stop (also before the file loads) and tracks
   against real libmpv 0.41 (`real_libmpv_*`, `#[ignore]`, run 2026-10-07)
   and 0.42.0 (all ten, run 2026-11-16 on Linux; Android bundles 0.42.0 from then
