@@ -78,7 +78,7 @@ Get the [APK](https://github.com/mdmrk/cineo/releases/latest/download/cineo-arm6
 
 ### macOS
 
-Builds are paused. The last one is in [v1.12.10](https://github.com/mdmrk/cineo/releases/tag/v1.12.10). It isn't notarized: allow it in System Settings → Privacy & Security.
+Open the [disk image](https://github.com/mdmrk/cineo/releases/latest/download/cineo-universal-macos.dmg) and drag Cineo to Applications. It isn't notarized: allow it in System Settings → Privacy & Security. Nobody has tried it on a Mac yet.
 
 ## Uninstall
 

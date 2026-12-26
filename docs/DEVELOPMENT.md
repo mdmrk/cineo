@@ -649,14 +649,13 @@ checks, and `publish` waits for both:
 
 | Trigger                  | Jobs                                                                   |
 | ------------------------ | ---------------------------------------------------------------------- |
-| pull request, manual run | check (linux), check (windows), check (android)                        |
+| pull request, manual run | check (linux), check (windows), check (macos), check (android)         |
 | push to `main`           | the checks and build → publish `prerelease`                            |
 | tag `vX.Y.Z`             | the checks, build and reproduce (android) → publish `vX.Y.Z`           |
 
 **Checks.**
-- `check` runs `scripts/check.sh` on Linux and Windows: rustfmt, clippy
-  and the tests. Windows leaves out `cineo-android`. The macOS `check` and
-  `build` jobs are paused since 2026-12-11, so releases carry no `.dmg`. Linux
+- `check` runs `scripts/check.sh` on Linux, Windows and macOS: rustfmt, clippy
+  and the tests. Windows and macOS leave out `cineo-android`. Linux
   adds the tests that need libmpv, clippy for the sync worker, cargo-deny
   and the release notes and key checks.
 - `check (android)` runs `cargo ndk … clippy -p cineo-android` for both
@@ -791,8 +790,7 @@ publishes it once they pass, except a push whose head commit starts with
 It moves the `prerelease` tag to the pushed commit and replaces the
 release's files (`gh release upload --clobber`), so the release and its
 links stay in place; the first push creates it. Then `publish` deletes
-every file of the prerelease that this build did not make, such as the
-`.dmg` left from before macOS was paused.
+every file of the prerelease that this build did not make.
 
 The desktop artifacts are not code-signed; `SHA256SUMS` and its minisign signature are the integrity checks.
 `publish` signs `SHA256SUMS` with `scripts/release.sh sign`, which fails
