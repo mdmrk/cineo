@@ -1050,7 +1050,7 @@ dependencies = [
 
 [[package]]
 name = "cineo-android"
-version = "1.13.5"
+version = "1.13.6"
 dependencies = [
  "android_logger",
  "cineo-core",
@@ -1076,7 +1076,7 @@ dependencies = [
 
 [[package]]
 name = "cineo-core"
-version = "1.13.5"
+version = "1.13.6"
 dependencies = [
  "data-encoding",
  "percent-encoding",
@@ -1088,7 +1088,7 @@ dependencies = [
 
 [[package]]
 name = "cineo-desktop"
-version = "1.13.5"
+version = "1.13.6"
 dependencies = [
  "anyhow",
  "aws-lc-rs",
@@ -1134,7 +1134,7 @@ dependencies = [
 
 [[package]]
 name = "cineo-net"
-version = "1.13.5"
+version = "1.13.6"
 dependencies = [
  "aws-lc-rs",
  "bytes",
@@ -1156,7 +1156,7 @@ dependencies = [
 
 [[package]]
 name = "cineo-player"
-version = "1.13.5"
+version = "1.13.6"
 dependencies = [
  "cineo-core",
  "libloading 0.9.1",
@@ -1170,7 +1170,7 @@ dependencies = [
 
 [[package]]
 name = "cineo-store"
-version = "1.13.5"
+version = "1.13.6"
 dependencies = [
  "cineo-core",
  "rusqlite",
@@ -1181,7 +1181,7 @@ dependencies = [
 
 [[package]]
 name = "cineo-stream"
-version = "1.13.5"
+version = "1.13.6"
 dependencies = [
  "anyhow",
  "bytes",
@@ -1203,7 +1203,7 @@ dependencies = [
 
 [[package]]
 name = "cineo-sync-server"
-version = "1.13.5"
+version = "1.13.6"
 dependencies = [
  "anyhow",
  "bytes",
@@ -1227,7 +1227,7 @@ dependencies = [
 
 [[package]]
 name = "cineo-uniffi-bindgen"
-version = "1.13.5"
+version = "1.13.6"
 dependencies = [
  "uniffi",
 ]
