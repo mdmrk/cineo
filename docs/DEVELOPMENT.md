@@ -757,6 +757,7 @@ Every release has these files, with the same names in every release so that
 | `cineo-x86_64-linux.gz` | The executable, built for `x86-64-v2` (`-C target-cpu=x86-64-v2`) against glibc 2.39, with libmpv linked in (ADR-0048), compressed with `gzip -9 -n` (ADR-0052) |
 | `cineo-x86_64-windows.exe.gz` | The Windows executable, built for `x86-64-v2`, with libmpv linked in (ADR-0048), compressed the same way |
 | `cineo-x86_64-windows-setup.exe` | The same executable and the license texts in a per-user setup program made with Inno Setup (ADR-0054). Not signed |
+| `cineo-universal-macos.dmg` | The macOS app for arm64 and x86_64 with its license texts, with libmpv linked in (ADR-0035, ADR-0048). Not notarized |
 | `cineo-arm64-android.apk` | The Android app for arm64-v8a, signed with the release key, with libmpv and its licenses; `libmpv.md` names the pinned sources (ADR-0029) |
 | `cineo-arm32-android.apk` | The same for 32-bit ARM (`armeabi-v7a`), for TV devices and phones that cannot install the arm64 one (ADR-0050) |
 | `cineo-licenses.zip` | Cineo's license, the font licenses, and `libmpv.md` with the license texts of libmpv and its libraries |
