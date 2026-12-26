@@ -12,7 +12,11 @@ const CA_FILES: &[&str] = &[
 ];
 
 #[cfg(target_os = "linux")]
-const LINUX_AUDIO: &[(&str, &str)] = &[("ao", "alsa,pulse"), ("pulse-latency-hacks", "no")];
+const LINUX_AUDIO: &[(&str, &str)] = &[
+    ("ao", "alsa,pulse"),
+    ("pulse-latency-hacks", "no"),
+    ("autosync", "30"),
+];
 
 fn ca_file(chosen: Option<String>, exists: impl Fn(&str) -> bool) -> Option<String> {
     chosen
@@ -61,5 +65,11 @@ mod tests {
     fn alsa_plays_first_so_seeks_and_pauses_do_not_drop_video_frames() {
         assert!(LINUX_AUDIO.contains(&("ao", "alsa,pulse")));
         assert!(LINUX_AUDIO.contains(&("pulse-latency-hacks", "no")));
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn the_audio_clock_is_smoothed_so_resuming_does_not_drop_video_frames() {
+        assert!(LINUX_AUDIO.contains(&("autosync", "30")));
     }
 }

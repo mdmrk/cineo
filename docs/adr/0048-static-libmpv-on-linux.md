@@ -60,6 +60,24 @@ VA-API differences (INFERRED then). A prototype on Arch, 2026-12-08:
   through its ALSA plugin, dropped 0 with and without a seek (VERIFIED in
   Cineo's window on Arch with an AMD GPU, PipeWire 1.6 with pipewire-alsa,
   2026-12-13; `alsa_plays_first_so_seeks_and_pauses_do_not_drop_video_frames`).
+- `autosync=30` (amended 2026-12-26). mpv takes each frame's time from the
+  audio clock. After a pause that clock comes back 20 to 50 ms off, so mpv
+  hurried the video and dropped frames; `autosync` averages the clock
+  instead. VERIFIED with 1080p60 video on Arch, AMD GPU, PipeWire 1.6, 75 Hz,
+  in an eframe window that uses `cineo-player`, frames dropped:
+
+  | Audio output | Test | Without | With |
+  | --- | --- | --- | --- |
+  | `alsa` | 6 pauses | 3 | 0 |
+  | `alsa` | 20 short pauses | 5 | 0 |
+  | `pulse` | 6 pauses | 16 | 0 |
+
+  Audio and video end within 0.3 ms of each other with and without it, also
+  after seeks and speed changes. The system's libmpv 0.42.0 dropped 5 frames
+  over `alsa` and 0 over its own `pipewire` output, so the audio output
+  matters and not how libmpv is linked. Windows, macOS and Android keep
+  mpv's default: a pause was not measured there (UNKNOWN)
+  (`the_audio_clock_is_smoothed_so_resuming_does_not_drop_video_frames`).
 - mpv verifies TLS certificates (its default with FFmpeg 9) against the
   distro's CA bundle.
 - mpv is built with `-Dgpl=false` and FFmpeg without GPL, version3 or
