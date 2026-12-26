@@ -558,14 +558,17 @@ Format:
 - Exit: run the [manual test](DEVELOPMENT.md#manual-gui-test) on a Mac and
   record the results.
 
-### macOS: paused in CI and releases
-- Where: [ci.yml](../.github/workflows/ci.yml), [release.sh](../scripts/release.sh)
-- Gap: the macOS `check` and `build` jobs are commented out and
-  `release.sh` no longer expects or links `cineo-universal-macos.dmg`, so
-  releases after v1.12.10 have no macOS download.
-- Why: the owner left macOS out of CI on 2026-12-11.
-- Exit: restore both jobs, the `.dmg` in `release.sh` and its rows in
-  DEVELOPMENT.md.
+### macOS: a missing CI runner blocks the release
+- Where: [ci.yml](../.github/workflows/ci.yml)
+- Gap: `publish` needs the macOS `check` and `build` jobs. On 2026-12-08 and
+  2026-12-10 GitHub assigned no `macos-latest` runner within 15 minutes and
+  cancelled them ("The job was not acquired by Runner of type hosted"), so
+  nothing was published.
+- Why: GitHub names limited macOS arm64 capacity as the cause; it is not in
+  our hands.
+- Instead: re-run the cancelled jobs from the run's page.
+- Exit: runs over some weeks without cancelled macOS jobs, or a release that
+  can go out without the `.dmg`.
 
 ### macOS: links are not handled
 - Where: [register.rs](../crates/cineo-desktop/src/register.rs), [Info.plist](../scripts/macos/Info.plist)
@@ -589,11 +592,11 @@ Format:
 - Where: [build.rs](../crates/cineo-player/build.rs)
 - Gap: on Windows it builds and links in CI (v1.13.1, 2026-12-11), but the
   `real_libmpv_*` tests run only on Linux and nobody has played a video
-  with it. On macOS the CI trial of 2026-12-08 failed and the jobs are
-  paused since, so whether it builds is UNKNOWN.
+  with it. On macOS it passed `check` and `build` in CI on 2026-12-08, in
+  separate runs; the versions of 2026-12-26 have not been built there or on
+  Windows yet (UNKNOWN).
 - Why: the owner removed the prebuilt libmpv first (2026-12-08).
-- Exit: a played video on Windows; green `check` and `build` jobs on
-  macOS.
+- Exit: a played video on each; green `check` and `build` jobs on both.
 
 ### Linux: an in-app update keeps the old license texts
 - Where: [self_update.rs](../crates/cineo-desktop/src/self_update.rs) (`install`), [install.sh](../scripts/install.sh)
