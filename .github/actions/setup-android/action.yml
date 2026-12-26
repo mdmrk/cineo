@@ -8,14 +8,14 @@ runs:
       run: |
         source scripts/android.env
         echo "cargo-ndk=$CARGO_NDK_VERSION" >> "$GITHUB_OUTPUT"
-    - uses: taiki-e/install-action@v2.90.11
+    - uses: taiki-e/install-action@v2.91.9
       with:
         tool: cargo-ndk@${{ steps.pins.outputs.cargo-ndk }}
     - uses: actions/setup-java@v6.3.0
       with:
         distribution: temurin
         java-version: "21"
-    - uses: gradle/actions/setup-gradle@v6.4.1
+    - uses: gradle/actions/setup-gradle@v6.5.0
     - shell: bash
       run: |
         source scripts/libmpv-android.env

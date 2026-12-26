@@ -18,7 +18,7 @@ code=$(sed -n '/^\[workspace.metadata.android\]/,/^\[/s/^version-code = \([0-9]*
 apt-get update -qq
 apt-get install -y -qq sudo python3-venv git >/dev/null
 python3 -m venv /opt/fdroidserver
-/opt/fdroidserver/bin/pip install --quiet fdroidserver==2.4.5
+/opt/fdroidserver/bin/pip install --quiet fdroidserver==2.4.6
 python3 -m http.server --bind 127.0.0.1 --directory "$(dirname "$reference")" 8000 >/dev/null 2>&1 &
 server=$!
 trap 'kill "$server"' EXIT
