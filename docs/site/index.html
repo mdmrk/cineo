@@ -19,6 +19,7 @@
 <style>
 @font-face { font-family: "Inter Cineo"; font-weight: 400; font-display: swap; src: url(fonts/inter-400.woff2) format("woff2"); }
 @font-face { font-family: "Inter Cineo"; font-weight: 600; font-display: swap; src: url(fonts/inter-600.woff2) format("woff2"); }
+@font-face { font-family: "Inter Cineo"; font-weight: 900; font-display: swap; src: url(fonts/inter-900-title.woff2) format("woff2"); }
 :root {
   --bg: #14181d;
   --sidebar: #101317;
@@ -103,7 +104,7 @@ p, figcaption { text-wrap: pretty; }
 
 .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px clamp(32px, 6vw, 96px); align-items: start; padding: clamp(30px, 6dvh, 80px) var(--pad) 0; }
 .hero > div { min-width: 0; }
-.hero h1 { margin: 0 0 0 -0.06em; color: var(--bright); font-weight: 600; font-size: clamp(min(6rem, 27vw), 1.5rem + 13vw, 15rem); line-height: 0.8; letter-spacing: -0.065em; text-shadow: 0 10px 60px rgba(0, 0, 0, 0.6); }
+.hero h1 { margin: -0.12em 0 -0.12em -0.06em; padding: 0.12em 0.1em 0.12em 0; color: transparent; background: linear-gradient(180deg, rgba(241, 244, 247, 0.62) 15%, rgba(139, 152, 168, 0.2) 88%); -webkit-background-clip: text; background-clip: text; font-weight: 900; font-size: clamp(min(6rem, 27vw), 1.5rem + 13vw, 15rem); line-height: 0.8; letter-spacing: -0.045em; }
 .lede { max-width: 34em; margin: 0 0 24px; font-size: 1.125rem; color: var(--text); text-shadow: 0 2px 16px var(--bg); }
 .lede strong { color: var(--bright); font-weight: 600; }
 

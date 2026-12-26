@@ -195,8 +195,8 @@ Android vector drawables and centered horizontally; the same MIT notice
 covers them. Added 2026-11-14.
 
 The landing page (`docs/site/`) serves a Latin subset of the same Inter 4.1
-fonts as WOFF2 in `docs/site/fonts/` (SIL OFL 1.1; Inter reserves no font
-name), and draws its arrow and close buttons with the `chevron-left`,
+fonts as WOFF2 in `docs/site/fonts/`, and of its Black only the letters
+of the title (SIL OFL 1.1; Inter reserves no font name), and draws its arrow and close buttons with the `chevron-left`,
 `chevron-right` and `x` outline icons of Tabler Icons v3.58.0
 (<https://github.com/tabler/tabler-icons>, MIT), their SVG paths copied
 unmodified into `docs/site/index.html`. Added 2026-12-13.
