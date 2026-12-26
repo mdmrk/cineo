@@ -82,7 +82,7 @@ which `cargo deny` does not see (VERIFIED: their POMs or crate manifests,
 - The sync QR scanner (ADR-0043, VERIFIED: their POMs on Maven Central and
   Google Maven, 2026-11-27): CameraX 1.7.0 (`camera-camera2`,
   `camera-lifecycle`, `camera-view`) and the AndroidX and Media3 libraries
-  it pulls in, `com.google.zxing:core` 3.5.4, Dagger 2.59, Guava
+  it pulls in, `com.google.zxing:core` 3.6.0, Dagger 2.59, Guava
   33.3.1-android with `failureaccess`, `jsr305` 3.0.2,
   `j2objc-annotations` 3.0.0, `auto-value-annotations` 1.6.3,
   `javax.inject` 1, `jakarta.inject-api` 2.0.1 and `atomicfu` 0.28.0:

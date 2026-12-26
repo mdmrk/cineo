@@ -632,9 +632,9 @@ alpha (`colour_and_transparency_survive_downscaling`).
 
 | Tool          | Version | Use                                 |
 | ------------- | ------- | ----------------------------------- |
-| cargo-deny    | 0.22.1  | Licenses, advisories, bans, sources |
-| minisign      | 0.12    | Release checksum signatures; CI takes the author's static Linux build, checked by SHA-256 (`scripts/release.sh tool`), not Ubuntu's archive |
-| worker-build  | 0.9.0   | Builds the sync server's Worker host to `build/worker/shim.mjs` (run by wrangler, ADR-0043) |
+| cargo-deny    | 0.22.3  | Licenses, advisories, bans, sources |
+| minisign      | 2.0.1   | Release checksum signatures; CI takes the author's static Linux build, checked by SHA-256 (`scripts/release.sh tool`), not Ubuntu's archive |
+| worker-build  | 0.10.0  | Builds the sync server's Worker host to `build/worker/shim.mjs` (run by wrangler, ADR-0043) |
 | wrangler      | 4.161.0 | Runs the sync Worker locally and deploys it (`npx wrangler@4.161.0`, [SYNC_SERVER.md](SYNC_SERVER.md)); not used by CI |
 
 ## Releasing
@@ -863,7 +863,7 @@ builds a commit as F-Droid does and fails unless the result matches the
 arm64 APK `<APK>`, for example `cineo-arm64-android.apk` downloaded from a
 release (the prerelease is not a release build, so it never matches). It runs as root in fdroidserver's `buildserver` image:
 `docker run --rm -v "$PWD:/cineo:ro" -v "$HOME/Downloads:/reference:ro" registry.gitlab.com/fdroid/fdroidserver:buildserver /cineo/scripts/check-fdroid-build.sh vX.Y.Z /reference/cineo-arm64-android.apk`.
-It installs fdroidserver 2.4.5, serves the APK on `127.0.0.1:8000`, writes the commit's recipe with the
+It installs fdroidserver 2.4.6, serves the APK on `127.0.0.1:8000`, writes the commit's recipe with the
 commit's version and `versionCode` and that APK as `Binaries`
 into a
 `fdroiddata` directory that it commits (`fdroid build` takes
