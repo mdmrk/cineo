@@ -50,7 +50,7 @@ licenses() {
     cat <<EOT
 # libmpv
 
-Cineo for Linux, Windows and macOS contains libmpv and FFmpeg, linked
+Cineo for Linux and Windows contains libmpv and FFmpeg, linked
 statically and built without GPL, version3 or nonfree code, so both are
 LGPL-2.1-or-later (mpv-LGPL-2.1.txt, ffmpeg-LGPL-2.1.txt). Copyright the mpv
 developers and the FFmpeg developers. The texts of the libraries they link

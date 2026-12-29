@@ -18,8 +18,8 @@ Out of scope:
 - The legacy (`/stremio/v1`) and IPFS addon transports (ADR-0007).
 - Stremio account sync, analytics and telemetry.
 - Hosting, indexing or recommending content sources. Cineo is a client.
-- Platforms other than Linux x86_64, Windows x86_64, macOS and Android
-  (ADR-0027, ADR-0028, ADR-0035).
+- Platforms other than Linux x86_64, Windows x86_64 and Android
+  (ADR-0027, ADR-0028, ADR-0056).
 
 | Status | Meaning |
 |--------|---------|
@@ -103,7 +103,7 @@ _Last reviewed: 2026-10-13._
 |----------|--------|-------|
 | Linux x86_64 | Supported | CLI and GUI run (KDE Wayland, 2026-10-06); released as a single `x86-64-v2` executable with libmpv linked in (ADR-0048) and `install.sh`; needs glibc 2.39 or newer (Ubuntu 24.04, Debian 13, Fedora 40 and later), checked on every build by `scripts/package.sh`; v1.5.0 to v1.9.7 need glibc 2.43 |
 | Windows x86_64 | Untested | Released with libmpv embedded; tests pass under wine; never run on real Windows. [Details](#windows) |
-| macOS (arm64, x86_64) | Untested | Restored 2026-11-12 (ADR-0035) as a universal `.dmg`; back in CI and releases after v1.13.5; never run on a Mac. [Details](#macos) |
+| macOS | Unsupported | Paused 2026-12-29 (ADR-0056): not built, tested or released. v1.13.6 and some releases up to v1.12.10 carry a `.dmg` that was never run on a Mac |
 | Android | Partial | In progress (ADR-0028); a signed arm64 APK in every release since 2026-11-04, and a 32-bit ARM one after v1.12.10; gaps and parts not yet seen on a phone in the details. [Details](#android) |
 | iOS / Web | Unsupported | |
 
@@ -871,7 +871,7 @@ local network (ADR-0044). On by default on the desktop.
   `a_release_file_reports_its_progress_against_the_length`,
   `progress_is_reported_once_per_percent_or_per_mebibyte`,
   `an_update_shows_its_download_and_then_asks_for_a_restart`).
-- macOS and Android: no in-app install; the user installs the new
+- Android: no in-app install; the user installs the new
   release.
 - Copies up to v1.13.0 download the uncompressed executable, which
   releases after v1.13.0 no longer carry (ADR-0052), so they cannot update
@@ -923,21 +923,6 @@ local network (ADR-0044). On by default on the desktop.
   there (`desktop_commands_map_to_remotes` covers only the button mapping).
 - The wine results for the named pipe and SMTC predate the moves to
   fastframe (ADR-0031, ADR-0032).
-
-### macOS
-
-- Restored 2026-11-12 (ADR-0035); released as `cineo-universal-macos.dmg`
-  with `Cineo.app` (arm64 and x86_64, macOS 11 or newer), signed ad hoc and
-  not notarized. From the release after v1.12.10 libmpv is linked in
-  (ADR-0048); that build has not run yet (UNKNOWN).
-- Releases v1.13.0 to v1.13.5 carry no `.dmg`: CI left macOS out from
-  2026-12-11 to 2026-12-26.
-- A libmpv next to the executable replaces the built-in one
-  (`only_a_library_next_to_the_executable_replaces_the_built_in_one`).
-- `stremio://` and `cineo://` links are not handled on macOS, and the
-  setting that registers them is hidden.
-- Nobody has run the app on a Mac, so the window, playback, hardware
-  decoding, Now Playing, keep-awake and the folders are UNKNOWN.
 
 ### Android
 

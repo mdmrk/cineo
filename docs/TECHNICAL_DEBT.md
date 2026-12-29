@@ -548,55 +548,23 @@ Format:
   on the next start.
 - Exit: a network-change signal per platform, with retries while it is down.
 
-### macOS: nothing has run on a Mac
-- Where: every `cfg(target_os = "macos")` path and `scripts/package.sh macos` (ADR-0035)
-- Gap: no one has opened the app. The window, playback over
-  the OpenGL render API, `hwdec=auto-safe`, Now Playing, keep-awake and the
-  `~/Library` folders are UNKNOWN.
-- Why: there is no Mac in development.
-- Instead: macOS is marked Untested in COMPATIBILITY.md.
-- Exit: run the [manual test](DEVELOPMENT.md#manual-gui-test) on a Mac and
-  record the results.
+### macOS: the code is kept but never built
+- Where: every `cfg(target_os = "macos")` path, `scripts/package.sh macos`
+  and [Info.plist](../scripts/macos/Info.plist) (ADR-0056)
+- Gap: CI neither compiles nor tests them, so they can break unnoticed.
+  Nobody ever ran the app on a Mac, links are not handled there, and the
+  app is signed ad hoc, not notarized (ADR-0035).
+- Why: GitHub often assigned no macOS runner, which blocked releases.
+- Instead: no macOS download is offered.
+- Exit: bring the builds back as ADR-0056 says, or delete the code.
 
-### macOS: a missing CI runner blocks the release
-- Where: [ci.yml](../.github/workflows/ci.yml)
-- Gap: `publish` needs the macOS `check` and `build` jobs. On 2026-12-08 and
-  2026-12-10 GitHub assigned no `macos-latest` runner within 15 minutes and
-  cancelled them ("The job was not acquired by Runner of type hosted"), so
-  nothing was published.
-- Why: GitHub names limited macOS arm64 capacity as the cause; it is not in
-  our hands.
-- Instead: re-run the cancelled jobs from the run's page.
-- Exit: runs over some weeks without cancelled macOS jobs, or a release that
-  can go out without the `.dmg`.
-
-### macOS: links are not handled
-- Where: [register.rs](../crates/cineo-desktop/src/register.rs), [Info.plist](../scripts/macos/Info.plist)
-- Gap: macOS delivers `stremio://` and `cineo://` links as Apple Events.
-  Cineo installs no handler and declares no URL schemes.
-- Why: a handler needs `unsafe` Objective-C calls, forbidden in the desktop
-  shell (ADR-0035).
-- Instead: the setting is hidden on macOS; links open in whichever app
-  claims the scheme.
-- Exit: take URL events from a safe crate, then declare `CFBundleURLTypes`.
-
-### macOS: the app is not notarized
-- Where: `scripts/package.sh macos`
-- Gap: the bundle is signed ad hoc. Gatekeeper blocks the first open of
-  the downloaded app until the user allows it.
-- Why: there is no Apple Developer account.
-- Instead: the README explains how to open it.
-- Exit: sign with a Developer ID and notarize in CI.
-
-### Windows and macOS: the built-in libmpv has never played
+### Windows: the built-in libmpv has never played
 - Where: [build.rs](../crates/cineo-player/build.rs)
 - Gap: on Windows it builds and links in CI (v1.13.1, 2026-12-11), but the
   `real_libmpv_*` tests run only on Linux and nobody has played a video
-  with it. On macOS it passed `check` and `build` in CI on 2026-12-08, in
-  separate runs; the versions of 2026-12-26 have not been built there or on
-  Windows yet (UNKNOWN).
+  with it.
 - Why: the owner removed the prebuilt libmpv first (2026-12-08).
-- Exit: a played video on each; green `check` and `build` jobs on both.
+- Exit: a played video on Windows.
 
 ### Linux: an in-app update keeps the old license texts
 - Where: [self_update.rs](../crates/cineo-desktop/src/self_update.rs) (`install`), [install.sh](../scripts/install.sh)

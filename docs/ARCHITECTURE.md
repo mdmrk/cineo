@@ -1,8 +1,7 @@
 # Architecture
 
 Decisions are recorded in [adr/](adr/README.md). Cineo runs on Linux
-x86_64, Windows x86_64 and macOS arm64 and x86_64 (ADR-0022, ADR-0027,
-ADR-0035). An Android port for
+x86_64 and Windows x86_64 (ADR-0022, ADR-0027). An Android port for
 arm64 and 32-bit ARM (ADR-0050), with a Kotlin UI over a Rust shell crate, is in progress
 (ADR-0028); each release carries its APKs (ADR-0029).
 
@@ -363,8 +362,9 @@ In `cineo-desktop`:
 
 ### Platform integration
 
-Linux, Windows and macOS (ADR-0022, ADR-0027, ADR-0035). Platform code
-sits behind `cfg` in the crate that does the IO:
+Linux and Windows (ADR-0022, ADR-0027). Platform code sits behind `cfg` in
+the crate that does the IO. The macOS code stays in the tree, but nothing
+builds or tests it (ADR-0056):
 
 | Concern | Linux | Windows | macOS |
 |---------|-------|---------|-------|

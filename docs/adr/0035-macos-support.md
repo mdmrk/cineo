@@ -3,6 +3,7 @@
 - Status: Accepted
 - Date: 2026-11-12
 - Supersedes: the macOS parts of 0022 and 0027
+- Amended by: 0056 (builds and releases paused)
 
 ## Context
 ADR-0022 dropped macOS on 2026-10-13 and ADR-0027 kept it out. On

@@ -6,9 +6,9 @@
 <meta name="text-scale" content="scale">
 <meta name="color-scheme" content="dark">
 <title>Cineo</title>
-<meta name="description" content="Cineo is a native media center for Stremio addons on Linux, Windows, macOS and Android. It plays what your addons find with mpv, torrents included. No account, no ads, no analytics.">
+<meta name="description" content="Cineo is a native media center for Stremio addons on Linux, Windows and Android. It plays what your addons find with mpv, torrents included. No account, no ads, no analytics.">
 <meta property="og:title" content="Cineo">
-<meta property="og:description" content="A native media center for Stremio addons, for Linux, Windows, macOS and Android.">
+<meta property="og:description" content="A native media center for Stremio addons, for Linux, Windows and Android.">
 <meta property="og:image" content="https://raw.githubusercontent.com/mdmrk/cineo/main/docs/images/home.png">
 <meta name="theme-color" content="#14181d">
 <link rel="icon" type="image/png" href="img/icon.png">
@@ -217,13 +217,12 @@ dialog .close { top: 16px; right: 16px; }
       <h1>Cineo</h1>
     </div>
     <div>
-      <p class="lede">Cineo is a free, open source media center for <strong>Stremio addons</strong> on Linux, Windows, macOS and Android. Add the addons you want and it lists their catalogs, puts every addon's streams for a title on one page and plays them with mpv, torrents included. There is no account to create, and Cineo shows no ads and sends no analytics.</p>
+      <p class="lede">Cineo is a free, open source media center for <strong>Stremio addons</strong> on Linux, Windows and Android. Add the addons you want and it lists their catalogs, puts every addon's streams for a title on one page and plays them with mpv, torrents included. There is no account to create, and Cineo shows no ads and sends no analytics.</p>
       <div class="install" id="get">
         <div class="tabs" role="tablist" aria-label="Operating system">
           <button type="button" role="tab" id="tab-linux" data-os="linux" aria-selected="true">Linux</button>
           <button type="button" role="tab" id="tab-windows" data-os="windows" aria-selected="false" tabindex="-1">Windows</button>
           <button type="button" role="tab" id="tab-android" data-os="android" aria-selected="false" tabindex="-1">Android</button>
-          <button type="button" role="tab" id="tab-macos" data-os="macos" aria-selected="false" tabindex="-1">macOS</button>
         </div>
         <div class="pane" data-os="linux" role="tabpanel" aria-labelledby="tab-linux">
           <div class="cmd"><code>curl -fsSL https://github.com/mdmrk/cineo/releases/latest/download/install.sh | sh</code><button type="button" class="btn" data-copy>Copy</button><span class="sr" role="status"></span></div>
@@ -236,10 +235,6 @@ dialog .close { top: 16px; right: 16px; }
         <div class="pane" data-os="android" role="tabpanel" aria-labelledby="tab-android" hidden>
           <div class="btns"><a class="btn" href="https://github.com/mdmrk/cineo/releases/latest/download/cineo-arm64-android.apk">Download the APK</a><a class="btn quiet" href="https://github.com/mdmrk/cineo/releases/latest/download/cineo-arm32-android.apk">32-bit APK</a></div>
           <p>Open the file and tap Install. If your device says it is not compatible, as many TV boxes do, take the 32-bit one.</p>
-        </div>
-        <div class="pane" data-os="macos" role="tabpanel" aria-labelledby="tab-macos" hidden>
-          <div class="btns"><a class="btn" href="https://github.com/mdmrk/cineo/releases/latest/download/cineo-universal-macos.dmg">Download for macOS</a></div>
-          <p>Open it and drag Cineo to Applications. For Apple silicon and Intel, macOS 11 or newer. It is not notarized, so allow it once in System Settings → Privacy &amp; Security → Open Anyway. It has not been tried on a Mac yet.</p>
         </div>
         <div class="meta"><span data-ver>Latest release</span> · MIT licence · <a href="https://github.com/mdmrk/cineo/releases">all releases</a> · <a href="https://github.com/mdmrk/cineo#uninstall">uninstall</a></div>
       </div>
@@ -256,7 +251,7 @@ dialog .close { top: 16px; right: 16px; }
 <section class="row" id="desktop">
   <div class="row-head">
     <h2>On the desktop</h2>
-    <div class="right"><span class="who">Linux · Windows · macOS</span><div class="arrows"><button type="button" data-dir="-1" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6"/></svg></button><button type="button" data-dir="1" aria-label="Forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6"/></svg></button></div></div>
+    <div class="right"><span class="who">Linux · Windows</span><div class="arrows"><button type="button" data-dir="-1" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6"/></svg></button><button type="button" data-dir="1" aria-label="Forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6"/></svg></button></div></div>
   </div>
   <div class="strip wide">
     <figure><button type="button" class="pic"><img loading="lazy" src="img/d-detail-1024.webp" srcset="img/d-detail-640.webp 640w, img/d-detail-1024.webp 1024w, img/d-detail-1602.webp 1602w" sizes="min(720px, 84vw)" data-full="img/d-detail-1602.webp" width="1602" height="1002" alt="The page of Sintel with its streams"></button><figcaption><b>Film page</b>The streams from all your addons, HTTP and torrent side by side, with their quality.</figcaption></figure>
@@ -339,7 +334,7 @@ tabs.forEach((t, i) => {
   });
 });
 const ua = navigator.userAgent;
-show(/Android/i.test(ua) ? 'android' : /Windows/i.test(ua) ? 'windows' : /Macintosh|Mac OS X/i.test(ua) && !/iPhone|iPad/i.test(ua) ? 'macos' : 'linux');
+show(/Android/i.test(ua) ? 'android' : /Windows/i.test(ua) ? 'windows' : 'linux');
 
 document.querySelectorAll('[data-copy]').forEach(b => {
   const code = b.parentElement.querySelector('code');

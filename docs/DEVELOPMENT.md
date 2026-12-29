@@ -21,8 +21,6 @@ holds the details it links to.
 3. libmpv: `crates/cineo-player/build.rs` builds it with Meson from the
    sources it pins and links it in (ADR-0048). `README.md` lists what it
    needs. The result stays in `target/libmpv` until `build.rs` changes.
-   `scripts/package.sh macos`, after release builds for
-   `aarch64-apple-darwin` and `x86_64-apple-darwin`, makes the `.dmg`.
 4. To build the Android app, see [Android](#android).
 
 If you build with a distro-packaged Rust instead of rustup, make sure it is
@@ -649,13 +647,13 @@ checks, and `publish` waits for both:
 
 | Trigger                  | Jobs                                                                   |
 | ------------------------ | ---------------------------------------------------------------------- |
-| pull request, manual run | check (linux), check (windows), check (macos), check (android)         |
+| pull request, manual run | check (linux), check (windows), check (android)                        |
 | push to `main`           | the checks and build → publish `prerelease`                            |
 | tag `vX.Y.Z`             | the checks, build and reproduce (android) → publish `vX.Y.Z`           |
 
 **Checks.**
-- `check` runs `scripts/check.sh` on Linux, Windows and macOS: rustfmt, clippy
-  and the tests. Windows and macOS leave out `cineo-android`. Linux
+- `check` runs `scripts/check.sh` on Linux and Windows: rustfmt, clippy
+  and the tests. Windows leaves out `cineo-android`. Linux
   adds the tests that need libmpv, clippy for the sync worker, cargo-deny
   and the release notes and key checks.
 - `check (android)` runs `cargo ndk … clippy -p cineo-android` for both
@@ -674,13 +672,10 @@ checks, and `publish` waits for both:
   ADR-0048
   (`check_linked`).
 - `build` builds `cineo-desktop` for Linux x86_64 and Windows x86_64 at the
-  `x86-64-v2` level, and one universal
-  macOS binary for `aarch64-apple-darwin` and `x86_64-apple-darwin`, its
-  x86_64 half also at `x86-64-v2`
-  (`MACOSX_DEPLOYMENT_TARGET=11.0`).
+  `x86-64-v2` level.
   `.cargo/config.toml` sets the level, for local builds too.
   It puts the files into `dist/` with
-  `scripts/package.sh <linux|windows|macos>`, which fails if the binary's
+  `scripts/package.sh <linux|windows>`, which fails if the binary's
   `--version` is not `cineo` followed by the workspace version.
 - `setup (windows)` takes the executable and `cineo-licenses.zip` from the
   `build` jobs and runs `scripts/windows-setup.sh build dist`, which makes
@@ -757,7 +752,6 @@ Every release has these files, with the same names in every release so that
 | `cineo-x86_64-linux.gz` | The executable, built for `x86-64-v2` (`-C target-cpu=x86-64-v2`) against glibc 2.39, with libmpv linked in (ADR-0048), compressed with `gzip -9 -n` (ADR-0052) |
 | `cineo-x86_64-windows.exe.gz` | The Windows executable, built for `x86-64-v2`, with libmpv linked in (ADR-0048), compressed the same way |
 | `cineo-x86_64-windows-setup.exe` | The same executable and the license texts in a per-user setup program made with Inno Setup (ADR-0054). Not signed |
-| `cineo-universal-macos.dmg` | The macOS app for arm64 and x86_64 with its license texts, with libmpv linked in (ADR-0035, ADR-0048). Not notarized |
 | `cineo-arm64-android.apk` | The Android app for arm64-v8a, signed with the release key, with libmpv and its licenses; `libmpv.md` names the pinned sources (ADR-0029) |
 | `cineo-arm32-android.apk` | The same for 32-bit ARM (`armeabi-v7a`), for TV devices and phones that cannot install the arm64 one (ADR-0050) |
 | `cineo-licenses.zip` | Cineo's license, the font licenses, and `libmpv.md` with the license texts of libmpv and its libraries |

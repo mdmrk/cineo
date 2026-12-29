@@ -64,7 +64,7 @@
       <g transform="translate(362,184) scale(1.16667)" fill="none" stroke="#9aa1af" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10"/><path d="M7 20h10"/><path d="M9 16v4"/><path d="M15 16v4"/></g>
       <text x="404" y="206" fill="#eef0f4" font-size="20" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="600">cineo-desktop</text>
       <text x="404" y="230" fill="#9aa1af" font-size="15" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif">egui and eframe</text>
-      <text x="404" y="250" fill="#9aa1af" font-size="15" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif">Linux, Windows, macOS</text>
+      <text x="404" y="250" fill="#9aa1af" font-size="15" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif">Linux, Windows</text>
       <rect x="344" y="312" width="256" height="104" rx="6" fill="#1e222c"/>
       <g transform="translate(362,328) scale(1.16667)" fill="none" stroke="#9aa1af" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-14"/><path d="M11 4h2"/><path d="M12 17v.01"/></g>
       <text x="404" y="350" fill="#eef0f4" font-size="20" font-family="'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="600">cineo-android</text>

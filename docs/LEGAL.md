@@ -40,7 +40,7 @@ Statements below reflect the maintainers' understanding as of 2026-10-06.
   exception), BSD-2/3-Clause, ISC, Zlib, 0BSD, Unicode-3.0, Unlicense,
   CC0-1.0 (CDLA-Permissive-2.0 removed 2026-11-20: no dependency uses it).
   `cargo deny` checks the `x86_64-unknown-linux-gnu`,
-  `x86_64-pc-windows-msvc`, `aarch64-apple-darwin`, `x86_64-apple-darwin`,
+  `x86_64-pc-windows-msvc`,
   `aarch64-linux-android` and `armv7-linux-androideabi` dependency graphs.
 - One crate-scoped exception (2026-10-06): `option-ext` 0.2.0 is
   MPL-2.0. It reaches the tree through `librqbit-core` → `directories` →
@@ -132,7 +132,7 @@ which `cargo deny` does not see (VERIFIED: their POMs or crate manifests,
 - Our libmpv bindings are written from mpv's ISC-licensed headers
   (`client.h`, `render.h`, `render_gl.h`, copyright the mpv developers); no
   mpv code is copied. We do not use the LGPL `libmpv2` crates.
-- The Linux, Windows and macOS builds link libmpv statically (ADR-0048),
+- The Linux and Windows builds link libmpv statically (ADR-0048),
   built by `crates/cineo-player/build.rs` without GPL, version3 or nonfree
   code, so mpv and FFmpeg are LGPL-2.1-or-later. The script names every
   source and the few changes made to them. Besides the Android libraries
@@ -140,9 +140,8 @@ which `cargo deny` does not see (VERIFIED: their POMs or crate manifests,
   (MIT, Linux), uchardet 0.0.8 (MPL-1.1, GPL-2.0 or LGPL-2.1), NVIDIA's
   codec headers 13.0.19.1 (MIT), win-iconv 0.0.9 (public domain, Windows)
   and GCC's libstdc++ (GPL-3.0 with the Runtime Library Exception, Linux).
-  `cineo-licenses.zip`, and `Contents/Resources/licenses` on macOS, carry
-  their texts and `libmpv.md`, with the sources and how to relink or replace
-  libmpv (LGPL-2.1 §6; INFERRED, not legal advice).
+  `cineo-licenses.zip` carries their texts and `libmpv.md`, with the
+  sources and how to relink or replace libmpv (LGPL-2.1 §6; INFERRED, not legal advice).
 - The Android release (ADR-0029) carries `libmpv.so` and FFmpeg's
   libraries, unmodified, as separate shared libraries in
   `lib/arm64-v8a/` or `lib/armeabi-v7a/` of the APK, loaded at runtime (LGPL-2.1 §6(b)). The

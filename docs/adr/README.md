@@ -50,7 +50,7 @@ old one *Superseded by NNNN*.
 | [0032](0032-link-handover-and-file-replacement-through-fastframe.md) | Link handover, file replacement, system sleep and panic log through fastframe | Accepted |
 | [0033](0033-egui-0-36-for-fastframe.md) | egui 0.36.2 so that fastframe's egui crates can be used | Accepted |
 | [0034](0034-i18n-and-dirs-through-fastframe.md) | Translations and folders through fastframe | Accepted |
-| [0035](0035-macos-support.md) | macOS support | Accepted |
+| [0035](0035-macos-support.md) | macOS support | Accepted (builds and releases: paused by 0056) |
 | [0036](0036-pinned-toolchain-for-the-ci-cache.md) | A pinned stable toolchain, bumped by hand | Accepted |
 | [0037](0037-vendored-tls-verifier.md) | The TLS verifier's Kotlin source in the tree | Accepted (libmpv cache on tags: withdrawn) |
 | [0038](0038-bindgen-tool-crate.md) | The UniFFI binding generator in its own crate | Accepted |
@@ -70,6 +70,7 @@ old one *Superseded by NNNN*.
 | [0052](0052-compressed-desktop-downloads.md) | Compressed desktop downloads | Accepted |
 | [0053](0053-google-play-build.md) | A Google Play build | Withdrawn |
 | [0055](0055-fastframe-0-21.md) | fastframe v0.21.0 and one zbus 5 | Accepted |
+| [0056](0056-pause-macos-builds.md) | macOS builds paused | Accepted |
 
 ## What we took from the reference projects
 

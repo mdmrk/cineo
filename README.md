@@ -76,10 +76,6 @@ Run the [installer](https://github.com/mdmrk/cineo/releases/latest/download/cine
 
 Get the [APK](https://github.com/mdmrk/cineo/releases/latest/download/cineo-arm64-android.apk). If it won't install (common on TV boxes), use the [32-bit APK](https://github.com/mdmrk/cineo/releases/latest/download/cineo-arm32-android.apk).
 
-### macOS
-
-Open the [disk image](https://github.com/mdmrk/cineo/releases/latest/download/cineo-universal-macos.dmg) and drag Cineo to Applications. It isn't notarized: allow it in System Settings → Privacy & Security. Nobody has tried it on a Mac yet.
-
 ## Uninstall
 
 Linux:
@@ -98,7 +94,6 @@ Your addons and library stay. To delete them too:
 
 - Linux: `~/.local/state/cineo` and `~/.cache/cineo`
 - Windows: `%LOCALAPPDATA%\Cineo`
-- macOS: `~/Library/Application Support/Cineo` and `~/Library/Caches/Cineo`
 
 ## Architecture
 
@@ -118,7 +113,6 @@ The first build compiles libmpv. It takes several minutes. You need Rust, git, P
 | --- | --- |
 | Arch | `base-devel nasm hwdata libpulse alsa-lib libglvnd libva fontconfig` |
 | Debian, Ubuntu | `build-essential nasm python3-venv hwdata pkg-config libpulse-dev libasound2-dev libegl-dev libva-dev libfontconfig-dev` |
-| macOS (untested) | Xcode, and `nasm pkgconf` from Homebrew |
 | Windows (untested) | Visual Studio with C++, LLVM and NASM, both in `PATH` |
 
 See [Development](docs/DEVELOPMENT.md) and [Architecture](docs/ARCHITECTURE.md).

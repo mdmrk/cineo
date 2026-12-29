@@ -1,7 +1,7 @@
 # AGENTS.md — engineering contract
 
 Cineo: an independent Rust media center for Stremio-protocol addons, for
-Linux x86_64, Windows x86_64 and macOS (ADR-0022, ADR-0027, ADR-0035), with an Android
+Linux x86_64 and Windows x86_64 (ADR-0022, ADR-0027; macOS paused, ADR-0056), with an Android
 port for arm64 and 32-bit ARM in progress and released as APKs (ADR-0028, ADR-0029, ADR-0050), with an
 experimental Android TV interface in it (ADR-0049). Scope and current state:
 `docs/COMPATIBILITY.md`. Known limitations: `docs/TECHNICAL_DEBT.md`.

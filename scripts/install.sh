@@ -25,7 +25,7 @@ if [ "${1:-}" = "--uninstall" ]; then
   exit 0
 fi
 
-[ "$(uname -s)" = Linux ] || die "this script is for Linux; on Windows use install.ps1, on macOS cineo-universal-macos.dmg"
+[ "$(uname -s)" = Linux ] || die "this script is for Linux; on Windows use install.ps1"
 [ "$(uname -m)" = x86_64 ] || die "no build for $(uname -m)"
 command -v curl >/dev/null || die "curl is required"
 command -v sha256sum >/dev/null || die "sha256sum is required"

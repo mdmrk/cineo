@@ -394,17 +394,13 @@ in the browser requires a user confirmation and an `http(s)` scheme.
   The screen is kept awake with `SetThreadExecutionState`, and links are
   registered under `HKCU\Software\Classes` with `reg.exe` (no
   administrator rights).
-- The Linux, Windows and macOS builds have libmpv, FFmpeg and their
+- The Linux and Windows builds have libmpv, FFmpeg and their
   libraries linked in (ADR-0048), built by `crates/cineo-player/build.rs`
   from sources pinned by SHA-256 or git commit. Their security fixes need a
-  Cineo release. On Linux and macOS mpv verifies TLS certificates against
+  Cineo release. On Linux mpv verifies TLS certificates against
   `SSL_CERT_FILE` or the system's CA file
   (`the_first_existing_certificate_file_is_used`); without one, HTTPS
   streams fail. Windows uses Schannel.
-- The macOS app is signed ad hoc, not with a Developer ID, and not
-  notarized: Gatekeeper cannot tell who built it. On macOS the media
-  controls are Now Playing, and the screen is kept awake with an IOKit
-  assertion.
 
 ### Code and CI rules
 
