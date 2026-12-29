@@ -205,7 +205,7 @@ Sync is off by default.
   `NetPolicy`, so private addresses need the opt-in
   (`the_sync_server_follows_the_network_policy`). It must be `https`, or
   `http` to this machine only
-  (`the_server_must_use_https_unless_it_is_this_machine`). reqwest 0.13.5
+  (`the_server_must_use_https_unless_it_is_this_machine`). reqwest 0.13.6
   drops the `Authorization` header when a redirect changes host, port or
   scheme (VERIFIED: its `remove_sensitive_headers`). Pages are capped at
   2 MiB (`an_oversized_pull_page_is_refused`) and the push answer at 64 KiB.

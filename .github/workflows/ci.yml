@@ -59,7 +59,7 @@ jobs:
         with:
           path: target/libmpv
           key: libmpv-${{ matrix.platform }}${{ matrix.args && '-universal' || '' }}-${{ hashFiles('crates/cineo-player/build.rs') }}
-      - uses: taiki-e/install-action@v2.91.9
+      - uses: taiki-e/install-action@v2.91.12
         if: matrix.platform == 'linux'
         with:
           tool: cargo-deny@0.22.3

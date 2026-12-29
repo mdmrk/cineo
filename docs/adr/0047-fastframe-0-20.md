@@ -3,6 +3,7 @@
 - Status: Accepted
 - Date: 2026-12-07
 - Amends: 0046 (the fastframe tag)
+- Amended by: 0055 (fastframe v0.21.0)
 
 ## Context
 The owner asked to update the dependencies, without compiling

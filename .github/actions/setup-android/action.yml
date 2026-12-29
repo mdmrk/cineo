@@ -8,7 +8,7 @@ runs:
       run: |
         source scripts/android.env
         echo "cargo-ndk=$CARGO_NDK_VERSION" >> "$GITHUB_OUTPUT"
-    - uses: taiki-e/install-action@v2.91.9
+    - uses: taiki-e/install-action@v2.91.12
       with:
         tool: cargo-ndk@${{ steps.pins.outputs.cargo-ndk }}
     - uses: actions/setup-java@v6.3.0

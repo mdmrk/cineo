@@ -62,13 +62,14 @@ old one *Superseded by NNNN*.
 | [0044](0044-lan-remote-control.md) | Remote control from the phone over the local network | Accepted |
 | [0045](0045-fastframe-0-18-by-tag.md) | fastframe v0.18.0 by tag | Accepted (the tag: superseded by 0046) |
 | [0046](0046-egui-0-38-with-fastframe-0-19.md) | egui 0.38 with fastframe v0.19.0 | Accepted (the fastframe tag: superseded by 0047) |
-| [0047](0047-fastframe-0-20.md) | fastframe v0.20.0 | Accepted |
+| [0047](0047-fastframe-0-20.md) | fastframe v0.20.0 | Accepted (the fastframe tag: superseded by 0055) |
 | [0048](0048-static-libmpv-on-linux.md) | libmpv linked statically into the Linux release | Accepted |
 | [0049](0049-android-tv.md) | Android TV and Google TV in the same APK | Accepted |
 | [0050](0050-android-arm32.md) | Android for 32-bit ARM | Accepted |
 | [0051](0051-every-peer-on-the-piece-a-stream-waits-for.md) | Every peer on the piece a stream waits for | Accepted |
 | [0052](0052-compressed-desktop-downloads.md) | Compressed desktop downloads | Accepted |
 | [0053](0053-google-play-build.md) | A Google Play build | Withdrawn |
+| [0055](0055-fastframe-0-21.md) | fastframe v0.21.0 and one zbus 5 | Accepted |
 
 ## What we took from the reference projects
 
