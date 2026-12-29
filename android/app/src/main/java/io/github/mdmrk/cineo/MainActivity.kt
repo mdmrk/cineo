@@ -219,6 +219,7 @@ class MainActivity : ComponentActivity() {
                             onDispose { removeOnTrimMemoryListener(trim) }
                         }
                         var page by rememberSaveable { mutableStateOf(Page.HOME) }
+                        var focusSearch by rememberSaveable { mutableStateOf(false) }
                         var remoteOpen by rememberSaveable { mutableStateOf(false) }
                         var catalogOpen by rememberSaveable { mutableStateOf(false) }
                         val sheet = rememberRemoteSheet(remoteOpen)
@@ -367,7 +368,15 @@ class MainActivity : ComponentActivity() {
                                                     padding = padding,
                                                 )
                                             }
-                                            Page.SEARCH -> SearchScreen(current, images, cineo::search, open, padding)
+                                            Page.SEARCH -> SearchScreen(
+                                                current,
+                                                images,
+                                                cineo::search,
+                                                open,
+                                                padding,
+                                                takeFocus = focusSearch,
+                                                onFocusTaken = { focusSearch = false },
+                                            )
                                             Page.LIBRARY -> LibraryScreen(current, images, library, padding)
                                             Page.ADDONS -> AddonsScreen(current, images, cineo, padding)
                                             Page.SETTINGS -> current?.let {
@@ -390,6 +399,7 @@ class MainActivity : ComponentActivity() {
                                 }
                                 val onPage = { next: Page ->
                                     closeCatalog()
+                                    focusSearch = !tv && next == Page.SEARCH
                                     page = next
                                 }
                                 val syncProblem = current?.sync?.problem == true

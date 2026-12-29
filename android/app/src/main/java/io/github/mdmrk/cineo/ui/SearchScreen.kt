@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.IconButton
@@ -15,10 +16,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
@@ -38,9 +42,14 @@ fun SearchScreen(
     onSearch: (String) -> Unit,
     onOpen: (PosterView) -> Unit,
     padding: PaddingValues,
+    takeFocus: Boolean = false,
+    onFocusTaken: () -> Unit = {},
 ) {
     var query by rememberSaveable { mutableStateOf(view?.searchQuery.orEmpty()) }
     val focus = LocalFocusManager.current
+    val field = remember { FocusRequester() }
+    val list = rememberLazyListState()
+    LaunchedEffect(takeFocus) { if (takeFocus) list.scrollToItem(0) }
     val tv = LocalTv.current
     val keyboard = LocalSoftwareKeyboardController.current
     LaunchedEffect(query) {
@@ -51,6 +60,7 @@ fun SearchScreen(
     }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
+        state = list,
         contentPadding = PaddingValues(
             top = padding.calculateTopPadding() + 16.dp,
             bottom = padding.calculateBottomPadding() + 16.dp,
@@ -58,11 +68,17 @@ fun SearchScreen(
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
         item(key = "field", contentType = "field") {
+            LaunchedEffect(takeFocus) {
+                if (takeFocus) {
+                    field.requestFocus()
+                    onFocusTaken()
+                }
+            }
             CineoField(
                 value = query,
                 onValueChange = { query = it },
                 placeholder = stringResource(R.string.search_hint),
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                modifier = Modifier.focusRequester(field).fillMaxWidth().padding(horizontal = 16.dp),
                 leading = Icon.SEARCH,
                 trailing = if (query.isEmpty()) null else {
                     {

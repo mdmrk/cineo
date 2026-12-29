@@ -1083,6 +1083,9 @@ local network (ADR-0044). On by default on the desktop.
   Android.
 - Search across the addons' search catalogs
   (`a_search_fills_rows_from_search_catalogs_and_opens_its_results`).
+  On the phone, opening the Search tab focuses the search field; returning
+  from a detail page does not. A Robolectric test covers it
+  (`openingSearchFocusesTheFieldButReturningFromADetailDoesNot`).
 - An Addons tab lists installed addons, including ones that no longer load,
   which can be removed
   (`an_addon_that_no_longer_loads_is_listed_and_can_be_removed`).
