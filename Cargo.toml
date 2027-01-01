@@ -78,7 +78,7 @@ url = "2.5.9"
 winresource = { version = "0.1.34", default-features = false }
 worker = { version = "0.10.0", features = ["d1"] }
 zeroize = "1.9.2"
-zbus = { version = "5.19.2", default-features = false, features = ["tokio"] }
+zbus = { version = "5.19.3", default-features = false, features = ["tokio"] }
 
 egui_kittest = { version = "0.38.1", default-features = false }
 tempfile = "3.27.0"
