@@ -888,8 +888,8 @@ it must match the GitHub APK (ADR-0030).
 published release into `DIR/manifests/m/mdmrk/Cineo/X.Y.Z/`, with the hash
 from its `SHA256SUMS` (ADR-0054). The owner sends that folder as a pull
 request to `microsoft/winget-pkgs`, one version at a time. Check it first on
-Windows with `winget validate --manifest <folder>`. Nothing has been sent
-yet, so whether it is accepted is UNKNOWN.
+Windows with `winget validate --manifest <folder>`. The first one, 1.13.4,
+was merged on 2027-01-01 (VERIFIED: microsoft/winget-pkgs#508873).
 
 ### Website
 

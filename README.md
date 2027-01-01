@@ -70,7 +70,11 @@ Arch: [`cineo-bin`](https://aur.archlinux.org/packages/cineo-bin) on the AUR.
 
 ### Windows
 
-Run the [installer](https://github.com/mdmrk/cineo/releases/latest/download/cineo-x86_64-windows-setup.exe). If SmartScreen stops it: **More info** → **Run anyway**.
+```powershell
+winget install mdmrk.Cineo
+```
+
+Or run the [installer](https://github.com/mdmrk/cineo/releases/latest/download/cineo-x86_64-windows-setup.exe). If SmartScreen stops it: **More info** → **Run anyway**.
 
 ### Android
 
