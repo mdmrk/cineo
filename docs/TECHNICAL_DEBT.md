@@ -310,6 +310,20 @@ Format:
 - Exit: a librqbit hook for abandoned pieces, and skipping unreadable
   upload requests instead of disconnecting.
 
+### Streaming engine: idle peers are dropped after 10 s
+- Where: `peer_connection.rs` and `torrent_state/live/mod.rs` in our
+  librqbit fork; [stall.rs](../crates/cineo-stream/src/stall.rs)
+- Gap: librqbit drops a peer that sends nothing for 10 s, while an idle
+  peer may stay silent for about 2 minutes. During a pause the torrent asks
+  for nothing, so every peer is lost, and each loss makes the wait before
+  the next attempt longer, up to 1 h (VERIFIED with a local seeder,
+  2027-01-02).
+- Why: the same timeout covers the handshake, so raising it would let
+  peers that never answer hold their slot for longer.
+- Instead: the engine restarts a torrent whose reader gets no data, which
+  forgets those waits.
+- Exit: a separate timeout for idle connections in the fork.
+
 ### Streaming engine: a seek throws away partial pieces
 - Where: `torrent_state/live/mod.rs` (`abandon_unwanted_pieces`) and
   `piece_tracker.rs` (`abandon_piece`) in our librqbit fork

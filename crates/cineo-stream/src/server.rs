@@ -1,10 +1,12 @@
 use std::convert::Infallible;
 use std::net::SocketAddr;
+use std::pin::Pin;
 use std::sync::{Arc, Once, RwLock};
+use std::task::{Context, Poll};
 use std::time::{Duration, Instant};
 
 use bytes::Bytes;
-use futures_util::TryStreamExt as _;
+use futures_util::{Stream, TryStreamExt as _};
 use http_body_util::{BodyExt as _, Full, StreamBody, combinators::BoxBody};
 use hyper::body::{Frame, Incoming};
 use hyper::header::{
@@ -22,6 +24,7 @@ use tracing::{debug, info, warn};
 use crate::engine::elapsed_ms;
 
 use crate::range::{Span, span};
+use crate::stall::Demand;
 
 type Body = BoxBody<Bytes, std::io::Error>;
 
@@ -34,6 +37,51 @@ pub(crate) struct Served {
     pub(crate) torrent: Arc<ManagedTorrent>,
     pub(crate) opened: Instant,
     pub(crate) first_bytes: Once,
+    pub(crate) demand: Demand,
+}
+
+struct WatchedRead<S> {
+    read: S,
+    served: Arc<Served>,
+    waiting: bool,
+}
+
+impl<S> WatchedRead<S> {
+    fn new(read: S, served: Arc<Served>) -> Self {
+        Self {
+            read,
+            served,
+            waiting: false,
+        }
+    }
+
+    fn set_waiting(&mut self, waiting: bool) {
+        if self.waiting == waiting {
+            return;
+        }
+        self.waiting = waiting;
+        if waiting {
+            self.served.demand.read_started_waiting();
+        } else {
+            self.served.demand.read_stopped_waiting();
+        }
+    }
+}
+
+impl<S: Stream + Unpin> Stream for WatchedRead<S> {
+    type Item = S::Item;
+
+    fn poll_next(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Option<Self::Item>> {
+        let polled = Pin::new(&mut self.read).poll_next(cx);
+        self.set_waiting(polled.is_pending());
+        polled
+    }
+}
+
+impl<S> Drop for WatchedRead<S> {
+    fn drop(&mut self) {
+        self.set_waiting(false);
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -199,23 +247,24 @@ async fn handle(ctx: &Ctx, req: Request<Incoming>) -> Response<Body> {
                     warn!(%err, "seeking in the torrent failed");
                     return empty(StatusCode::INTERNAL_SERVER_ERROR);
                 }
-                let reader = stream.take(length);
+                let reader = WatchedRead::new(
+                    ReaderStream::with_capacity(stream.take(length), CHUNK),
+                    Arc::clone(&served),
+                );
                 let sent = Arc::clone(&served);
                 let mut waiting = Some(requested);
-                StreamBody::new(
-                    ReaderStream::with_capacity(reader, CHUNK).map_ok(move |bytes| {
-                        sent.sent_bytes();
-                        if let Some(requested) = waiting.take() {
-                            debug!(
-                                from = start,
-                                piece = sent.pieces.of(start),
-                                ms = elapsed_ms(requested),
-                                "player range first bytes"
-                            );
-                        }
-                        Frame::data(bytes)
-                    }),
-                )
+                StreamBody::new(reader.map_ok(move |bytes| {
+                    sent.sent_bytes();
+                    if let Some(requested) = waiting.take() {
+                        debug!(
+                            from = start,
+                            piece = sent.pieces.of(start),
+                            ms = elapsed_ms(requested),
+                            "player range first bytes"
+                        );
+                    }
+                    Frame::data(bytes)
+                }))
                 .boxed()
             }
             Err(err) => {

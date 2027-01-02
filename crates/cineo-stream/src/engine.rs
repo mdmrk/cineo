@@ -23,6 +23,7 @@ use url::Url;
 
 use crate::memory::MemoryStorageFactory;
 use crate::server::{self, Ctx, Pieces, Served};
+use crate::stall::Demand;
 use crate::storage::{CacheStorageFactory, torrent_dir};
 use crate::{blocklist, cache, socks};
 
@@ -351,6 +352,7 @@ impl Engine {
                 torrent,
                 opened,
                 first_bytes: std::sync::Once::new(),
+                demand: Demand::default(),
             }));
         }
         info!(
@@ -394,6 +396,38 @@ impl Engine {
         Some((served.info_hash.clone(), status))
     }
 
+    pub async fn reconnect_if_stalled(&self) {
+        let Some(served) = self.ctx.current.read().ok().and_then(|c| c.clone()) else {
+            return;
+        };
+        if served.torrent.is_paused() {
+            self.resume_torrent(&served).await;
+            return;
+        }
+        let Some(live) = served.torrent.stats().live else {
+            return;
+        };
+        let peers = live.snapshot.peer_stats.live;
+        if !served
+            .demand
+            .should_restart(live.snapshot.fetched_bytes, peers)
+        {
+            return;
+        }
+        info!(info_hash = %served.info_hash, peers, "the torrent stalled, looking for peers again");
+        if let Err(err) = self.session.pause(&served.torrent).await {
+            warn!(error = %format!("{err:#}"), "pausing the stalled torrent failed");
+            return;
+        }
+        self.resume_torrent(&served).await;
+    }
+
+    async fn resume_torrent(&self, served: &Served) {
+        if let Err(err) = self.session.unpause(&served.torrent).await {
+            warn!(error = %format!("{err:#}"), "resuming the stalled torrent failed");
+        }
+    }
+
     pub fn set_lookahead(&self, info_hash: &str, bytes: u64) {
         let Some(served) = self.ctx.current.read().ok().and_then(|c| c.clone()) else {
             return;
@@ -401,6 +435,7 @@ impl Engine {
         if served.info_hash != info_hash {
             return;
         }
+        served.demand.hold_back(bytes == 0);
         match served.torrent.set_stream_lookahead(Some(bytes)) {
             Ok(()) => debug!(bytes, "torrent lookahead set"),
             Err(err) => debug!(error = %format!("{err:#}"), "setting the lookahead failed"),

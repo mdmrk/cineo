@@ -142,6 +142,17 @@ The full evidence for the rows above whose notes do not fit in the table.
   `a_lookahead_of_one_byte_still_streams_the_whole_file`); the torrent data
   already held stays as a cache up to the configured size; not seen with a
   real swarm.
+- When the player waits for data and none arrives, the engine restarts the
+  torrent inside librqbit, which looks for peers again; the player's
+  connection and the downloaded pieces stay. This covers the peers lost
+  during a pause of some minutes. It happens after 3 s with no peer left,
+  or after 30 s while some are connected or nothing has arrived since the
+  last start; restarts that bring no data are spaced out up to 5 minutes
+  (`a_read_resumes_soon_after_every_peer_was_lost_while_paused`,
+  `a_torrent_that_lost_every_peer_restarts_in_three_seconds`,
+  `silent_peers_and_a_new_torrent_get_thirty_seconds`,
+  `restarts_without_any_data_are_spaced_out_until_data_arrives`,
+  `a_torrent_nobody_waits_for_is_left_alone`); not seen with a real swarm.
 - A refill is sized at the larger of the file's average bitrate and the
   bitrate of what mpv holds, measured once it holds 10 s
   (`fw-bytes` / `cache-duration` of one `demuxer-cache-state`), so a

@@ -141,6 +141,7 @@ impl Torrents {
                     return;
                 };
                 if ticked {
+                    running.reconnect_if_stalled().await;
                     let status = match running.status() {
                         Some((hash, status)) if hash == info_hash => status,
                         _ => return,

@@ -420,6 +420,84 @@ async fn a_zero_lookahead_downloads_nothing_until_it_is_raised() {
     engine.shutdown().await;
 }
 
+struct FlakyPeer {
+    addr: SocketAddr,
+    drop_all: tokio::sync::broadcast::Sender<()>,
+}
+
+async fn flaky_peer(target: SocketAddr) -> FlakyPeer {
+    let listener = tokio::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0))
+        .await
+        .unwrap();
+    let addr = listener.local_addr().unwrap();
+    let (drop_all, _) = tokio::sync::broadcast::channel(1);
+    let drops = drop_all.clone();
+    tokio::spawn(async move {
+        while let Ok((mut client, _)) = listener.accept().await {
+            let mut dropped = drops.subscribe();
+            tokio::spawn(async move {
+                let mut peer = TcpStream::connect(target).await.unwrap();
+                tokio::select! {
+                    _ = tokio::io::copy_bidirectional(&mut client, &mut peer) => {}
+                    _ = dropped.recv() => {}
+                }
+            });
+        }
+    });
+    FlakyPeer { addr, drop_all }
+}
+
+fn live_peers(engine: &Engine) -> u32 {
+    match engine.status() {
+        Some((_, TorrentStatus::Streaming { peers, .. })) => peers,
+        other => panic!("{other:?}"),
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_read_resumes_soon_after_every_peer_was_lost_while_paused() {
+    let seeder = seeder("lost-peers").await;
+    let peer = flaky_peer(seeder.addr).await;
+    let engine = Engine::start(EngineOptions {
+        extra_peers: vec![peer.addr],
+        ..memory_options("lost-peers", &seeder)
+    })
+    .await
+    .unwrap();
+    let url = engine.open(&request(&seeder)).await.unwrap();
+    let addr = engine.local_addr();
+    let first = http(addr, "GET", url.path(), &[("Range", "bytes=0-0")]).await;
+    assert_eq!(first.status, 206);
+    engine.reconnect_if_stalled().await;
+
+    engine.set_lookahead(&seeder.info_hash, 0);
+    let path = url.path().to_owned();
+    let read = tokio::spawn(async move { http(addr, "GET", &path, &[]).await });
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    peer.drop_all.send(()).unwrap();
+    tokio::time::timeout(Duration::from_secs(5), async {
+        while live_peers(&engine) > 0 {
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    })
+    .await
+    .expect("the peer is lost");
+
+    engine.set_lookahead(&seeder.info_hash, WINDOW);
+    let resumed = std::time::Instant::now();
+    while !read.is_finished() && resumed.elapsed() < Duration::from_secs(9) {
+        tokio::time::sleep(Duration::from_secs(1)).await;
+        engine.reconnect_if_stalled().await;
+    }
+    assert!(
+        read.is_finished(),
+        "the read waits for the 10 s reconnect backoff of librqbit"
+    );
+    let full = read.await.unwrap();
+    assert!(full.body == seeder.film, "the whole film arrives intact");
+    engine.shutdown().await;
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn a_windowed_torrent_fetches_only_its_last_piece_before_a_read() {
     let seeder = seeder("windowed-open").await;

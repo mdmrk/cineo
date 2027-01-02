@@ -8,6 +8,7 @@ mod memory;
 mod range;
 mod server;
 mod socks;
+mod stall;
 mod storage;
 mod torrents;
 
