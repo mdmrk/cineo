@@ -257,7 +257,7 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation(platform("androidx.compose:compose-bom:2026.12.00"))
     testImplementation("androidx.compose.ui:ui-test-junit4")
-    testImplementation("org.robolectric:robolectric:4.18.1")
+    testImplementation("org.robolectric:robolectric:4.19")
 }
 
 tasks.withType<Test>().configureEach {

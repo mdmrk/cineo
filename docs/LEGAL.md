@@ -99,7 +99,7 @@ which `cargo deny` does not see (VERIFIED: their POMs or crate manifests,
 - JUnit 4.13.2 (EPL-1.0) and its dependency Hamcrest Core 1.3
   (BSD-3-Clause), for the Kotlin unit tests only (`testImplementation`,
   2026-11-04: their POMs on Maven Central). They are not in the APK.
-- Robolectric 4.18.1 (MIT) and Compose's `ui-test-junit4` (Apache-2.0), for
+- Robolectric 4.19 (MIT) and Compose's `ui-test-junit4` (Apache-2.0), for
   the Kotlin unit tests only (`testImplementation`, 2026-12-08: POMs of the
   main ones). They are not in the APK. They pull in Apache-2.0 libraries,
   ASM (BSD-3-Clause), ICU4J (Unicode-3.0), Bouncy Castle (its own MIT-style
